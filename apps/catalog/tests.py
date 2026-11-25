@@ -635,6 +635,101 @@ class CatalogViewsTestCase(TestCase):
             self.assertEqual(params.get('first_air_date.gte'), '2010-01-01')
             self.assertEqual(params.get('first_air_date.lte'), '2019-12-31')
 
+    def test_collections_hub_anonymous(self):
+        """Verifies /collections/ renders properly for anonymous visitors with cache headers and curated sagas."""
+        response = self.client.get('/collections/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('franchises', response.context)
+        self.assertIn('hero_franchise', response.context)
+        self.assertIn('categories', response.context)
+        self.assertIn('status_options', response.context)
+        self.assertIn('sort_options', response.context)
+        self.assertTrue(len(response.context['franchises']) >= 5)
+        self.assertIn('Cache-Control', response.headers)
+        self.assertIn('public', response.headers['Cache-Control'])
+        content = response.content.decode('utf-8')
+        self.assertIn('Cinematic Sagas', content)
+        self.assertIn('/collections/', content)
+
+    def test_collections_hub_authenticated_progress_and_status_filter(self):
+        """Verifies /collections/ tracks user progress and properly filters by progress status."""
+        from apps.accounts.models import UserProfile
+        from apps.watch.models import WatchProgress
+
+        profile, _ = UserProfile.objects.get_or_create(user=self.user, defaults={'name': 'Main'})
+        self.client.login(username='cataloguser', password='password123')
+        session = self.client.session
+        session['active_profile_id'] = profile.id
+        session.save()
+
+        # Mark one part of Avengers saga as watched
+        client = TMDBClient()
+        avengers_col = client.get_collection(86311)
+        part_id = avengers_col['parts'][0]['id']
+        WatchProgress.objects.create(
+            user=self.user,
+            profile=profile,
+            tmdb_id=part_id,
+            media_type='movie',
+            completed=True,
+            position_seconds=7200,
+            duration_seconds=7200
+        )
+
+        response = self.client.get('/collections/')
+        self.assertEqual(response.status_code, 200)
+        avengers_item = next((f for f in response.context['franchises'] if f['id'] == 86311), None)
+        self.assertIsNotNone(avengers_item)
+        self.assertGreaterEqual(avengers_item['watched_count'], 1)
+        self.assertTrue(avengers_item['is_in_progress'] or avengers_item['is_all_watched'])
+
+        # Test status filter: in_progress
+        res_in_prog = self.client.get('/collections/?status=in_progress')
+        self.assertEqual(res_in_prog.status_code, 200)
+        in_prog_ids = [f['id'] for f in res_in_prog.context['franchises']]
+        if avengers_item['is_in_progress']:
+            self.assertIn(86311, in_prog_ids)
+
+    def test_collections_hub_category_and_sorting(self):
+        """Verifies filtering by category and sorting on /collections/."""
+        # Category filter: superhero
+        res_superhero = self.client.get('/collections/?category=superhero')
+        self.assertEqual(res_superhero.status_code, 200)
+        for f in res_superhero.context['franchises']:
+            self.assertEqual(f['category'], 'superhero')
+
+        # Category filter: scifi
+        res_scifi = self.client.get('/collections/?category=scifi')
+        self.assertEqual(res_scifi.status_code, 200)
+        for f in res_scifi.context['franchises']:
+            self.assertEqual(f['category'], 'scifi')
+
+        # Sort: movies_count
+        res_sort = self.client.get('/collections/?sort=movies_count')
+        self.assertEqual(res_sort.status_code, 200)
+        franchises = res_sort.context['franchises']
+        part_counts = [f['total_parts'] for f in franchises]
+        self.assertEqual(part_counts, sorted(part_counts, reverse=True))
+
+    def test_collection_detail_view_and_redirect(self):
+        """Verifies /collections/<id>/ displays chapter timeline and invalid IDs redirect cleanly."""
+        response = self.client.get('/collections/86311/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('collection', response.context)
+        self.assertIn('parts', response.context)
+        self.assertIn('universe', response.context)
+        self.assertTrue(len(response.context['parts']) >= 1)
+        content = response.content.decode('utf-8')
+        self.assertIn('Chronological Release Order', content)
+        self.assertIn('Chapter 1', content)
+
+        # Invalid collection ID redirects to hub
+        from unittest.mock import patch
+        with patch.object(TMDBClient, 'get_collection', return_value=None):
+            res_invalid = self.client.get('/collections/99999999/')
+            self.assertEqual(res_invalid.status_code, 302)
+            self.assertEqual(res_invalid.url, '/collections/')
+
 
 
 

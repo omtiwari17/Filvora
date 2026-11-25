@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Franchise & Collections Hub — Filvora{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-950 text-zinc-100 pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
+
+    <!-- Top Spotlight Hero Banner -->
+    {% if hero_franchise %}
+    <section class="relative rounded-3xl overflow-hidden border border-white/[0.08] bg-zinc-900/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-10 lg:p-12">
+        {% if hero_franchise.backdrop_path %}
+        <div class="absolute inset-0 pointer-events-none select-none overflow-hidden -z-0">
+            <img src="https://image.tmdb.org/t/p/w1280{{ hero_franchise.backdrop_path }}" 
+                 alt="{{ hero_franchise.name }}" 
+                 class="w-full h-full object-cover object-center opacity-25 filter blur-[2px] scale-105 transition-transform duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/70 to-transparent"></div>
+        </div>
+        {% endif %}
+
+        <div class="relative z-10 max-w-3xl space-y-4">
+            <!-- Overline Meta Tags -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] font-mono uppercase tracking-wider font-semibold">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+                    </svg>
+                    Spotlight Saga
+                </span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
+                    {{ hero_franchise.universe }}
+                </span>
+                <span class="text-[11px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
+                    {{ hero_franchise.total_parts }} Movies ({{ hero_franchise.release_span }})
+                </span>
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-md">
+                {{ hero_franchise.name }}
+            </h1>
+
+            <!-- Tagline & Overview -->
+            <p class="text-sm sm:text-base text-zinc-300 leading-relaxed line-clamp-3">
+                {{ hero_franchise.tagline|default:hero_franchise.overview }}
+            </p>
+
+            <!-- User Progress Ribbon (if authenticated or progress exists) -->
+            {% if hero_franchise.total_parts > 0 %}
+            <div class="pt-2 max-w-md">
+                <div class="flex items-center justify-between text-xs font-mono text-zinc-400 mb-1.5">
+                    <span class="flex items-center gap-1.5">
+                        {% if hero_franchise.is_all_watched %}
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+                        <span class="text-emerald-400 font-semibold">Saga Completed</span>
+                        {% elif hero_franchise.watched_count > 0 %}
+                        <span class="w-2 h-2 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(229,9,20,0.8)]"></span>
+                        <span class="text-zinc-200 font-semibold">{{ hero_franchise.watched_count }} of {{ hero_franchise.total_parts }} Watched</span>
+                        {% else %}
+                        <span class="w-2 h-2 rounded-full bg-zinc-600"></span>
+                        <span>Not Started</span>
+                        {% endif %}
+                    </span>
+                    <span class="tabular-nums font-semibold">{{ hero_franchise.completion_percent }}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden shadow-inner">
+                    <div class="h-full {% if hero_franchise.is_all_watched %}bg-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.8)]{% else %}bg-brand-500 shadow-[0_0_8px_rgba(229,9,20,0.8)]{% endif %} transition-all duration-500" 
+                         style="width: {{ hero_franchise.completion_percent }}%;"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Primary CTAs -->
+            <div class="flex flex-wrap items-center gap-3 pt-4">
+                <a href="/collections/{{ hero_franchise.id }}/" 
+                   class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm transition-all duration-150 ease-out shadow-lg shadow-brand-600/30 active:scale-[0.98]">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+                    </svg>
+                    <span>Explore Complete Saga</span>
+                </a>
+
+                {% if hero_franchise.next_movie %}
+                <a href="/watch/movie/{{ hero_franchise.next_movie.id }}/" 
+                   class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 hover:text-white font-semibold text-sm border border-white/10 transition-all duration-150 ease-out active:scale-[0.98]">
+                    <svg class="w-4 h-4 fill-current text-brand-500" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <span>Stream Next: {{ hero_franchise.next_movie.title }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Filter & Discovery Control Bar -->
+    <section class="space-y-4">
+        <!-- Section Header & Sagas Telemetry -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    Cinematic Sagas & Franchises
+                </h2>
+                <p class="text-xs text-zinc-400 mt-1">
+                    Curated Hollywood cinematic universes and multi-part franchises chronologically mapped.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono text-zinc-400">
+                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08]">
+                    {{ franchises|length }} Sagas
+                </span>
+                {% if user.is_authenticated %}
+                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-emerald-400">
+                    {{ completed_sagas }} Completed
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-amber-400">
+                    {{ in_progress_sagas }} In Progress
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Filter Controls: Categories, Status, Sort & Search -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-zinc-900/50 p-3 sm:p-4 rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+            
+            <!-- Category Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                {% for cat in categories %}
+                <a href="?category={{ cat.id }}&status={{ selected_status }}&sort={{ selected_sort }}{% if search_query %}&q={{ search_query }}{% endif %}" 
+                   class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 ease-out border {% if selected_category == cat.id %}bg-brand-600 text-white font-bold border-brand-500 shadow-sm{% else %}bg-zinc-900/90 text-zinc-300 hover:text-white hover:bg-zinc-800 border-white/[0.08]{% endif %}">
+                    {{ cat.label }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Right-Side Controls: Status, Sort & Search -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+                
+                <!-- Status Filter (for logged-in users or guests) -->
+                <div class="relative">
+                    <form method="get" class="flex items-center gap-2">
+                        <input type="hidden" name="category" value="{{ selected_category }}">
+                        <input type="hidden" name="sort" value="{{ selected_sort }}">
+                        {% if search_query %}
+                        <input type="hidden" name="q" value="{{ search_query }}">
+                        {% endif %}
+                        <select name="status" 
+                                onchange="this.form.submit()" 
+                                class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors cursor-pointer">
+                            {% for st in status_options %}
+                            <option value="{{ st.id }}" {% if selected_status == st.id %}selected{% endif %}>{{ st.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                <!-- Sort Selector -->
+                <div class="relative">
+                    <form method="get" class="flex items-center gap-2">
+                        <input type="hidden" name="category" value="{{ selected_category }}">
+                        <input type="hidden" name="status" value="{{ selected_status }}">
+                        {% if search_query %}
+                        <input type="hidden" name="q" value="{{ search_query }}">
+                        {% endif %}
+                        <select name="sort" 
+                                onchange="this.form.submit()" 
+                                class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors cursor-pointer">
+                            {% for so in sort_options %}
+                            <option value="{{ so.id }}" {% if selected_sort == so.id %}selected{% endif %}>{{ so.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                <!-- Search Input -->
+                <form method="get" class="relative flex items-center">
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                    <input type="hidden" name="status" value="{{ selected_status }}">
+                    <input type="hidden" name="sort" value="{{ selected_sort }}">
+                    <input type="text" 
+                           name="q" 
+                           value="{{ search_query }}" 
+                           placeholder="Filter sagas..." 
+                           class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors w-36 sm:w-44">
+                    <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Franchise Collection Cards Grid -->
+    {% if franchises %}
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for f in franchises %}
+        <div class="bg-zinc-900/60 hover:bg-zinc-800/60 border border-white/[0.08] hover:border-zinc-700/80 rounded-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
+             onclick="window.location.href='/collections/{{ f.id }}/';">
+
+            <!-- Backdrop Panoramic Header -->
+            <div class="aspect-video w-full relative overflow-hidden bg-zinc-950">
+                {% if f.backdrop_path %}
+                <img src="https://image.tmdb.org/t/p/w780{{ f.backdrop_path }}" 
+                     alt="{{ f.name }}" 
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600 text-xs">No Backdrop</div>
+                {% endif %}
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
+
+                <!-- Floating Universe Badge (top-left) -->
+                <div class="absolute top-2.5 left-2.5 z-10">
+                    <span class="text-[10px] font-mono uppercase tracking-wider bg-black/80 backdrop-blur-md text-zinc-300 border border-white/10 px-2 py-0.5 rounded-md font-semibold shadow-sm">
+                        {{ f.universe }}
+                    </span>
+                </div>
+
+                <!-- Rating Pill (top-right) -->
+                <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 bg-black/80 backdrop-blur-md text-amber-400 border border-white/10 px-2 py-0.5 rounded-md text-[11px] font-mono font-bold shadow-sm">
+                    <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    <span>{{ f.vote_average }}</span>
+                </div>
+
+                <!-- Overlapping Thumbnails Preview Row -->
+                <div class="absolute bottom-2 left-2.5 right-2.5 z-10 flex items-center gap-1.5">
+                    {% for part in f.parts_sample %}
+                    <div class="w-9 h-13 sm:w-10 sm:h-14 rounded-md overflow-hidden bg-zinc-950 border border-white/15 shadow-md shrink-0">
+                        {% if part.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w185{{ part.poster_path }}" alt="" class="w-full h-full object-cover">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-[8px] text-zinc-600 bg-zinc-900 font-mono">Part</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% if f.total_parts > 4 %}
+                    <span class="text-[10px] font-mono text-zinc-400 bg-black/75 px-1.5 py-0.5 rounded border border-white/10 shrink-0">
+                        +{{ f.total_parts|add:"-4" }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Card Body Content -->
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                <div>
+                    <!-- Saga Title -->
+                    <h3 class="text-base font-bold text-zinc-100 group-hover:text-brand-400 transition-colors line-clamp-1">
+                        {{ f.name }}
+                    </h3>
+
+                    <!-- Tagline snippet -->
+                    <p class="text-xs text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
+                        {{ f.tagline|default:f.overview }}
+                    </p>
+                </div>
+
+                <div class="space-y-2 pt-1 border-t border-white/[0.06]">
+                    <!-- Metadata Info Row -->
+                    <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                        <span>{{ f.total_parts }} Movies</span>
+                        <span>{{ f.release_span }}</span>
+                    </div>
+
+                    <!-- Progress Ribbon -->
+                    <div class="w-full">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                            <span>
+                                {% if f.is_all_watched %}
+                                <span class="text-emerald-400 font-semibold flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    All Watched
+                                </span>
+                                {% elif f.watched_count > 0 %}
+                                <span class="text-zinc-200">{{ f.watched_count }}/{{ f.total_parts }} Watched</span>
+                                {% else %}
+                                <span>Unwatched</span>
+                                {% endif %}
+                            </span>
+                            <span class="tabular-nums font-semibold">{{ f.completion_percent }}%</span>
+                        </div>
+                        <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+                            <div class="h-full {% if f.is_all_watched %}bg-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.8)]{% else %}bg-brand-500 shadow-[0_0_8px_rgba(229,9,20,0.8)]{% endif %} transition-all duration-300"
+                                 style="width: {{ f.completion_percent }}%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-xs font-semibold text-brand-400 group-hover:text-brand-300 flex items-center gap-1 transition-colors">
+                            <span>View Saga</span>
+                            <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </span>
+
+                        {% if f.next_movie %}
+                        <a href="/watch/movie/{{ f.next_movie.id }}/" 
+                           onclick="event.stopPropagation();"
+                           title="Stream Next: {{ f.next_movie.title }}"
+                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-brand-600 text-zinc-300 hover:text-white text-[11px] font-semibold transition-colors border border-white/10 shadow-sm">
+                            <svg class="w-3 h-3 fill-current text-brand-400 group-hover:text-white" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <span>Play Next</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-20 px-4 bg-zinc-900/40 rounded-3xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+        <svg class="w-12 h-12 text-zinc-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <h3 class="text-lg font-bold text-zinc-200">No matching sagas found</h3>
+        <p class="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+            Try adjusting your search query, status, or category filter to discover more franchises.
+        </p>
+        <a href="/collections/" class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 border border-white/10 transition">
+            Reset Filters
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1097,6 +1097,299 @@ class TMDBClient:
         fallback_movie.update(rel_info)
         return fallback_movie
 
+    CURATED_FRANCHISES = [
+        {
+            'id': 86311,
+            'name': 'The Avengers Saga',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "Earth's Mightiest Heroes unite across space and time against cosmic extinction.",
+            'featured': True,
+            'poster_path': '/7WsyChvgrma9vIuo44PV78CRx56.jpg',
+            'backdrop_path': '/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg',
+        },
+        {
+            'id': 263,
+            'name': 'The Dark Knight Trilogy',
+            'universe': 'DC / Christopher Nolan',
+            'category': 'superhero',
+            'tagline': "The defining grim and gritty saga of Gotham's Caped Crusader.",
+            'featured': True,
+            'poster_path': '/3B236GcfbE2N0zJz5T5G87bM9Hn.jpg',
+            'backdrop_path': '/dqK9Hag1054tghRQSqLSfrkvQnA.jpg',
+        },
+        {
+            'id': 10,
+            'name': 'Star Wars: The Skywalker Saga',
+            'universe': 'Lucasfilm / Star Wars',
+            'category': 'scifi',
+            'tagline': "The legendary intergalactic struggle between the Light and the Dark sides of the Force.",
+            'featured': True,
+            'poster_path': '/db32LaOibwEliAmSL2jjDF6oDdj.jpg',
+            'backdrop_path': '/8y6jZ5vI5sW9v5Z9u4t9m3c5w2x.jpg',
+        },
+        {
+            'id': 1241,
+            'name': 'Harry Potter Wizarding Saga',
+            'universe': 'Wizarding World',
+            'category': 'fantasy',
+            'tagline': "Follow the Boy Who Lived from his first letter to the Battle of Hogwarts.",
+            'featured': True,
+            'poster_path': '/eVPs2Y0LyvTLZn6AP5Z6taG9W9.jpg',
+            'backdrop_path': '/8t01e303N6zMh4LqHqR08gO4w0n.jpg',
+        },
+        {
+            'id': 119,
+            'name': 'The Lord of the Rings',
+            'universe': 'Middle-earth / Peter Jackson',
+            'category': 'fantasy',
+            'tagline': "The monumental quest to cast the One Ring into the fires of Mount Doom.",
+            'featured': True,
+            'poster_path': '/oENHMhP3ug6Vv8aMubq3W5w9Q7u.jpg',
+            'backdrop_path': '/2u7zbn8EudG6kLlBzUYqP8RyFU4.jpg',
+        },
+        {
+            'id': 404609,
+            'name': 'John Wick: The Baba Yaga Saga',
+            'universe': 'Lionsgate / High Table',
+            'category': 'action',
+            'tagline': "The relentless odyssey of the legendary hitman who challenged the High Table.",
+            'featured': True,
+            'poster_path': '/xU2svvdMhnx0Uvj3w6tqVbF3s8B.jpg',
+            'backdrop_path': '/w21OiJ1zF3z9Fp0Kq4e08s6W8k7.jpg',
+        },
+        {
+            'id': 531241,
+            'name': 'Spider-Man (Homecoming / MCU)',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "Peter Parker balances high school life with cosmic multiversal responsibility.",
+            'featured': False,
+            'poster_path': '/fVz8vG4uXbC3b1E9m9u5q7e3v8A.jpg',
+            'backdrop_path': '/14QbnygCuTO0vl7b2Y0f8Da3AOc.jpg',
+        },
+        {
+            'id': 556,
+            'name': 'Spider-Man (Sam Raimi Trilogy)',
+            'universe': 'Marvel / Sam Raimi',
+            'category': 'superhero',
+            'tagline': "The groundbreaking superhero trilogy that ushered in modern cinematic comic book lore.",
+            'featured': False,
+            'poster_path': '/rweIrveL43b4F5B3u3n4Q7u2w1x.jpg',
+            'backdrop_path': '/m29OqU2b7i8k9P0o4r1s2t3u4v5.jpg',
+        },
+        {
+            'id': 87096,
+            'name': 'Mission: Impossible Series',
+            'universe': 'Paramount / Ethan Hunt',
+            'category': 'action',
+            'tagline': "Tom Cruise risks everything in impossible, death-defying global espionage missions.",
+            'featured': False,
+            'poster_path': '/bdDpmq5g8uYw9K5fQ2s1x3t4v5.jpg',
+            'backdrop_path': '/628Dep6AxEtDxjZoGP78TsOxYbK.jpg',
+        },
+        {
+            'id': 9485,
+            'name': 'Fast & Furious: The Fast Saga',
+            'universe': 'Universal / Dom Toretto',
+            'category': 'action',
+            'tagline': "Quarter-mile street racers evolve into world-saving operatives bound by family.",
+            'featured': False,
+            'poster_path': '/mwnmU12A3B4C5D6E7F8G9H0I1J2.jpg',
+            'backdrop_path': '/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg',
+        },
+        {
+            'id': 328,
+            'name': 'Jurassic Park & World Saga',
+            'universe': 'Universal / Steven Spielberg',
+            'category': 'adventure',
+            'tagline': "Genetic science resurrects prehistoric giants with catastrophic consequences.",
+            'featured': False,
+            'poster_path': '/jcPtwZ3jP8hQ6rQ1k2m3n4p5q6.jpg',
+            'backdrop_path': '/jojfQ57x2e7q8r9s0t1u2v3w4x.jpg',
+        },
+        {
+            'id': 748,
+            'name': 'The Matrix Saga',
+            'universe': 'Warner Bros / The Wachowskis',
+            'category': 'scifi',
+            'tagline': "Humanity awakens to reality and battles artificial intelligence for liberation.",
+            'featured': False,
+            'poster_path': '/lh4aGpd3U9f1E2h3j4k5m6n7p8.jpg',
+            'backdrop_path': '/lNyLSOKMMeUPr1RsL4KcRuIXwHt.jpg',
+        },
+        {
+            'id': 295,
+            'name': 'Pirates of the Caribbean',
+            'universe': 'Walt Disney Pictures',
+            'category': 'adventure',
+            'tagline': "Captain Jack Sparrow sets sail through supernatural waters, curses, and mythical beasts.",
+            'featured': False,
+            'poster_path': '/o5b0Xv7r8s9t0u1v2w3x4y5z6a.jpg',
+            'backdrop_path': '/kMWL17L1H12M879G14u2019P1.jpg',
+        },
+        {
+            'id': 131295,
+            'name': 'Iron Man Trilogy',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "Genius, billionaire, playboy, philanthropist Tony Stark engineers his armored legacy.",
+            'featured': False,
+            'poster_path': '/7yQ5H2Xyq8R8A3b9C4d5E6f7G8.jpg',
+            'backdrop_path': '/cyecB77vuhqP9qYgGdp7Z5F0U2a.jpg',
+        },
+        {
+            'id': 131292,
+            'name': 'Captain America Trilogy',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "Steve Rogers fights for the soul of freedom from WWII through Civil War.",
+            'featured': False,
+            'poster_path': '/tWwhM63W1a2b3c4d5e6f7g8h9.jpg',
+            'backdrop_path': '/cK1c3M9s0t1u2v3w4x5y6z7a8b.jpg',
+        },
+        {
+            'id': 131296,
+            'name': 'Thor Saga',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "The God of Thunder navigates Asgardian royal duty, Ragnarok, and love.",
+            'featured': False,
+            'poster_path': '/pA2p5s8d9f0g1h2j3k4l5m6n7.jpg',
+            'backdrop_path': '/kaIfm5ryEOwYg8pahVIq2YRSb3x.jpg',
+        },
+        {
+            'id': 448150,
+            'name': 'Deadpool Trilogy',
+            'universe': 'Marvel / 20th Century Fox',
+            'category': 'superhero',
+            'tagline': "The fourth-wall-breaking Merc with a Mouth slashes his way across timelines.",
+            'featured': False,
+            'poster_path': '/8cdWjvZQUExUUTzyp4tmnAdvM2y.jpg',
+            'backdrop_path': '/yDHYTjA3R0jFYba16jBB1jv8AmC.jpg',
+        },
+        {
+            'id': 284433,
+            'name': 'Guardians of the Galaxy',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'scifi',
+            'tagline': "A ragtag band of galactic outlaws becomes an unlikely family saving the cosmos.",
+            'featured': False,
+            'poster_path': '/r2J02Z2OpNTctfOSN2Ydgii51I3.jpg',
+            'backdrop_path': '/5YZbUmjbMa3ClvSW1Wj3D6XGolb.jpg',
+        },
+        {
+            'id': 726872,
+            'name': 'Dune Saga',
+            'universe': 'Warner Bros / Denis Villeneuve',
+            'category': 'scifi',
+            'tagline': "Paul Atreides fulfills his prophetic destiny on the perilous desert planet Arrakis.",
+            'featured': False,
+            'poster_path': '/tc0W2h2y6x1a2b3c4d5e6f7g8.jpg',
+            'backdrop_path': '/xOMo8BRK7PfcJv9JCnx7s520vFq.jpg',
+        },
+        {
+            'id': 468552,
+            'name': 'The Hunger Games Saga',
+            'universe': 'Lionsgate / Panem',
+            'category': 'scifi',
+            'tagline': "Katniss Everdeen ignites a nationwide revolution against the oppressive Capitol.",
+            'featured': False,
+            'poster_path': '/1A2b3c4d5e6f7g8h9i0j1k2l3m.jpg',
+            'backdrop_path': '/9i7W4f4N1a2b3c4d5e6f7g8h9i.jpg',
+        },
+        {
+            'id': 2344,
+            'name': 'The Godfather Trilogy',
+            'universe': 'Paramount / Francis Ford Coppola',
+            'category': 'classics',
+            'tagline': "The rise and tragic moral fall of the Corleone Italian-American crime dynasty.",
+            'featured': False,
+            'poster_path': '/14X7p2H1X0y9z8a7b6c5d4e3f2.jpg',
+            'backdrop_path': '/tmU7GeKVybMWFButWEGl2M4GeiP.jpg',
+        },
+        {
+            'id': 72687,
+            'name': 'Planet of the Apes (Reboot Saga)',
+            'universe': '20th Century Studios',
+            'category': 'scifi',
+            'tagline': "Caesar leads an intelligent ape civilization from revolution to global reign.",
+            'featured': False,
+            'poster_path': '/2m3n4p5q6r7s8t9u0v1w2x3y4z.jpg',
+            'backdrop_path': '/7I6VUdPj6tQECNHdviJkUHD2f89.jpg',
+        },
+        {
+            'id': 8650,
+            'name': 'Transformers Saga',
+            'universe': 'Paramount / Hasbro',
+            'category': 'action',
+            'tagline': "Autobots and Decepticons bring their ancient cybertronian war to Earth.",
+            'featured': False,
+            'poster_path': '/1e2f3g4h5i6j7k8l9m0n1p2q3r.jpg',
+            'backdrop_path': '/wPqYQz3G5P1r4s8t9u0v1w2x3y.jpg',
+        },
+        {
+            'id': 8091,
+            'name': 'Alien Anthology',
+            'universe': '20th Century Studios / Ridley Scott',
+            'category': 'scifi',
+            'tagline': "The ultimate survival nightmare against the deadliest xenomorph lifecycle.",
+            'featured': False,
+            'poster_path': '/7i8j9k0l1m2n3p4q5r6s7t8u9v.jpg',
+            'backdrop_path': '/AmR3JG1DYz52aqfQg3Yaq5Vy3G.jpg',
+        },
+    ]
+
+    def get_curated_franchises(self, category=None):
+        """Fetch and aggregate curated cinematic franchise collections with cached details."""
+        franchises = []
+        for entry in self.CURATED_FRANCHISES:
+            if category and category != 'all' and entry['category'] != category:
+                continue
+
+            col_id = entry['id']
+            col = self.get_collection(col_id)
+            if not col:
+                continue
+
+            parts = col.get('parts', [])
+            if not parts:
+                continue
+
+            # Compute vote average of parts
+            valid_scores = [p.get('vote_average') for p in parts if p.get('vote_average')]
+            avg_vote = round(sum(valid_scores) / len(valid_scores), 1) if valid_scores else 8.0
+
+            # Compute release span
+            years = [p.get('release_year') for p in parts if p.get('release_year')]
+            if len(years) > 1 and years[0] != years[-1]:
+                release_span = f"{years[0]} – {years[-1]}"
+            elif years:
+                release_span = str(years[0])
+            else:
+                release_span = ""
+
+            item = {
+                'id': col_id,
+                'name': entry['name'],
+                'tmdb_name': col.get('name') or entry['name'],
+                'universe': entry['universe'],
+                'category': entry['category'],
+                'tagline': entry['tagline'],
+                'overview': col.get('overview') or entry['tagline'],
+                'featured': entry.get('featured', False),
+                'poster_path': col.get('poster_path') or entry.get('poster_path'),
+                'backdrop_path': col.get('backdrop_path') or entry.get('backdrop_path'),
+                'parts': parts,
+                'total_parts': len(parts),
+                'release_span': release_span,
+                'vote_average': avg_vote,
+                'parts_sample': parts[:4],
+            }
+            franchises.append(item)
+
+        return franchises
+
     def get_collection(self, collection_id):
         """Fetch full franchise collection details with chronologically ordered movie parts."""
         if not collection_id:
@@ -1119,8 +1412,60 @@ class TMDBClient:
         return data
 
     def _get_mock_collection(self, collection_id):
+        raw_id = int(collection_id) if str(collection_id).isdigit() else 1
+        curated = next((c for c in self.CURATED_FRANCHISES if c['id'] == raw_id), None)
+        if curated:
+            # Generate representative mock parts for the curated saga
+            parts = [
+                {
+                    "id": raw_id * 100 + 1,
+                    "title": f"{curated['name']}: Chapter 1",
+                    "display_title": f"{curated['name']}: Chapter 1",
+                    "release_date": "2012-05-04",
+                    "release_year": "2012",
+                    "poster_path": curated.get('poster_path') or "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+                    "vote_average": 8.1,
+                    "age_rating": "PG-13",
+                    "franchise_order": 1,
+                    "media_type": "movie"
+                },
+                {
+                    "id": raw_id * 100 + 2,
+                    "title": f"{curated['name']}: Chapter 2",
+                    "display_title": f"{curated['name']}: Chapter 2",
+                    "release_date": "2015-05-01",
+                    "release_year": "2015",
+                    "poster_path": curated.get('poster_path') or "/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
+                    "vote_average": 8.3,
+                    "age_rating": "PG-13",
+                    "franchise_order": 2,
+                    "media_type": "movie"
+                },
+                {
+                    "id": raw_id * 100 + 3,
+                    "title": f"{curated['name']}: Chapter 3",
+                    "display_title": f"{curated['name']}: Chapter 3",
+                    "release_date": "2018-04-27",
+                    "release_year": "2018",
+                    "poster_path": curated.get('poster_path') or "/7WsyChvgrma9vIuo44PV78CRx56.jpg",
+                    "vote_average": 8.5,
+                    "age_rating": "PG-13",
+                    "franchise_order": 3,
+                    "media_type": "movie"
+                }
+            ]
+            return {
+                "id": raw_id,
+                "name": curated['name'],
+                "overview": curated['tagline'],
+                "poster_path": curated.get('poster_path') or "/sm7rZZivZm2NhJDucFf3gpfFdVt.jpg",
+                "backdrop_path": curated.get('backdrop_path') or "/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg",
+                "parts": parts,
+                "total_parts": len(parts)
+            }
+
         return {
-            "id": int(collection_id) if str(collection_id).isdigit() else 1,
+            "id": raw_id,
             "name": "The Cinematic Saga Collection",
             "overview": "An epic journey chronicling every installment of the iconic franchise.",
             "poster_path": "/sm7rZZivZm2NhJDucFf3gpfFdVt.jpg",

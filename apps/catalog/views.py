@@ -950,4 +950,250 @@ def person_detail(request, person_id):
         'is_favorite': is_favorite,
     })
 
+def collections_hub(request):
+    client = TMDBClient()
+    selected_category = request.GET.get('category', 'all').lower().strip()
+    selected_status = request.GET.get('status', 'all').lower().strip()
+    selected_sort = request.GET.get('sort', 'popular').lower().strip()
+    search_query = request.GET.get('q', '').strip()
+
+    franchises = client.get_curated_franchises(category=selected_category if selected_category != 'all' else None)
+
+    # Calculate user watch progress and saved items
+    watched_movie_ids = set()
+    saved_movie_ids = set()
+    if request.user.is_authenticated:
+        from apps.accounts.utils import get_active_profile
+        profile = get_active_profile(request)
+        watched_movie_ids = set(WatchProgress.objects.filter(
+            user=request.user, profile=profile, media_type='movie', completed=True
+        ).values_list('tmdb_id', flat=True))
+        saved_movie_ids = set(LibraryItem.objects.filter(
+            user=request.user, profile=profile, media_type='movie'
+        ).values_list('tmdb_id', flat=True))
+    else:
+        # Support guest watch progress from session
+        guest_progress = request.session.get('guest_watch_progress', {})
+        for k, v in guest_progress.items():
+            if isinstance(v, dict) and (v.get('completed') or v.get('position_seconds', 0) > 300):
+                try:
+                    watched_movie_ids.add(int(v.get('tmdb_id') or k.split(':')[-1]))
+                except (ValueError, TypeError):
+                    pass
+
+    total_sagas = len(franchises)
+    completed_sagas = 0
+    in_progress_sagas = 0
+
+    augmented_franchises = []
+    for f in franchises:
+        parts = f.get('parts', [])
+        total_parts = len(parts)
+
+        watched_parts = [p for p in parts if p.get('id') in watched_movie_ids]
+        watched_count = len(watched_parts)
+        completion_percent = int((watched_count / total_parts) * 100) if total_parts > 0 else 0
+        is_all_watched = (watched_count == total_parts and total_parts > 0)
+        is_in_progress = (0 < watched_count < total_parts)
+        is_unwatched = (watched_count == 0)
+
+        saved_parts = [p for p in parts if p.get('id') in saved_movie_ids]
+        is_all_saved = (len(saved_parts) == total_parts and total_parts > 0)
+
+        # Identify next unwatched movie to continue the saga
+        next_movie = next((p for p in parts if p.get('id') not in watched_movie_ids), None)
+
+        if is_all_watched:
+            completed_sagas += 1
+        elif is_in_progress:
+            in_progress_sagas += 1
+
+        f_copy = dict(f)
+        f_copy['watched_count'] = watched_count
+        f_copy['total_parts'] = total_parts
+        f_copy['completion_percent'] = completion_percent
+        f_copy['is_all_watched'] = is_all_watched
+        f_copy['is_in_progress'] = is_in_progress
+        f_copy['is_unwatched'] = is_unwatched
+        f_copy['is_all_saved'] = is_all_saved
+        f_copy['next_movie'] = next_movie
+        f_copy['movie_ids_str'] = ','.join(str(p['id']) for p in parts if p.get('id'))
+
+        # Search query filter if provided
+        if search_query:
+            q_lower = search_query.lower()
+            name_match = q_lower in f_copy.get('name', '').lower()
+            universe_match = q_lower in f_copy.get('universe', '').lower()
+            part_match = any(q_lower in p.get('title', '').lower() for p in parts)
+            if not (name_match or universe_match or part_match):
+                continue
+
+        # Status filter
+        if selected_status == 'completed' and not is_all_watched:
+            continue
+        elif selected_status == 'in_progress' and not is_in_progress:
+            continue
+        elif selected_status == 'unwatched' and not is_unwatched:
+            continue
+
+        augmented_franchises.append(f_copy)
+
+    # Sorting
+    if selected_sort == 'progress':
+        augmented_franchises.sort(key=lambda x: (x.get('completion_percent', 0), x.get('watched_count', 0)), reverse=True)
+    elif selected_sort == 'movies_count':
+        augmented_franchises.sort(key=lambda x: x.get('total_parts', 0), reverse=True)
+    elif selected_sort == 'rating':
+        augmented_franchises.sort(key=lambda x: x.get('vote_average', 0), reverse=True)
+    elif selected_sort == 'name':
+        augmented_franchises.sort(key=lambda x: x.get('name', '').lower())
+    else:  # popular / default
+        augmented_franchises.sort(key=lambda x: (x.get('featured', False), x.get('vote_average', 0)), reverse=True)
+
+    categories = [
+        {'id': 'all', 'label': 'All Sagas'},
+        {'id': 'superhero', 'label': 'Superhero'},
+        {'id': 'scifi', 'label': 'Sci-Fi'},
+        {'id': 'action', 'label': 'Action & Espionage'},
+        {'id': 'fantasy', 'label': 'Fantasy & Magic'},
+        {'id': 'adventure', 'label': 'Adventure'},
+        {'id': 'classics', 'label': 'Classics'},
+    ]
+
+    status_options = [
+        {'id': 'all', 'label': 'All Sagas'},
+        {'id': 'in_progress', 'label': 'In Progress'},
+        {'id': 'completed', 'label': 'Completed'},
+        {'id': 'unwatched', 'label': 'Unwatched'},
+    ]
+
+    sort_options = [
+        {'id': 'popular', 'label': 'Featured & Popular'},
+        {'id': 'progress', 'label': 'Your Watch Progress'},
+        {'id': 'rating', 'label': 'Highest Rated'},
+        {'id': 'movies_count', 'label': 'Most Movies'},
+        {'id': 'name', 'label': 'Alphabetical (A-Z)'},
+    ]
+
+    # Select spotlight hero saga
+    hero_franchise = None
+    if augmented_franchises:
+        hero_candidate = next((f for f in augmented_franchises if f.get('is_in_progress')), None)
+        hero_franchise = hero_candidate or augmented_franchises[0]
+
+    response = render(request, 'catalog/collections_hub.html', {
+        'franchises': augmented_franchises,
+        'hero_franchise': hero_franchise,
+        'categories': categories,
+        'selected_category': selected_category,
+        'status_options': status_options,
+        'selected_status': selected_status,
+        'sort_options': sort_options,
+        'selected_sort': selected_sort,
+        'search_query': search_query,
+        'total_sagas': total_sagas,
+        'completed_sagas': completed_sagas,
+        'in_progress_sagas': in_progress_sagas,
+    })
+    if not request.user.is_authenticated:
+        response['Cache-Control'] = 'public, max-age=180, stale-while-revalidate=600'
+    return response
+
+def collection_detail(request, collection_id):
+    client = TMDBClient()
+    collection = client.get_collection(collection_id)
+    if not collection or not collection.get('parts'):
+        return redirect('/collections/')
+
+    parts = collection.get('parts', [])
+    part_ids = [p['id'] for p in parts if p.get('id')]
+
+    # Check user watch progress, ratings, saved items
+    watched_part_ids = set()
+    saved_part_ids = set()
+    user_ratings_dict = {}
+    if request.user.is_authenticated:
+        from apps.accounts.utils import get_active_profile
+        profile = get_active_profile(request)
+        watched_part_ids = set(WatchProgress.objects.filter(
+            user=request.user, profile=profile, tmdb_id__in=part_ids, media_type='movie', completed=True
+        ).values_list('tmdb_id', flat=True))
+        saved_part_ids = set(LibraryItem.objects.filter(
+            user=request.user, profile=profile, tmdb_id__in=part_ids, media_type='movie'
+        ).values_list('tmdb_id', flat=True))
+        user_ratings_dict = dict(UserRating.objects.filter(
+            user=request.user, profile=profile, tmdb_id__in=part_ids, media_type='movie'
+        ).values_list('tmdb_id', 'score'))
+    else:
+        guest_progress = request.session.get('guest_watch_progress', {})
+        for k, v in guest_progress.items():
+            if isinstance(v, dict) and (v.get('completed') or v.get('position_seconds', 0) > 300):
+                try:
+                    watched_part_ids.add(int(v.get('tmdb_id') or k.split(':')[-1]))
+                except (ValueError, TypeError):
+                    pass
+
+    total_count = len(part_ids)
+    watched_count = len(watched_part_ids)
+    completion_percent = int((watched_count / total_count) * 100) if total_count > 0 else 0
+    is_all_watched = (watched_count == total_count and total_count > 0)
+    is_all_saved = (len(saved_part_ids) == total_count and total_count > 0)
+
+    collection_ratings = [user_ratings_dict[pid] for pid in part_ids if pid in user_ratings_dict]
+    avg_score = int(round(sum(collection_ratings) / len(collection_ratings))) if collection_ratings else 0
+
+    collection['watched_count'] = watched_count
+    collection['total_count'] = total_count
+    collection['is_all_watched'] = is_all_watched
+    collection['is_all_saved'] = is_all_saved
+    collection['completion_percent'] = completion_percent
+    collection['collection_score'] = avg_score
+    collection['movie_ids_str'] = ','.join(str(pid) for pid in part_ids)
+
+    # Next unwatched movie
+    next_up_movie = None
+    for part in parts:
+        pid = part.get('id')
+        part['is_watched'] = pid in watched_part_ids
+        part['in_library'] = pid in saved_part_ids
+        part['user_rating'] = user_ratings_dict.get(pid, 0)
+        if not next_up_movie and not part['is_watched']:
+            next_up_movie = part
+
+    # Calculate total runtime and average TMDB rating
+    total_runtime = sum(p.get('runtime', 0) or 0 for p in parts)
+    valid_ratings = [p.get('vote_average') for p in parts if p.get('vote_average')]
+    avg_vote = round(sum(valid_ratings) / len(valid_ratings), 1) if valid_ratings else 8.0
+
+    # Earliest to latest year
+    release_years = [p.get('release_year') for p in parts if p.get('release_year')]
+    if len(release_years) > 1 and release_years[0] != release_years[-1]:
+        release_span = f"{release_years[0]} – {release_years[-1]}"
+    elif release_years:
+        release_span = str(release_years[0])
+    else:
+        release_span = ""
+
+    # Look up universe and tagline from curated registry if available
+    curated_info = next((c for c in client.CURATED_FRANCHISES if c['id'] == int(collection_id)), None)
+    universe = curated_info['universe'] if curated_info else "Cinematic Universe"
+    tagline = curated_info['tagline'] if curated_info else collection.get('overview', '')
+    category = curated_info['category'] if curated_info else "Cinematic Saga"
+
+    response = render(request, 'catalog/collection_detail.html', {
+        'collection': collection,
+        'parts': parts,
+        'next_up_movie': next_up_movie,
+        'total_runtime': total_runtime,
+        'avg_vote': avg_vote,
+        'release_span': release_span,
+        'universe': universe,
+        'tagline': tagline,
+        'category': category,
+        'star_range': [1, 2, 3, 4, 5],
+    })
+    if not request.user.is_authenticated:
+        response['Cache-Control'] = 'public, max-age=180, stale-while-revalidate=600'
+    return response
+
 

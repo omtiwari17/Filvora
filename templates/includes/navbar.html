@@ -15,6 +15,7 @@
             <a href="/movies/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/movies/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Movies</a>
             <a href="/series/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/series/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Series</a>
             <a href="/genres/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/genres/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Genres</a>
+            <a href="/collections/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/collections/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Collections</a>
             {% if user.is_authenticated %}
             <a href="/recommendations/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/recommendations/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Recommended</a>
             <a href="/library/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/library/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">My List</a>
@@ -202,6 +203,12 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
                     </svg>
                     <span>Explore Genres</span>
+                </a>
+                <a href="/collections/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
+                    <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    <span>Franchise & Collections</span>
                 </a>
                 <a href="/analytics/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
                     <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
