@@ -67,6 +67,72 @@ def build_clear_genres_url(request):
     qs = params.urlencode()
     return f"{request.path}?{qs}" if qs else request.path
 
+def build_filter_url(request, key, value):
+    """
+    Toggles a single-choice filter parameter (such as duration or decade).
+    If the parameter is already active, clicking it toggles it off.
+    Otherwise, it sets key=value and resets page.
+    """
+    params = request.GET.copy()
+    current_val = params.get(key, '').strip().lower()
+    if current_val == str(value).strip().lower():
+        params.pop(key, None)
+    else:
+        params[key] = str(value)
+    params.pop('page', None)
+    qs = params.urlencode()
+    return f"{request.path}?{qs}" if qs else request.path
+
+def build_clear_filter_url(request, key):
+    params = request.GET.copy()
+    params.pop(key, None)
+    params.pop('page', None)
+    qs = params.urlencode()
+    return f"{request.path}?{qs}" if qs else request.path
+
+def build_clear_all_filters_url(request):
+    params = request.GET.copy()
+    cat = params.get('category')
+    new_params = {}
+    if cat and cat != 'popular':
+        new_params['category'] = cat
+    from urllib.parse import urlencode
+    qs = urlencode(new_params)
+    return f"{request.path}?{qs}" if qs else request.path
+
+def get_duration_options(request, media_type='movie'):
+    current_dur = request.GET.get('duration', '').strip().lower()
+    if media_type == 'movie':
+        options = [
+            {'key': 'under_90', 'label': 'Under 90m', 'short_label': '<90m', 'hint': 'Quick bite under 1.5 hours'},
+            {'key': '90_120', 'label': '90–120m', 'short_label': '90-120m', 'hint': 'Standard 1.5h to 2h feature'},
+            {'key': 'over_120', 'label': '2h+', 'short_label': '2h+', 'hint': 'Epic length 2 hours or more'},
+        ]
+    else:
+        options = [
+            {'key': 'under_30', 'label': 'Under 30m', 'short_label': '<30m', 'hint': 'Quick bite episodes & sitcoms'},
+            {'key': '30_60', 'label': '30–60m', 'short_label': '30-60m', 'hint': 'Standard 1-hour drama episodes'},
+            {'key': 'over_60', 'label': '60m+', 'short_label': '60m+', 'hint': 'Prestige & extended episodes'},
+        ]
+    for opt in options:
+        opt['is_active'] = (current_dur == opt['key'])
+        opt['toggle_url'] = build_filter_url(request, 'duration', opt['key'])
+    return options
+
+def get_decade_options(request):
+    current_dec = request.GET.get('decade', '').strip().lower()
+    options = [
+        {'key': '2020s', 'label': '2020s', 'hint': '2020 – Present'},
+        {'key': '2010s', 'label': '2010s', 'hint': '2010 – 2019'},
+        {'key': '2000s', 'label': '2000s', 'hint': '2000 – 2009'},
+        {'key': '1990s', 'label': '1990s', 'hint': '1990 – 1999'},
+        {'key': 'classics', 'label': 'Classics', 'hint': 'Pre-1990 releases'},
+    ]
+    for opt in options:
+        opt['is_active'] = (current_dec == opt['key'])
+        opt['toggle_url'] = build_filter_url(request, 'decade', opt['key'])
+    return options
+
 def movie_browse(request):
     client = TMDBClient()
     category = request.GET.get('category', 'popular')
@@ -74,6 +140,8 @@ def movie_browse(request):
     genre_param = ','.join(selected_genres_list) if selected_genres_list else None
     explicit_sort = request.GET.get('sort')
     audience = request.GET.get('audience', 'all')
+    duration = request.GET.get('duration', '').strip().lower() or None
+    decade = request.GET.get('decade', '').strip().lower() or None
     page = request.GET.get('page', '1')
     kids_mode = is_kids_profile(request)
 
@@ -90,7 +158,9 @@ def movie_browse(request):
         sort_by=sort_by,
         page=page,
         kids_only=kids_mode,
-        audience=audience
+        audience=audience,
+        duration=duration,
+        decade=decade
     )
     genres = client.get_genres_list('movie')
     for g in genres:
@@ -100,6 +170,14 @@ def movie_browse(request):
 
     active_genres_info = [g for g in genres if g.get('is_active')]
     clear_genres_url = build_clear_genres_url(request)
+
+    duration_options = get_duration_options(request, 'movie')
+    decade_options = get_decade_options(request)
+    active_duration_info = next((d for d in duration_options if d['is_active']), None)
+    active_decade_info = next((d for d in decade_options if d['is_active']), None)
+    clear_duration_url = build_clear_filter_url(request, 'duration')
+    clear_decade_url = build_clear_filter_url(request, 'decade')
+    clear_all_filters_url = build_clear_all_filters_url(request)
 
     user_saved_ids = set()
     if request.user.is_authenticated:
@@ -119,6 +197,15 @@ def movie_browse(request):
         'clear_genres_url': clear_genres_url,
         'selected_sort': sort_by,
         'selected_audience': audience,
+        'selected_duration': duration,
+        'selected_decade': decade,
+        'duration_options': duration_options,
+        'decade_options': decade_options,
+        'active_duration_info': active_duration_info,
+        'active_decade_info': active_decade_info,
+        'clear_duration_url': clear_duration_url,
+        'clear_decade_url': clear_decade_url,
+        'clear_all_filters_url': clear_all_filters_url,
         'pagination': pagination,
         'user_saved_ids': user_saved_ids
     })
@@ -259,6 +346,8 @@ def series_browse(request):
     genre_param = ','.join(selected_genres_list) if selected_genres_list else None
     explicit_sort = request.GET.get('sort')
     audience = request.GET.get('audience', 'all')
+    duration = request.GET.get('duration', '').strip().lower() or None
+    decade = request.GET.get('decade', '').strip().lower() or None
     page = request.GET.get('page', '1')
     kids_mode = is_kids_profile(request)
 
@@ -275,7 +364,9 @@ def series_browse(request):
         sort_by=sort_by,
         page=page,
         kids_only=kids_mode,
-        audience=audience
+        audience=audience,
+        duration=duration,
+        decade=decade
     )
     genres = client.get_genres_list('tv')
     for g in genres:
@@ -285,6 +376,14 @@ def series_browse(request):
 
     active_genres_info = [g for g in genres if g.get('is_active')]
     clear_genres_url = build_clear_genres_url(request)
+
+    duration_options = get_duration_options(request, 'tv')
+    decade_options = get_decade_options(request)
+    active_duration_info = next((d for d in duration_options if d['is_active']), None)
+    active_decade_info = next((d for d in decade_options if d['is_active']), None)
+    clear_duration_url = build_clear_filter_url(request, 'duration')
+    clear_decade_url = build_clear_filter_url(request, 'decade')
+    clear_all_filters_url = build_clear_all_filters_url(request)
 
     user_saved_ids = set()
     if request.user.is_authenticated:
@@ -304,6 +403,15 @@ def series_browse(request):
         'clear_genres_url': clear_genres_url,
         'selected_sort': sort_by,
         'selected_audience': audience,
+        'selected_duration': duration,
+        'selected_decade': decade,
+        'duration_options': duration_options,
+        'decade_options': decade_options,
+        'active_duration_info': active_duration_info,
+        'active_decade_info': active_decade_info,
+        'clear_duration_url': clear_duration_url,
+        'clear_decade_url': clear_decade_url,
+        'clear_all_filters_url': clear_all_filters_url,
         'pagination': pagination,
         'user_saved_ids': user_saved_ids
     })

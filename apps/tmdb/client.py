@@ -870,22 +870,25 @@ class TMDBClient:
 
         return sliced
 
-    def get_movies_catalog(self, category='popular', genre_id=None, sort_by='popularity.desc', page=1, kids_only=False, audience=None):
+    def get_movies_catalog(self, category='popular', genre_id=None, sort_by='popularity.desc', page=1, kids_only=False, audience=None, duration=None, decade=None):
         import datetime
         today_str = datetime.date.today().isoformat()
         has_genre = bool(genre_id)
         has_audience = bool(audience and audience != 'all')
+        has_extra_filters = has_genre or has_audience or bool(duration) or bool(decade)
 
         if category == 'trending':
-            if not has_genre and not has_audience:
+            if not has_extra_filters:
                 return self._fetch_paginated_24("/trending/movie/day", {}, page=page, media_type='movie', kids_only=kids_only)
             return self.discover_content(
                 media_type='movie',
                 genre_id=genre_id,
-                sort_by='popularity.desc',
+                sort_by=sort_by or 'popularity.desc',
                 page=page,
                 kids_only=kids_only,
-                audience=audience
+                audience=audience,
+                duration=duration,
+                decade=decade
             )
 
         elif category == 'top_rated':
@@ -896,11 +899,13 @@ class TMDBClient:
                 sort_by=top_sort,
                 page=page,
                 kids_only=kids_only,
-                audience=audience
+                audience=audience,
+                duration=duration,
+                decade=decade
             )
 
         elif category == 'now_playing':
-            if not has_genre and not has_audience:
+            if not has_extra_filters:
                 return self._fetch_paginated_24("/movie/now_playing", {'region': 'US'}, page=page, media_type='movie', kids_only=kids_only)
             d45_str = (datetime.date.today() - datetime.timedelta(days=45)).isoformat()
             return self.discover_content(
@@ -911,7 +916,9 @@ class TMDBClient:
                 kids_only=kids_only,
                 audience=audience,
                 date_gte=d45_str,
-                date_lte=today_str
+                date_lte=today_str,
+                duration=duration,
+                decade=decade
             )
 
         elif category == 'upcoming':
@@ -922,7 +929,9 @@ class TMDBClient:
                 page=page,
                 kids_only=kids_only,
                 audience=audience,
-                date_gte=today_str
+                date_gte=today_str,
+                duration=duration,
+                decade=decade
             )
 
         else:  # popular
@@ -932,26 +941,31 @@ class TMDBClient:
                 sort_by=sort_by or 'popularity.desc',
                 page=page,
                 kids_only=kids_only,
-                audience=audience
+                audience=audience,
+                duration=duration,
+                decade=decade
             )
 
-    def get_series_catalog(self, category='popular', genre_id=None, sort_by='popularity.desc', page=1, kids_only=False, audience=None):
+    def get_series_catalog(self, category='popular', genre_id=None, sort_by='popularity.desc', page=1, kids_only=False, audience=None, duration=None, decade=None):
         import datetime
         today_str = datetime.date.today().isoformat()
         has_genre = bool(genre_id)
         has_audience = bool(audience and audience != 'all')
+        has_extra_filters = has_genre or has_audience or bool(duration) or bool(decade)
 
         if category == 'trending':
-            if not has_genre and not has_audience:
+            if not has_extra_filters:
                 return self._fetch_paginated_24("/trending/tv/day", {}, page=page, media_type='tv', kids_only=kids_only)
             return self.discover_content(
                 media_type='tv',
                 genre_id=genre_id,
-                sort_by='popularity.desc',
+                sort_by=sort_by or 'popularity.desc',
                 page=page,
                 kids_only=kids_only,
                 audience=audience,
-                without_genres='10763,10767'
+                without_genres='10763,10767',
+                duration=duration,
+                decade=decade
             )
 
         elif category == 'top_rated':
@@ -963,11 +977,13 @@ class TMDBClient:
                 page=page,
                 kids_only=kids_only,
                 audience=audience,
-                without_genres='10763,10767'
+                without_genres='10763,10767',
+                duration=duration,
+                decade=decade
             )
 
         elif category == 'on_the_air':
-            if not has_genre and not has_audience:
+            if not has_extra_filters:
                 return self._fetch_paginated_24("/tv/on_the_air", {}, page=page, media_type='tv', kids_only=kids_only)
             d7_before = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
             d7_after = (datetime.date.today() + datetime.timedelta(days=7)).isoformat()
@@ -979,11 +995,13 @@ class TMDBClient:
                 kids_only=kids_only,
                 audience=audience,
                 air_date_gte=d7_before,
-                air_date_lte=d7_after
+                air_date_lte=d7_after,
+                duration=duration,
+                decade=decade
             )
 
         elif category == 'airing_today':
-            if not has_genre and not has_audience:
+            if not has_extra_filters:
                 return self._fetch_paginated_24("/tv/airing_today", {}, page=page, media_type='tv', kids_only=kids_only)
             return self.discover_content(
                 media_type='tv',
@@ -993,7 +1011,9 @@ class TMDBClient:
                 kids_only=kids_only,
                 audience=audience,
                 air_date_gte=today_str,
-                air_date_lte=today_str
+                air_date_lte=today_str,
+                duration=duration,
+                decade=decade
             )
 
         else:  # popular
@@ -1004,7 +1024,9 @@ class TMDBClient:
                 page=page,
                 kids_only=kids_only,
                 audience=audience,
-                without_genres='10763,10767'
+                without_genres='10763,10767',
+                duration=duration,
+                decade=decade
             )
 
 
@@ -1383,7 +1405,7 @@ class TMDBClient:
             {"id": 37, "name": "Western", "slug": "western"},
         ]
 
-    def discover_content(self, media_type='movie', genre_id=None, year=None, min_rating=None, mood=None, language=None, certification=None, kids_only=False, sort_by='popularity.desc', page=1, without_genres=None, audience=None, date_gte=None, date_lte=None, air_date_gte=None, air_date_lte=None):
+    def discover_content(self, media_type='movie', genre_id=None, year=None, min_rating=None, mood=None, language=None, certification=None, kids_only=False, sort_by='popularity.desc', page=1, without_genres=None, audience=None, date_gte=None, date_lte=None, air_date_gte=None, air_date_lte=None, duration=None, decade=None, runtime_gte=None, runtime_lte=None):
         import datetime
         today_str = datetime.date.today().isoformat()
         sort_by = sort_by or "popularity.desc"
@@ -1414,6 +1436,59 @@ class TMDBClient:
                     params['primary_release_date.lte'] = today_str
                 else:
                     params['first_air_date.lte'] = today_str
+
+        # Duration / runtime mapping
+        if duration:
+            dur_key = str(duration).strip().lower()
+            if media_type == 'movie':
+                if dur_key in ['under_90', 'short', '<90']:
+                    params['with_runtime.lte'] = '90'
+                elif dur_key in ['90_120', 'medium', '90-120']:
+                    params['with_runtime.gte'] = '90'
+                    params['with_runtime.lte'] = '120'
+                elif dur_key in ['over_120', 'long', '2h+', '>120']:
+                    params['with_runtime.gte'] = '120'
+            else:  # TV
+                if dur_key in ['under_30', 'under_90', 'short', '<30', '<90']:
+                    params['with_runtime.lte'] = '30'
+                elif dur_key in ['30_60', '90_120', 'medium', '30-60']:
+                    params['with_runtime.gte'] = '30'
+                    params['with_runtime.lte'] = '60'
+                elif dur_key in ['over_60', 'over_120', 'long', '60m+', '2h+']:
+                    params['with_runtime.gte'] = '60'
+
+        if runtime_gte is not None:
+            params['with_runtime.gte'] = str(runtime_gte)
+        if runtime_lte is not None:
+            params['with_runtime.lte'] = str(runtime_lte)
+
+        # Release decade mapping
+        if decade:
+            dec_key = str(decade).strip().lower()
+            decade_start = None
+            decade_end = None
+            if dec_key in ['2020s', '2020']:
+                decade_start = '2020-01-01'
+                decade_end = '2029-12-31'
+            elif dec_key in ['2010s', '2010']:
+                decade_start = '2010-01-01'
+                decade_end = '2019-12-31'
+            elif dec_key in ['2000s', '2000']:
+                decade_start = '2000-01-01'
+                decade_end = '2009-12-31'
+            elif dec_key in ['1990s', '1990']:
+                decade_start = '1990-01-01'
+                decade_end = '1999-12-31'
+            elif dec_key in ['classics', 'classic', 'pre_1990', 'pre-1990']:
+                decade_end = '1989-12-31'
+
+            date_field = 'primary_release_date' if media_type == 'movie' else 'first_air_date'
+            if decade_start:
+                existing_gte = params.get(f'{date_field}.gte')
+                params[f'{date_field}.gte'] = max(existing_gte, decade_start) if existing_gte else decade_start
+            if decade_end:
+                existing_lte = params.get(f'{date_field}.lte')
+                params[f'{date_field}.lte'] = min(existing_lte, decade_end) if existing_lte else decade_end
 
         # Mood mappings (media-aware, using TMDB pipe OR operator)
         mood_map_movie = {

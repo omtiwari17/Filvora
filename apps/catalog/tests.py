@@ -1,6 +1,7 @@
 from django.test import TestCase, Client
 from django.contrib.auth.models import User
 from apps.library.models import LibraryItem
+from apps.tmdb.client import TMDBClient
 
 class CatalogViewsTestCase(TestCase):
     def setUp(self):
@@ -541,6 +542,99 @@ class CatalogViewsTestCase(TestCase):
         self.assertIn('id="catalog-view-list-btn"', html_series)
         self.assertIn("setCatalogView('grid')", html_series)
         self.assertIn("setCatalogView('list')", html_series)
+
+    def test_movie_browse_duration_and_decade_filtering(self):
+        """Verifies Priority 2 Duration & Release Decade filter chips on /movies/."""
+        # 1. Test Duration filter (Under 90m)
+        res_dur = self.client.get('/movies/?duration=under_90')
+        self.assertEqual(res_dur.status_code, 200)
+        self.assertEqual(res_dur.context['selected_duration'], 'under_90')
+        self.assertIsNotNone(res_dur.context['active_duration_info'])
+        self.assertEqual(res_dur.context['active_duration_info']['label'], 'Under 90m')
+        html_dur = res_dur.content.decode('utf-8')
+        self.assertIn('Under 90m', html_dur)
+        self.assertIn('Duration:', html_dur)
+        self.assertIn('id="active-filter-chips"', html_dur)
+
+        # 2. Test Decade filter (2010s)
+        res_dec = self.client.get('/movies/?decade=2010s')
+        self.assertEqual(res_dec.status_code, 200)
+        self.assertEqual(res_dec.context['selected_decade'], '2010s')
+        self.assertIsNotNone(res_dec.context['active_decade_info'])
+        self.assertEqual(res_dec.context['active_decade_info']['label'], '2010s')
+        html_dec = res_dec.content.decode('utf-8')
+        self.assertIn('Decade: 2010s', html_dec)
+
+        # 3. Test Combined Duration + Decade + Genre filter
+        res_combo = self.client.get('/movies/?duration=90_120&decade=2020s&genre=28')
+        self.assertEqual(res_combo.status_code, 200)
+        self.assertEqual(res_combo.context['selected_duration'], '90_120')
+        self.assertEqual(res_combo.context['selected_decade'], '2020s')
+        self.assertIn('28', res_combo.context['selected_genres'])
+        html_combo = res_combo.content.decode('utf-8')
+        self.assertIn('Duration: 90–120m', html_combo)
+        self.assertIn('Decade: 2020s', html_combo)
+
+    def test_series_browse_duration_and_decade_filtering(self):
+        """Verifies Priority 2 Duration & Release Decade filter chips on /series/."""
+        # 1. Test TV Episode Duration filter (Under 30m)
+        res_dur = self.client.get('/series/?duration=under_30')
+        self.assertEqual(res_dur.status_code, 200)
+        self.assertEqual(res_dur.context['selected_duration'], 'under_30')
+        self.assertIsNotNone(res_dur.context['active_duration_info'])
+        self.assertEqual(res_dur.context['active_duration_info']['label'], 'Under 30m')
+        html_dur = res_dur.content.decode('utf-8')
+        self.assertIn('Under 30m', html_dur)
+        self.assertIn('Duration: Under 30m', html_dur)
+
+        # 2. Test TV Decade filter (Classics)
+        res_dec = self.client.get('/series/?decade=classics')
+        self.assertEqual(res_dec.status_code, 200)
+        self.assertEqual(res_dec.context['selected_decade'], 'classics')
+        self.assertIsNotNone(res_dec.context['active_decade_info'])
+        self.assertEqual(res_dec.context['active_decade_info']['label'], 'Classics')
+        html_dec = res_dec.content.decode('utf-8')
+        self.assertIn('Decade: Classics', html_dec)
+
+    def test_tmdb_client_duration_and_decade_parameter_resolution(self):
+        """Verifies TMDBClient discover_content resolves duration and decade to correct TMDB API query bounds."""
+        from unittest.mock import patch
+        client = TMDBClient()
+
+        # Movie: under_90 and 2010s
+        with patch.object(client, '_fetch_paginated_24', return_value=[]) as mock_fetch:
+            client.discover_content(media_type='movie', duration='under_90', decade='2010s')
+            mock_fetch.assert_called_once()
+            _, kwargs = mock_fetch.call_args
+            params = mock_fetch.call_args[0][1]
+            self.assertEqual(params.get('with_runtime.lte'), '90')
+            self.assertEqual(params.get('primary_release_date.gte'), '2010-01-01')
+            self.assertEqual(params.get('primary_release_date.lte'), '2019-12-31')
+
+        # Movie: over_120 and classics
+        with patch.object(client, '_fetch_paginated_24', return_value=[]) as mock_fetch:
+            client.discover_content(media_type='movie', duration='over_120', decade='classics')
+            params = mock_fetch.call_args[0][1]
+            self.assertEqual(params.get('with_runtime.gte'), '120')
+            self.assertEqual(params.get('primary_release_date.lte'), '1989-12-31')
+
+        # TV: under_30 and 2020s
+        with patch.object(client, '_fetch_paginated_24', return_value=[]) as mock_fetch:
+            client.discover_content(media_type='tv', duration='under_30', decade='2020s')
+            params = mock_fetch.call_args[0][1]
+            self.assertEqual(params.get('with_runtime.lte'), '30')
+            self.assertEqual(params.get('first_air_date.gte'), '2020-01-01')
+            self.assertLessEqual(params.get('first_air_date.lte'), '2029-12-31')
+
+        # TV: 30_60 and 2010s
+        with patch.object(client, '_fetch_paginated_24', return_value=[]) as mock_fetch:
+            client.discover_content(media_type='tv', duration='30_60', decade='2010s')
+            params = mock_fetch.call_args[0][1]
+            self.assertEqual(params.get('with_runtime.gte'), '30')
+            self.assertEqual(params.get('with_runtime.lte'), '60')
+            self.assertEqual(params.get('first_air_date.gte'), '2010-01-01')
+            self.assertEqual(params.get('first_air_date.lte'), '2019-12-31')
+
 
 
 
