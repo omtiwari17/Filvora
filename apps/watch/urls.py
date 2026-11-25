@@ -5,6 +5,7 @@ app_name = 'watch'
 
 urlpatterns = [
     path('save/', views.save_progress, name='save_progress'),
+    path('claim-guest/', views.claim_guest_data, name='claim_guest_data'),
     path('remove/', views.remove_progress, name='remove_progress'),
     path('history/', views.history_view, name='history'),
     path('history/clear/', views.clear_history, name='clear_history'),

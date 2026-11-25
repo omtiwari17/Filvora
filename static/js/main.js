@@ -12,6 +12,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initCatalogView();
     initHtmxFeedback();
     initNetworkMonitor();
+    initGuestMigrationNotice();
+    initGuestWatchlist();
+    syncGuestStorageIfAuthenticated();
 });
 
 function initPosterFadeIn(root = document) {
@@ -2054,3 +2057,145 @@ function togglePasswordVisibility(inputId, btnEl) {
     }
 }
 window.togglePasswordVisibility = togglePasswordVisibility;
+
+// --- Guest-to-Account Watch History & Library Bridge ---
+
+function initGuestMigrationNotice() {
+    if (window.__guestMigrationNotice && typeof showToast === 'function') {
+        showToast(window.__guestMigrationNotice, 'success');
+        window.__guestMigrationNotice = null;
+    }
+}
+window.initGuestMigrationNotice = initGuestMigrationNotice;
+
+function initGuestWatchlist() {
+    let guestList = [];
+    try {
+        guestList = JSON.parse(localStorage.getItem('filvora_guest_watchlist') || '[]');
+    } catch (e) {
+        guestList = [];
+    }
+    const savedIds = new Set(guestList.map(item => String(item.tmdb_id)));
+
+    document.querySelectorAll('[data-guest-watchlist-id]').forEach(btn => {
+        const id = btn.getAttribute('data-guest-watchlist-id');
+        const icon = btn.querySelector('.guest-wl-icon');
+        const label = btn.querySelector('.guest-wl-label');
+        if (savedIds.has(String(id))) {
+            btn.classList.add('bg-brand-500', 'text-white', 'border-transparent', 'shadow-brand-500/20');
+            btn.classList.remove('bg-gray-900/90', 'border-gray-700');
+            if (icon) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />';
+            }
+            if (label) label.textContent = 'Saved In List';
+        } else {
+            btn.classList.remove('bg-brand-500', 'border-transparent', 'shadow-brand-500/20');
+            btn.classList.add('bg-gray-900/90', 'border-gray-700', 'text-white');
+            if (icon) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />';
+            }
+            if (label) label.textContent = 'Add to My List';
+        }
+    });
+}
+window.initGuestWatchlist = initGuestWatchlist;
+
+function toggleGuestWatchlist(btnEl, tmdbId, mediaType = 'movie', title = '') {
+    if (!tmdbId) return;
+    let guestList = [];
+    try {
+        guestList = JSON.parse(localStorage.getItem('filvora_guest_watchlist') || '[]');
+    } catch (e) {
+        guestList = [];
+    }
+
+    const strId = String(tmdbId);
+    const existingIndex = guestList.findIndex(item => String(item.tmdb_id) === strId && (item.media_type || 'movie') === mediaType);
+
+    if (existingIndex >= 0) {
+        guestList.splice(existingIndex, 1);
+        if (typeof showToast === 'function') {
+            showToast(`Removed from temporary list`, 'info');
+        }
+    } else {
+        guestList.push({
+            tmdb_id: parseInt(tmdbId, 10),
+            media_type: mediaType,
+            title: title || '',
+            added_at: Date.now()
+        });
+        if (typeof showToast === 'function') {
+            showToast(`Saved to guest list. Sign in to sync across devices.`, 'success');
+        }
+    }
+
+    try {
+        localStorage.setItem('filvora_guest_watchlist', JSON.stringify(guestList));
+    } catch (e) {}
+
+    initGuestWatchlist();
+    triggerHaptic(10);
+}
+window.toggleGuestWatchlist = toggleGuestWatchlist;
+
+function syncGuestStorageIfAuthenticated() {
+    if (!window.__isUserAuthenticated) return;
+
+    let streams = [];
+    let watchlist = [];
+
+    try {
+        const lastStreamRaw = localStorage.getItem('filvora_last_stream');
+        if (lastStreamRaw) {
+            const parsed = JSON.parse(lastStreamRaw);
+            if (parsed && parsed.tmdb_id) {
+                streams.push(parsed);
+            }
+        }
+    } catch (e) {}
+
+    try {
+        const guestWlRaw = localStorage.getItem('filvora_guest_watchlist');
+        if (guestWlRaw) {
+            const parsed = JSON.parse(guestWlRaw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                watchlist.push(...parsed);
+            }
+        }
+    } catch (e) {}
+
+    if (streams.length === 0 && watchlist.length === 0) return;
+
+    const csrfToken = getCookie('csrftoken');
+    fetch('/progress/claim-guest/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken || '',
+        },
+        body: JSON.stringify({
+            streams: streams,
+            watchlist: watchlist,
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data && data.status === 'ok') {
+            try {
+                localStorage.removeItem('filvora_last_stream');
+                localStorage.removeItem('filvora_guest_watchlist');
+            } catch (e) {}
+
+            const total = (data.migrated_streams || 0) + (data.migrated_watchlist || 0);
+            if (total > 0 && typeof showToast === 'function') {
+                showToast(`Restored ${total} guest item${total > 1 ? 's' : ''} to your account`, 'success');
+                window.dispatchEvent(new CustomEvent('filvora:guestClaimed', { detail: data }));
+            }
+        }
+    })
+    .catch(err => {
+        console.warn('Guest data sync error:', err);
+    });
+}
+window.syncGuestStorageIfAuthenticated = syncGuestStorageIfAuthenticated;
+

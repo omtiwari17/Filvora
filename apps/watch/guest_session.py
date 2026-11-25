@@ -174,3 +174,137 @@ def set_guest_server_pref(request, tmdb_id: int, media_type: str, provider_id: s
         prefs = {k: prefs[k] for k in keys}
     request.session[GUEST_SERVER_SESSION_KEY] = prefs
     request.session.modified = True
+
+
+def migrate_guest_session_to_user(request, user, profile=None) -> dict:
+    """
+    Migrates temporary guest watch progress and server preferences stored in
+    request.session into permanent database records for the authenticated user/profile.
+    Cleans up guest session keys upon completion to prevent duplicate processing.
+    """
+    if not user or not user.is_authenticated:
+        return {'migrated_progress': 0, 'migrated_prefs': 0}
+
+    if profile is None:
+        from apps.accounts.utils import get_active_profile
+        profile = get_active_profile(request)
+
+    migrated_progress = 0
+    migrated_prefs = 0
+
+    # 1. Migrate temporary guest watch progress
+    raw_progress = request.session.get(GUEST_PROGRESS_SESSION_KEY)
+    if isinstance(raw_progress, dict) and raw_progress:
+        from apps.watch.models import WatchProgress
+        from django.utils import timezone
+
+        for entry in list(raw_progress.values()):
+            if not isinstance(entry, dict):
+                continue
+            tmdb_id = _clean_int(entry.get('tmdb_id'))
+            if not tmdb_id:
+                continue
+
+            media_type = entry.get('media_type', 'movie')
+            if media_type not in ('movie', 'tv'):
+                media_type = 'movie'
+
+            season = _clean_int(entry.get('season')) if media_type == 'tv' else None
+            episode = _clean_int(entry.get('episode')) if media_type == 'tv' else None
+
+            try:
+                pos = float(entry.get('position_seconds') or 0.0)
+                dur = float(entry.get('duration_seconds') or 0.0)
+            except (ValueError, TypeError):
+                continue
+
+            completed = bool(entry.get('completed'))
+            # Ignore negligible positions under 15s unless completed
+            if pos < 15 and not completed:
+                continue
+
+            defaults = {
+                'position_seconds': pos,
+                'duration_seconds': dur,
+                'completed': completed,
+            }
+            if completed:
+                defaults['completed_at'] = timezone.now()
+            else:
+                defaults['completed_at'] = None
+
+            existing = WatchProgress.objects.filter(
+                user=user,
+                profile=profile,
+                tmdb_id=tmdb_id,
+                media_type=media_type,
+                season=season,
+                episode=episode,
+            ).first()
+
+            if existing:
+                if existing.completed and not completed:
+                    continue
+                if existing.position_seconds > pos and not completed:
+                    continue
+                for attr, val in defaults.items():
+                    setattr(existing, attr, val)
+                existing.save()
+            else:
+                WatchProgress.objects.create(
+                    user=user,
+                    profile=profile,
+                    tmdb_id=tmdb_id,
+                    media_type=media_type,
+                    season=season,
+                    episode=episode,
+                    **defaults
+                )
+            migrated_progress += 1
+
+    # 2. Migrate temporary guest server preferences
+    raw_prefs = request.session.get(GUEST_SERVER_SESSION_KEY)
+    if isinstance(raw_prefs, dict) and raw_prefs:
+        from apps.playback.models import PlaybackServerPreference
+
+        for key, provider_id in list(raw_prefs.items()):
+            if not provider_id or not isinstance(key, str):
+                continue
+            parts = key.split(':')
+            if len(parts) >= 2:
+                media_type = parts[0]
+                tmdb_id = _clean_int(parts[1])
+                if not tmdb_id:
+                    continue
+                season = _clean_int(parts[2]) if len(parts) > 2 else None
+                episode = _clean_int(parts[3]) if len(parts) > 3 else None
+                if season == 0:
+                    season = None
+                if episode == 0:
+                    episode = None
+
+                PlaybackServerPreference.objects.update_or_create(
+                    user=user,
+                    profile=profile,
+                    tmdb_id=tmdb_id,
+                    media_type=media_type,
+                    season=season,
+                    episode=episode,
+                    defaults={'provider_id': str(provider_id)}
+                )
+                migrated_prefs += 1
+
+    # Clean up guest session storage
+    if hasattr(request, 'session'):
+        if GUEST_PROGRESS_SESSION_KEY in request.session:
+            del request.session[GUEST_PROGRESS_SESSION_KEY]
+        if GUEST_SERVER_SESSION_KEY in request.session:
+            del request.session[GUEST_SERVER_SESSION_KEY]
+        if hasattr(request.session, 'modified'):
+            request.session.modified = True
+
+    return {
+        'migrated_progress': migrated_progress,
+        'migrated_prefs': migrated_prefs,
+    }
+

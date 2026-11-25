@@ -81,6 +81,12 @@ def user_watch_context(request):
                 progress_map[tid] = pct
                 progress_map[str(tid)] = pct
 
+    # 5. One-time guest session migration notice
+    guest_migrated_notice = None
+    if hasattr(request, 'session') and 'filvora_guest_migrated_notice' in request.session:
+        guest_migrated_notice = request.session.pop('filvora_guest_migrated_notice', None)
+        request.session.modified = True
+
     return {
         'user_watched_movie_ids': watched_movie_ids,
         'user_watched_tv_ids': watched_tv_ids,
@@ -90,4 +96,5 @@ def user_watch_context(request):
         'user_ratings': all_ratings,
         'user_saved_ids': saved_ids,
         'user_progress_map': progress_map,
+        'guest_migrated_notice': guest_migrated_notice,
     }

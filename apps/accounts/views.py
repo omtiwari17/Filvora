@@ -1,8 +1,36 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login
+from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from .models import UserProfile
+
+
+class CustomLoginView(auth_views.LoginView):
+    template_name = 'accounts/login.html'
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = self.request.user
+        profile = UserProfile.objects.filter(user=user).first()
+        if not profile:
+            profile = UserProfile.objects.create(
+                user=user,
+                name=user.username.capitalize(),
+                avatar=f"https://ui-avatars.com/api/?name={user.username}&background=111827&color=fff&bold=true",
+                is_kids=False
+            )
+        self.request.session['active_profile_id'] = profile.id
+
+        from apps.watch.guest_session import migrate_guest_session_to_user
+        stats = migrate_guest_session_to_user(self.request, user, profile)
+        migrated_count = stats.get('migrated_progress', 0)
+        if migrated_count > 0:
+            self.request.session['filvora_guest_migrated_notice'] = (
+                f"Welcome back! Restored {migrated_count} guest stream{'s' if migrated_count > 1 else ''} to your Continue Watching rail."
+            )
+
+        return response
+
 
 def register(request):
     if request.method == 'POST':
@@ -18,6 +46,15 @@ def register(request):
             )
             login(request, user)
             request.session['active_profile_id'] = default_p.id
+
+            from apps.watch.guest_session import migrate_guest_session_to_user
+            stats = migrate_guest_session_to_user(request, user, default_p)
+            migrated_count = stats.get('migrated_progress', 0)
+            if migrated_count > 0:
+                request.session['filvora_guest_migrated_notice'] = (
+                    f"Welcome to Filvora! Restored {migrated_count} guest stream{'s' if migrated_count > 1 else ''} to your Continue Watching rail."
+                )
+
             return redirect('/')
     else:
         form = UserCreationForm()

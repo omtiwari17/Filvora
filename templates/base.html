@@ -357,6 +357,9 @@
 
     <script>
         window.__isUserAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+        {% if guest_migrated_notice %}
+        window.__guestMigrationNotice = "{{ guest_migrated_notice|escapejs }}";
+        {% endif %}
     </script>
     <!-- Custom JS -->
     <script src="{% static 'js/main.js' %}?v=2.7"></script>

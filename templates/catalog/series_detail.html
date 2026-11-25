@@ -170,12 +170,15 @@
                     </button>
                     {% else %}
                     <button type="button" 
-                            onclick="promptAuthModal('Add to My List', 'Sign in to save {{ series.name|escapejs }} to your watchlist.');"
+                            id="guest-watchlist-btn-{{ series.id }}"
+                            data-guest-watchlist-id="{{ series.id }}"
+                            data-guest-watchlist-type="tv"
+                            onclick="toggleGuestWatchlist(this, '{{ series.id }}', 'tv', '{{ series.name|escapejs }}')"
                             class="bg-gray-900/90 hover:bg-gray-800 text-white border border-gray-700 px-5 sm:px-6 py-3 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg backdrop-blur-md transform hover:scale-105 active:scale-95 cursor-pointer">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="h-4 w-4 guest-wl-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                         </svg>
-                        <span>Add to My List</span>
+                        <span class="guest-wl-label">Add to My List</span>
                     </button>
                     {% endif %}
 

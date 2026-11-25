@@ -86,6 +86,131 @@ def save_progress(request):
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
 
+@csrf_exempt
+def claim_guest_data(request):
+    """
+    Accepts client-side guest localStorage records (streams and guest watchlist)
+    and merges them into the authenticated user's active profile.
+    Supports both application/json and form-encoded payloads.
+    Requires an authenticated user session.
+    """
+    if request.method != 'POST':
+        return HttpResponseBadRequest("POST required")
+
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'unauthenticated', 'message': 'Sign in to claim guest data'}, status=401)
+
+    try:
+        if request.content_type == 'application/json':
+            data = json.loads(request.body)
+        else:
+            data = request.POST
+
+        profile = get_active_profile(request)
+        migrated_streams = 0
+        migrated_watchlist = 0
+
+        # 1. Process client-reported streams
+        streams = data.get('streams') or []
+        if isinstance(streams, dict):
+            streams = [streams]
+        elif not isinstance(streams, list):
+            streams = []
+
+        for s in streams:
+            if not isinstance(s, dict):
+                continue
+            try:
+                t_id = int(s.get('tmdb_id'))
+                m_type = s.get('media_type', 'movie')
+                if m_type not in ('movie', 'tv'):
+                    m_type = 'movie'
+                pos = float(s.get('position') or s.get('position_seconds') or 0.0)
+                dur = float(s.get('duration') or s.get('duration_seconds') or 0.0)
+                s_num = int(s.get('season')) if s.get('season') else None
+                ep_num = int(s.get('episode')) if s.get('episode') else None
+                comp = bool(s.get('completed'))
+
+                if pos < 15 and not comp:
+                    continue
+
+                existing = WatchProgress.objects.filter(
+                    user=request.user,
+                    profile=profile,
+                    tmdb_id=t_id,
+                    media_type=m_type,
+                    season=s_num,
+                    episode=ep_num,
+                ).first()
+
+                defaults = {
+                    'position_seconds': pos,
+                    'duration_seconds': dur,
+                    'completed': comp,
+                }
+                if comp:
+                    defaults['completed_at'] = timezone.now()
+
+                if existing:
+                    if existing.completed and not comp:
+                        continue
+                    if existing.position_seconds > pos and not comp:
+                        continue
+                    for attr, val in defaults.items():
+                        setattr(existing, attr, val)
+                    existing.save()
+                else:
+                    WatchProgress.objects.create(
+                        user=request.user,
+                        profile=profile,
+                        tmdb_id=t_id,
+                        media_type=m_type,
+                        season=s_num,
+                        episode=ep_num,
+                        **defaults
+                    )
+                migrated_streams += 1
+            except (ValueError, TypeError):
+                continue
+
+        # 2. Process client-reported guest watchlist
+        from apps.library.models import LibraryItem
+        watchlist = data.get('watchlist') or []
+        if isinstance(watchlist, dict):
+            watchlist = [watchlist]
+        elif not isinstance(watchlist, list):
+            watchlist = []
+
+        for w in watchlist:
+            if not isinstance(w, dict):
+                continue
+            try:
+                t_id = int(w.get('tmdb_id'))
+                m_type = w.get('media_type', 'movie')
+                if m_type not in ('movie', 'tv'):
+                    m_type = 'movie'
+
+                _, created = LibraryItem.objects.get_or_create(
+                    user=request.user,
+                    profile=profile,
+                    tmdb_id=t_id,
+                    media_type=m_type
+                )
+                if created:
+                    migrated_watchlist += 1
+            except (ValueError, TypeError):
+                continue
+
+        return JsonResponse({
+            'status': 'ok',
+            'migrated_streams': migrated_streams,
+            'migrated_watchlist': migrated_watchlist,
+        })
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+
 from datetime import timedelta
 from django.shortcuts import render, redirect
 from apps.tmdb.client import TMDBClient

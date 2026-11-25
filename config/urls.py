@@ -16,6 +16,7 @@ urlpatterns = [
     path('accounts/', include('apps.accounts.urls')),
     path('library/', include('apps.library.urls')),
     path('watch/remove/', watch_views.remove_progress, name='watch_remove_progress'),
+    path('watch/claim-guest/', watch_views.claim_guest_data, name='watch_claim_guest_data'),
     path('watch/history/', watch_views.history_view, name='watch_history'),
     path('watch/history/clear/', watch_views.clear_history, name='watch_clear_history'),
     path('watch/', include('apps.playback.urls')),

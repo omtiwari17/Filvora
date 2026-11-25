@@ -842,6 +842,133 @@ class UserRatingTestCase(TestCase):
         self.assertEqual(p.watch_date_display, "Sep 15, 2026")
         self.assertEqual(p.watch_date_tooltip, "Completed on Sep 15, 2026")
 
+    def test_migrate_guest_session_to_user_function(self):
+        """Verifies migrate_guest_session_to_user bulk-migrates session progress and server preferences."""
+        from apps.watch.guest_session import (
+            migrate_guest_session_to_user,
+            GUEST_PROGRESS_SESSION_KEY,
+            GUEST_SERVER_SESSION_KEY,
+        )
+        from apps.accounts.models import UserProfile
+        from apps.playback.models import PlaybackServerPreference
+        from django.test.client import RequestFactory
+
+        profile = UserProfile.objects.create(user=self.user, name="Rate User Profile")
+
+        factory = RequestFactory()
+        req = factory.get('/')
+        req.user = self.user
+        req.session = {
+            'active_profile_id': profile.id,
+            GUEST_PROGRESS_SESSION_KEY: {
+                'movie:157336': {
+                    'tmdb_id': 157336,
+                    'media_type': 'movie',
+                    'position_seconds': 1800.0,
+                    'duration_seconds': 7200.0,
+                    'completed': False,
+                },
+                'tv:1399': {
+                    'tmdb_id': 1399,
+                    'media_type': 'tv',
+                    'season': 1,
+                    'episode': 3,
+                    'position_seconds': 2400.0,
+                    'duration_seconds': 3600.0,
+                    'completed': True,
+                }
+            },
+            GUEST_SERVER_SESSION_KEY: {
+                'movie:157336:0:0': 'autoembed',
+                'tv:1399:1:3': 'vidfast',
+            }
+        }
+
+        stats = migrate_guest_session_to_user(req, self.user, profile)
+        self.assertEqual(stats['migrated_progress'], 2)
+        self.assertEqual(stats['migrated_prefs'], 2)
+
+        # Check DB records
+        p_movie = WatchProgress.objects.filter(user=self.user, profile=profile, tmdb_id=157336).first()
+        self.assertIsNotNone(p_movie)
+        self.assertEqual(p_movie.position_seconds, 1800.0)
+        self.assertFalse(p_movie.completed)
+
+        p_tv = WatchProgress.objects.filter(user=self.user, profile=profile, tmdb_id=1399, season=1, episode=3).first()
+        self.assertIsNotNone(p_tv)
+        self.assertTrue(p_tv.completed)
+
+        pref_movie = PlaybackServerPreference.objects.filter(user=self.user, profile=profile, tmdb_id=157336).first()
+        self.assertIsNotNone(pref_movie)
+        self.assertEqual(pref_movie.provider_id, 'autoembed')
+
+        # Session keys must be purged
+        self.assertNotIn(GUEST_PROGRESS_SESSION_KEY, req.session)
+        self.assertNotIn(GUEST_SERVER_SESSION_KEY, req.session)
+
+    def test_claim_guest_data_endpoint(self):
+        """Verifies POST /progress/claim-guest/ merges localStorage streams and guest watchlist into account."""
+        from apps.library.models import LibraryItem
+
+        self.client.login(username='rateuser', password='password123')
+        payload = {
+            'streams': [
+                {
+                    'tmdb_id': 550,
+                    'media_type': 'movie',
+                    'position': 1600,
+                    'duration': 7200,
+                    'completed': False
+                }
+            ],
+            'watchlist': [
+                {
+                    'tmdb_id': 157336,
+                    'media_type': 'movie'
+                }
+            ]
+        }
+
+        res = self.client.post(
+            '/progress/claim-guest/',
+            data=json.dumps(payload),
+            content_type='application/json'
+        )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data.get('status'), 'ok')
+        self.assertEqual(data.get('migrated_streams'), 1)
+        self.assertEqual(data.get('migrated_watchlist'), 1)
+
+        # Verify DB records exist
+        prog = WatchProgress.objects.filter(user=self.user, tmdb_id=550).first()
+        self.assertIsNotNone(prog)
+        self.assertEqual(prog.position_seconds, 1600.0)
+
+        item = LibraryItem.objects.filter(user=self.user, tmdb_id=157336).first()
+        self.assertIsNotNone(item)
+
+    def test_claim_guest_data_unauthenticated_rejected(self):
+        """Unauthenticated requests to /progress/claim-guest/ must be rejected with 401."""
+        res = self.client.post(
+            '/progress/claim-guest/',
+            data=json.dumps({'streams': []}),
+            content_type='application/json'
+        )
+        self.assertEqual(res.status_code, 401)
+
+    def test_claim_guest_data_watch_alias(self):
+        """Verifies /watch/claim-guest/ backward-compatible alias functions identically."""
+        self.client.login(username='rateuser', password='password123')
+        res = self.client.post(
+            '/watch/claim-guest/',
+            data=json.dumps({'streams': [{'tmdb_id': 603, 'media_type': 'movie', 'position': 300, 'duration': 7200}]}),
+            content_type='application/json'
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json().get('migrated_streams'), 1)
+
+
 
 
 

@@ -143,4 +143,95 @@ class AccountsTestCase(TestCase):
         self.assertIn('togglePasswordVisibility', content)
         self.assertNotIn('id="header-search"', content)
 
+    def test_register_migrates_guest_session_progress(self):
+        """Verifies that user registration claims guest watch progress and server preferences."""
+        from apps.watch.guest_session import GUEST_PROGRESS_SESSION_KEY, GUEST_SERVER_SESSION_KEY
+        from apps.watch.models import WatchProgress
+        from apps.playback.models import PlaybackServerPreference
+
+        # Seed guest session in client
+        session = self.client.session
+        session[GUEST_PROGRESS_SESSION_KEY] = {
+            'movie:157336': {
+                'tmdb_id': 157336,
+                'media_type': 'movie',
+                'position_seconds': 1420.0,
+                'duration_seconds': 7200.0,
+                'completed': False,
+                'updated_at': 1700000000.0,
+            }
+        }
+        session[GUEST_SERVER_SESSION_KEY] = {
+            'movie:157336:0:0': 'vidfast'
+        }
+        session.save()
+
+        # Submit registration
+        res = self.client.post('/accounts/register/', {
+            'username': 'migratedguestuser',
+            'password1': 'StrongP@ssword123!',
+            'password2': 'StrongP@ssword123!'
+        })
+        self.assertEqual(res.status_code, 302)
+
+        new_user = User.objects.filter(username='migratedguestuser').first()
+        self.assertIsNotNone(new_user)
+
+        # Verify progress was claimed
+        progress = WatchProgress.objects.filter(user=new_user, tmdb_id=157336).first()
+        self.assertIsNotNone(progress)
+        self.assertEqual(progress.position_seconds, 1420.0)
+        self.assertEqual(progress.duration_seconds, 7200.0)
+        self.assertFalse(progress.completed)
+
+        # Verify server preference was claimed
+        pref = PlaybackServerPreference.objects.filter(user=new_user, tmdb_id=157336).first()
+        self.assertIsNotNone(pref)
+        self.assertEqual(pref.provider_id, 'vidfast')
+
+        # Verify session keys were cleared and welcome notice was set
+        post_session = self.client.session
+        self.assertNotIn(GUEST_PROGRESS_SESSION_KEY, post_session)
+        self.assertNotIn(GUEST_SERVER_SESSION_KEY, post_session)
+        self.assertIn('filvora_guest_migrated_notice', post_session)
+        self.assertIn('Restored 1 guest stream', post_session['filvora_guest_migrated_notice'])
+
+    def test_login_migrates_guest_session_progress(self):
+        """Verifies that user login claims guest watch progress into active profile."""
+        from apps.watch.guest_session import GUEST_PROGRESS_SESSION_KEY
+        from apps.watch.models import WatchProgress
+
+        session = self.client.session
+        session[GUEST_PROGRESS_SESSION_KEY] = {
+            'tv:1399': {
+                'tmdb_id': 1399,
+                'media_type': 'tv',
+                'season': 1,
+                'episode': 2,
+                'position_seconds': 950.0,
+                'duration_seconds': 3600.0,
+                'completed': False,
+                'updated_at': 1700000000.0,
+            }
+        }
+        session.save()
+
+        # Log in
+        res = self.client.post('/accounts/login/', {
+            'username': 'accountuser',
+            'password': 'password123'
+        })
+        self.assertEqual(res.status_code, 302)
+
+        # Verify claimed
+        progress = WatchProgress.objects.filter(user=self.user, tmdb_id=1399, season=1, episode=2).first()
+        self.assertIsNotNone(progress)
+        self.assertEqual(progress.position_seconds, 950.0)
+
+        # Verify session keys were cleared and welcome notice was set
+        post_session = self.client.session
+        self.assertNotIn(GUEST_PROGRESS_SESSION_KEY, post_session)
+        self.assertIn('filvora_guest_migrated_notice', post_session)
+        self.assertIn('Restored 1 guest stream', post_session['filvora_guest_migrated_notice'])
+
 
