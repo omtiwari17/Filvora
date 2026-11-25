@@ -175,9 +175,9 @@ class CoreViewsTestCase(TestCase):
         """Verifies offline vendor assets exist locally and critical inline CSS safeguards against FOUC & SVG explosion."""
         import os
         from django.conf import settings
-        tailwind_vendor = os.path.join(settings.BASE_DIR, 'static', 'vendor', 'tailwind.min.js')
+        tailwind_css = os.path.join(settings.BASE_DIR, 'static', 'css', 'tailwind.css')
         htmx_vendor = os.path.join(settings.BASE_DIR, 'static', 'vendor', 'htmx.min.js')
-        self.assertTrue(os.path.exists(tailwind_vendor), "static/vendor/tailwind.min.js must exist for offline use")
+        self.assertTrue(os.path.exists(tailwind_css), "static/css/tailwind.css must exist for zero-FOUC offline use")
         self.assertTrue(os.path.exists(htmx_vendor), "static/vendor/htmx.min.js must exist for offline use")
 
         response = self.client.get('/')
@@ -185,7 +185,7 @@ class CoreViewsTestCase(TestCase):
         # Critical inline CSS safeguards
         self.assertIn('background-color: #030712', html)
         self.assertIn('svg.w-4', html)
-        self.assertIn('vendor/tailwind.min.js', html)
+        self.assertIn('css/tailwind.css', html)
         self.assertIn('vendor/htmx.min.js', html)
 
     def test_network_status_indicator_present(self):

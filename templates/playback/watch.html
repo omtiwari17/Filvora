@@ -6,24 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
     <title>Watching {{ title }} — Filvora</title>
     
-    <!-- Tailwind CSS (CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pre-compiled Tailwind CSS (Zero-FOUC & Offline-First) -->
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=2.8">
+    <!-- HTMX (Offline-First Local Vendor with CDN Fallback) -->
+    <script src="{% static 'vendor/htmx.min.js' %}"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            500: '#e50914',
-                        }
-                    }
-                }
-            }
+        if (typeof htmx === 'undefined') {
+            document.write('<script src="https://unpkg.com/htmx.org@1.9.10"><\/script>');
         }
     </script>
-    <!-- HTMX -->
-    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <script>
         document.addEventListener('htmx:configRequest', (event) => {
             const token = typeof getCookie === 'function' ? getCookie('csrftoken') : null;

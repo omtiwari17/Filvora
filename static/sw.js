@@ -8,11 +8,11 @@
  * and CSRF tokens that must ALWAYS come live from the network.
  */
 
-const CACHE_NAME = 'filvora-static-v6';
+const CACHE_NAME = 'filvora-static-v7';
 const STATIC_ASSETS = [
+    '/static/css/tailwind.css',
     '/static/css/main.css',
     '/static/js/main.js',
-    '/static/vendor/tailwind.min.js',
     '/static/vendor/htmx.min.js',
     '/static/manifest.json',
     '/static/icons/favicon.ico',
