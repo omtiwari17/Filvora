@@ -2007,6 +2007,10 @@ function openQuickPeek(cardEl) {
         };
     }
 
+    // Lock background page scroll while Quick Peek is open
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
     // Show modal dialog
     backdrop.classList.remove('hidden');
     modal.classList.remove('hidden');
@@ -2029,6 +2033,10 @@ function closeQuickPeekModal() {
     backdrop.classList.add('opacity-0');
     modal.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
     modal.classList.remove('opacity-100', 'scale-100');
+
+    // Restore background page scroll
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
 
     setTimeout(() => {
         backdrop.classList.add('hidden');
