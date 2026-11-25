@@ -1968,7 +1968,22 @@ class TMDBClient:
                 "biography": "Information and filmography for this artist.",
                 "profile_path": None,
                 "known_for_department": "Acting",
-                "combined_credits": {"cast": self._get_mock_movies()}
+                "combined_credits": {
+                    "cast": self._get_mock_movies(),
+                    "crew": [
+                        {
+                            "id": 550,
+                            "title": "Fight Club",
+                            "display_title": "Fight Club",
+                            "job": "Director",
+                            "department": "Directing",
+                            "media_type": "movie",
+                            "release_date": "1999-10-15",
+                            "vote_average": 8.4,
+                            "vote_count": 26000
+                        }
+                    ]
+                }
             }
         return data
 

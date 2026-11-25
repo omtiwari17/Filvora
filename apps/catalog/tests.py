@@ -130,6 +130,130 @@ class CatalogViewsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('person', response.context)
         self.assertIn('credits', response.context)
+        self.assertIn('counts', response.context)
+        self.assertIn('role_options', response.context)
+        self.assertIn('type_options', response.context)
+        self.assertIn('sort_options', response.context)
+        content = response.content.decode('utf-8')
+        self.assertIn('Complete Filmography', content)
+        self.assertIn('Matthew McConaughey', content)
+
+    def test_person_detail_role_filtering(self):
+        """Verifies filtering by role (directing, acting) on /person/<id>/."""
+        # Mock person with both directing and acting credits
+        from unittest.mock import patch
+        mock_person = {
+            'id': 999,
+            'name': 'Multi Artist',
+            'biography': 'A multi-talented director and actor.',
+            'profile_path': None,
+            'known_for_department': 'Directing',
+            'combined_credits': {
+                'cast': [
+                    {
+                        'id': 101,
+                        'title': 'Actor Film',
+                        'character': 'Hero',
+                        'media_type': 'movie',
+                        'release_date': '2020-01-01',
+                        'vote_average': 8.0,
+                        'vote_count': 500
+                    }
+                ],
+                'crew': [
+                    {
+                        'id': 202,
+                        'title': 'Director Film',
+                        'job': 'Director',
+                        'department': 'Directing',
+                        'media_type': 'movie',
+                        'release_date': '2022-01-01',
+                        'vote_average': 8.5,
+                        'vote_count': 1000
+                    }
+                ]
+            }
+        }
+        with patch.object(TMDBClient, 'get_person', return_value=mock_person):
+            # Test directing filter
+            res_dir = self.client.get('/person/999/?role=directing')
+            self.assertEqual(res_dir.status_code, 200)
+            self.assertEqual(res_dir.context['selected_role'], 'directing')
+            self.assertEqual(len(res_dir.context['credits']), 1)
+            self.assertEqual(res_dir.context['credits'][0]['id'], 202)
+            self.assertTrue(res_dir.context['credits'][0]['is_director'])
+
+            # Test acting filter
+            res_act = self.client.get('/person/999/?role=acting')
+            self.assertEqual(res_act.status_code, 200)
+            self.assertEqual(res_act.context['selected_role'], 'acting')
+            self.assertEqual(len(res_act.context['credits']), 1)
+            self.assertEqual(res_act.context['credits'][0]['id'], 101)
+            self.assertTrue(res_act.context['credits'][0]['is_actor'])
+
+    def test_person_detail_format_and_sort(self):
+        """Verifies media format (movie/tv) and sorting on /person/<id>/."""
+        from unittest.mock import patch
+        mock_person = {
+            'id': 888,
+            'name': 'Format Artist',
+            'biography': 'Bio text.',
+            'profile_path': None,
+            'known_for_department': 'Acting',
+            'combined_credits': {
+                'cast': [
+                    {
+                        'id': 301,
+                        'title': 'Older Movie',
+                        'character': 'Lead',
+                        'media_type': 'movie',
+                        'release_date': '2010-05-01',
+                        'vote_average': 7.0,
+                        'vote_count': 100
+                    },
+                    {
+                        'id': 302,
+                        'title': 'Newer Movie',
+                        'character': 'Lead',
+                        'media_type': 'movie',
+                        'release_date': '2023-08-01',
+                        'vote_average': 9.0,
+                        'vote_count': 2000
+                    },
+                    {
+                        'id': 303,
+                        'name': 'TV Drama Series',
+                        'character': 'Recurring',
+                        'media_type': 'tv',
+                        'first_air_date': '2021-03-01',
+                        'vote_average': 8.5,
+                        'vote_count': 800
+                    }
+                ],
+                'crew': []
+            }
+        }
+        with patch.object(TMDBClient, 'get_person', return_value=mock_person):
+            # Test format filter: tv
+            res_tv = self.client.get('/person/888/?type=tv')
+            self.assertEqual(res_tv.status_code, 200)
+            self.assertEqual(len(res_tv.context['credits']), 1)
+            self.assertEqual(res_tv.context['credits'][0]['media_type'], 'tv')
+
+            # Test format filter: movie with sort: newest
+            res_sort = self.client.get('/person/888/?type=movie&sort=newest')
+            self.assertEqual(res_sort.status_code, 200)
+            self.assertEqual(len(res_sort.context['credits']), 2)
+            self.assertEqual(res_sort.context['credits'][0]['id'], 302)  # 2023
+            self.assertEqual(res_sort.context['credits'][1]['id'], 301)  # 2010
+
+    def test_person_detail_htmx_partial_grid(self):
+        """Verifies HTMX partial grid endpoint returns only the grid fragment without full page shell."""
+        response = self.client.get('/person/10297/?role=acting&partial=grid', HTTP_HX_REQUEST='true')
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode('utf-8')
+        self.assertIn('person-filmography-grid-container', content)
+        self.assertNotIn('<!DOCTYPE html>', content)
 
     def test_person_detail_favorite_context(self):
         """Verifies person detail view correctly evaluates and exposes is_favorite boolean."""

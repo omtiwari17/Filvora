@@ -915,40 +915,240 @@ def person_detail(request, person_id):
     client = TMDBClient()
     person = client.get_person(person_id)
     combined = person.get('combined_credits', {})
-    cast_credits = combined.get('cast', [])
-    crew_credits = combined.get('crew', [])
-    
-    # Combine cast and crew credits, removing duplicate IDs
-    all_credits = []
-    seen_ids = set()
-    for c in (crew_credits + cast_credits):
-        cid = c.get('id')
-        if cid and cid not in seen_ids:
-            seen_ids.add(cid)
-            c['display_title'] = c.get('title') or c.get('name') or 'Unknown Title'
-            c['title'] = c['display_title']
-            c['name'] = c['display_title']
-            c['media_type'] = c.get('media_type', 'movie')
-            client._attach_age_rating(c, c['media_type'])
-            all_credits.append(c)
+    raw_cast = combined.get('cast', []) or []
+    raw_crew = combined.get('crew', []) or []
 
-    # Sort credits by vote_count and popularity
-    credits = sorted(all_credits, key=lambda x: (x.get('vote_count', 0), x.get('popularity', 0)), reverse=True)[:24]
+    # Get active filter parameters
+    selected_role = request.GET.get('role', 'all').lower().strip()
+    selected_type = request.GET.get('type', 'all').lower().strip()
+    selected_sort = request.GET.get('sort', 'popularity').lower().strip()
+    search_query = request.GET.get('q', '').strip()
 
+    # User saved IDs and watch progress for active profile or guest
     user_saved_ids = set()
+    user_watched_ids = set()
     is_favorite = False
     if request.user.is_authenticated:
         from apps.accounts.utils import get_active_profile
         profile = get_active_profile(request)
         user_saved_ids = set(LibraryItem.objects.filter(user=request.user, profile=profile).values_list('tmdb_id', flat=True))
         is_favorite = FavoritePerson.objects.filter(user=request.user, profile=profile, person_id=person_id).exists()
+        user_watched_ids = set(WatchProgress.objects.filter(
+            user=request.user, profile=profile, completed=True
+        ).values_list('tmdb_id', flat=True))
+    else:
+        guest_progress = request.session.get('guest_watch_progress', {})
+        for k, v in guest_progress.items():
+            if isinstance(v, dict) and (v.get('completed') or v.get('position_seconds', 0) > 300):
+                try:
+                    user_watched_ids.add(int(v.get('tmdb_id') or k.split(':')[-1]))
+                except (ValueError, TypeError):
+                    pass
 
-    return render(request, 'catalog/person_detail.html', {
+    # Process cast credits
+    processed_cast = []
+    for c in raw_cast:
+        if not c.get('id'):
+            continue
+        c_copy = dict(c)
+        c_copy['credit_type'] = 'cast'
+        c_copy['character'] = c.get('character', '').strip()
+        c_copy['job'] = 'Actor'
+        c_copy['department'] = 'Acting'
+        c_copy['display_title'] = c.get('title') or c.get('name') or 'Unknown Title'
+        c_copy['title'] = c_copy['display_title']
+        c_copy['name'] = c_copy['display_title']
+        c_copy['media_type'] = c.get('media_type', 'movie')
+        c_copy['release_date'] = c.get('release_date') or c.get('first_air_date') or ''
+        c_copy['release_year'] = c_copy['release_date'][:4]
+        c_copy['vote_average'] = c.get('vote_average') or 0.0
+        c_copy['vote_count'] = c.get('vote_count') or 0
+        c_copy['is_watched'] = c['id'] in user_watched_ids
+        c_copy['in_library'] = c['id'] in user_saved_ids
+        client._attach_age_rating(c_copy, c_copy['media_type'])
+        c_copy['role_badge'] = f"as {c_copy['character']}" if c_copy['character'] else "Acting"
+        processed_cast.append(c_copy)
+
+    # Process crew credits
+    processed_crew = []
+    for c in raw_crew:
+        if not c.get('id'):
+            continue
+        c_copy = dict(c)
+        c_copy['credit_type'] = 'crew'
+        c_copy['character'] = ''
+        c_copy['job'] = c.get('job', '').strip() or 'Crew'
+        c_copy['department'] = c.get('department', '').strip() or 'Production'
+        c_copy['display_title'] = c.get('title') or c.get('name') or 'Unknown Title'
+        c_copy['title'] = c_copy['display_title']
+        c_copy['name'] = c_copy['display_title']
+        c_copy['media_type'] = c.get('media_type', 'movie')
+        c_copy['release_date'] = c.get('release_date') or c.get('first_air_date') or ''
+        c_copy['release_year'] = c_copy['release_date'][:4]
+        c_copy['vote_average'] = c.get('vote_average') or 0.0
+        c_copy['vote_count'] = c.get('vote_count') or 0
+        c_copy['is_watched'] = c['id'] in user_watched_ids
+        c_copy['in_library'] = c['id'] in user_saved_ids
+        client._attach_age_rating(c_copy, c_copy['media_type'])
+        c_copy['role_badge'] = c_copy['job']
+        processed_crew.append(c_copy)
+
+    # 1. Quick-Filter Rail: Directed Works
+    directed_dict = {}
+    for c in processed_crew:
+        if c['job'].lower() == 'director' or c['department'].lower() == 'directing':
+            cid = (c['id'], c['media_type'])
+            if cid not in directed_dict or c.get('popularity', 0) > directed_dict[cid].get('popularity', 0):
+                directed_dict[cid] = c
+    directed_rail = sorted(directed_dict.values(), key=lambda x: (x.get('vote_count', 0), x.get('popularity', 0)), reverse=True)[:18]
+
+    # 2. Quick-Filter Rail: Starring & Acting Roles
+    acting_dict = {}
+    for c in processed_cast:
+        cid = (c['id'], c['media_type'])
+        if cid not in acting_dict or c.get('popularity', 0) > acting_dict[cid].get('popularity', 0):
+            acting_dict[cid] = c
+    acting_rail = sorted(acting_dict.values(), key=lambda x: (x.get('vote_count', 0), x.get('popularity', 0)), reverse=True)[:18]
+
+    # 3. Quick-Filter Rail: Writing & Producing Roles
+    production_dict = {}
+    for c in processed_crew:
+        if c['department'].lower() in ['writing', 'production'] and c['job'].lower() != 'director':
+            cid = (c['id'], c['media_type'])
+            if cid not in production_dict or c.get('popularity', 0) > production_dict[cid].get('popularity', 0):
+                production_dict[cid] = c
+    production_rail = sorted(production_dict.values(), key=lambda x: (x.get('vote_count', 0), x.get('popularity', 0)), reverse=True)[:18]
+
+    # Build Complete Deduplicated Filmography with merged roles
+    merged_items = {}
+    for c in (processed_crew + processed_cast):
+        cid = (c['id'], c['media_type'])
+        if cid not in merged_items:
+            item = dict(c)
+            item['roles'] = [c['role_badge']]
+            item['departments'] = {c['department'].lower()}
+            item['is_director'] = (c['job'].lower() == 'director' or c['department'].lower() == 'directing')
+            item['is_actor'] = (c['credit_type'] == 'cast')
+            item['is_writer_producer'] = (c['department'].lower() in ['writing', 'production'])
+            merged_items[cid] = item
+        else:
+            item = merged_items[cid]
+            if c['role_badge'] not in item['roles']:
+                item['roles'].append(c['role_badge'])
+            item['departments'].add(c['department'].lower())
+            if c['job'].lower() == 'director' or c['department'].lower() == 'directing':
+                item['is_director'] = True
+            if c['credit_type'] == 'cast':
+                item['is_actor'] = True
+            if c['department'].lower() in ['writing', 'production']:
+                item['is_writer_producer'] = True
+            if c.get('vote_count', 0) > item.get('vote_count', 0):
+                item['vote_count'] = c['vote_count']
+                item['vote_average'] = c['vote_average']
+                item['popularity'] = c.get('popularity', 0)
+
+    for item in merged_items.values():
+        item['role_summary'] = ' • '.join(item['roles'])
+
+    all_credits = list(merged_items.values())
+
+    # Calculate Counts for Quick Filter Badges
+    counts = {
+        'all': len(all_credits),
+        'acting': sum(1 for x in all_credits if x['is_actor']),
+        'directing': sum(1 for x in all_credits if x['is_director']),
+        'production': sum(1 for x in all_credits if x['is_writer_producer']),
+        'movies': sum(1 for x in all_credits if x['media_type'] == 'movie'),
+        'tv': sum(1 for x in all_credits if x['media_type'] == 'tv'),
+    }
+
+    # Filter by role
+    filtered_credits = all_credits
+    if selected_role == 'acting':
+        filtered_credits = [x for x in filtered_credits if x['is_actor']]
+    elif selected_role == 'directing':
+        filtered_credits = [x for x in filtered_credits if x['is_director']]
+    elif selected_role == 'production':
+        filtered_credits = [x for x in filtered_credits if x['is_writer_producer']]
+
+    # Filter by media type
+    if selected_type == 'movie':
+        filtered_credits = [x for x in filtered_credits if x['media_type'] == 'movie']
+    elif selected_type == 'tv':
+        filtered_credits = [x for x in filtered_credits if x['media_type'] == 'tv']
+
+    # Filter by search query
+    if search_query:
+        q_lower = search_query.lower()
+        filtered_credits = [
+            x for x in filtered_credits
+            if q_lower in x.get('display_title', '').lower()
+            or q_lower in x.get('character', '').lower()
+            or any(q_lower in r.lower() for r in x.get('roles', []))
+        ]
+
+    # Sort filtered credits
+    if selected_sort == 'newest':
+        filtered_credits.sort(key=lambda x: x.get('release_date') or '0000-00-00', reverse=True)
+    elif selected_sort == 'oldest':
+        filtered_credits.sort(key=lambda x: x.get('release_date') or '9999-99-99')
+    elif selected_sort == 'rating':
+        filtered_credits.sort(key=lambda x: (x.get('vote_average', 0), x.get('vote_count', 0)), reverse=True)
+    elif selected_sort == 'title':
+        filtered_credits.sort(key=lambda x: x.get('display_title', '').lower())
+    else:  # 'popularity' / default
+        filtered_credits.sort(key=lambda x: (x.get('vote_count', 0), x.get('popularity', 0)), reverse=True)
+
+    # Role options list
+    role_options = [
+        {'id': 'all', 'label': 'All Roles', 'count': counts['all'], 'available': True},
+        {'id': 'acting', 'label': 'Acting & Cast', 'count': counts['acting'], 'available': counts['acting'] > 0},
+        {'id': 'directing', 'label': 'Directing', 'count': counts['directing'], 'available': counts['directing'] > 0},
+        {'id': 'production', 'label': 'Writing & Producing', 'count': counts['production'], 'available': counts['production'] > 0},
+    ]
+
+    type_options = [
+        {'id': 'all', 'label': 'All Formats', 'count': counts['all']},
+        {'id': 'movie', 'label': 'Movies', 'count': counts['movies']},
+        {'id': 'tv', 'label': 'TV Series', 'count': counts['tv']},
+    ]
+
+    sort_options = [
+        {'id': 'popularity', 'label': 'Most Acclaimed'},
+        {'id': 'newest', 'label': 'Release Date (Newest)'},
+        {'id': 'oldest', 'label': 'Release Date (Oldest)'},
+        {'id': 'rating', 'label': 'Highest Rated'},
+        {'id': 'title', 'label': 'Title (A–Z)'},
+    ]
+
+    context = {
         'person': person,
-        'credits': credits,
+        'credits': filtered_credits,
+        'all_credits_count': len(all_credits),
+        'filtered_count': len(filtered_credits),
+        'counts': counts,
+        'directed_rail': directed_rail,
+        'acting_rail': acting_rail,
+        'production_rail': production_rail,
+        'has_multiple_rails': (len(directed_rail) > 0 and (len(acting_rail) > 0 or len(production_rail) > 0)),
+        'role_options': role_options,
+        'selected_role': selected_role,
+        'type_options': type_options,
+        'selected_type': selected_type,
+        'sort_options': sort_options,
+        'selected_sort': selected_sort,
+        'search_query': search_query,
         'user_saved_ids': user_saved_ids,
         'is_favorite': is_favorite,
-    })
+    }
+
+    if request.headers.get('HX-Request') and request.GET.get('partial') == 'grid':
+        return render(request, 'catalog/partials/person_filmography_grid.html', context)
+
+    response = render(request, 'catalog/person_detail.html', context)
+    if not request.user.is_authenticated:
+        response['Cache-Control'] = 'public, max-age=180, stale-while-revalidate=600'
+    return response
 
 def collections_hub(request):
     client = TMDBClient()

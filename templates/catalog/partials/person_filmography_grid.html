@@ -1,0 +1,90 @@
+{% load static watch_tags %}
+<div id="person-filmography-grid-container" class="space-y-6">
+    <!-- Active Filter Summary & Count Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-zinc-400 border-b border-white/[0.06] pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-zinc-200 font-bold text-sm tabular-nums">{{ filtered_count }}</span>
+            <span>of</span>
+            <span class="tabular-nums">{{ all_credits_count }}</span>
+            <span>Titles</span>
+            
+            {% if selected_role != 'all' or selected_type != 'all' or search_query %}
+            <span class="text-zinc-600">|</span>
+            <span class="text-zinc-500">Filtered by:</span>
+            {% if selected_role != 'all' %}
+            <span class="px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-400 border border-brand-500/30 uppercase text-[10px] font-semibold">
+                {{ selected_role }}
+            </span>
+            {% endif %}
+            {% if selected_type != 'all' %}
+            <span class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-white/10 uppercase text-[10px] font-semibold">
+                {{ selected_type }}
+            </span>
+            {% endif %}
+            {% if search_query %}
+            <span class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-white/10 text-[10px]">
+                "{{ search_query }}"
+            </span>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        {% if selected_role != 'all' or selected_type != 'all' or search_query %}
+        <a href="?role=all&type=all&sort={{ selected_sort }}" 
+           hx-get="?role=all&type=all&sort={{ selected_sort }}&partial=grid"
+           hx-target="#person-filmography-grid-container"
+           hx-swap="outerHTML"
+           hx-push-url="?role=all&type=all&sort={{ selected_sort }}"
+           class="text-brand-400 hover:text-brand-300 transition-colors flex items-center gap-1 font-semibold text-xs">
+            <span>Reset filters</span>
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Filmography Cards Grid -->
+    {% if credits %}
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4 md:gap-6">
+        {% for item in credits %}
+        <div class="flex flex-col group/film-wrapper">
+            {% if item.media_type == 'tv' %}
+                {% include 'components/series_card.html' with series=item item=item %}
+            {% else %}
+                {% include 'components/movie_card.html' with movie=item item=item %}
+            {% endif %}
+            
+            <!-- Character / Role Badge Pill -->
+            {% if item.role_summary %}
+            <div class="mt-1 px-1">
+                <span class="inline-block text-[10px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/[0.08] px-1.5 py-0.5 rounded truncate max-w-full"
+                      title="{{ item.role_summary }}">
+                    {{ item.role_summary }}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-16 px-4 bg-zinc-900/40 rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+        <svg class="w-10 h-10 text-zinc-600 mx-auto mb-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+        </svg>
+        <h4 class="text-sm font-bold text-zinc-200">No matching titles</h4>
+        <p class="text-xs text-zinc-400 mt-1 max-w-xs mx-auto">
+            No filmography entries match the selected filters for {{ person.name }}.
+        </p>
+        <a href="?role=all&type=all&sort=popularity" 
+           hx-get="?role=all&type=all&sort=popularity&partial=grid"
+           hx-target="#person-filmography-grid-container"
+           hx-swap="outerHTML"
+           hx-push-url="?role=all&type=all&sort=popularity"
+           class="inline-block mt-3 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 border border-white/10 transition">
+            Show all filmography
+        </a>
+    </div>
+    {% endif %}
+</div>
