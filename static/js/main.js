@@ -1794,6 +1794,9 @@ function heroGoToSlide(index) {
     __heroIndex = ((index % slides.length) + slides.length) % slides.length;
     slides.forEach((slide, i) => {
         const active = i === __heroIndex;
+        slide.classList.toggle('relative', active);
+        slide.classList.toggle('absolute', !active);
+        slide.classList.toggle('inset-0', !active);
         slide.classList.toggle('opacity-100', active);
         slide.classList.toggle('z-10', active);
         slide.classList.toggle('pointer-events-auto', active);
