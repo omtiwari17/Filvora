@@ -126,8 +126,8 @@
     </script>
 
     <!-- Pre-compiled Tailwind CSS + Custom CSS (Zero-FOUC Render-Blocking Stylesheets) -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=2.8">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=2.8">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=2.9">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=2.9">
 
     <!-- Google Fonts (Optional Web Font with Instant System Fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -333,7 +333,7 @@
         {% endif %}
     </script>
     <!-- Custom JS -->
-    <script src="{% static 'js/main.js' %}?v=2.7"></script>
+    <script src="{% static 'js/main.js' %}?v=2.9"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -341,7 +341,7 @@
                 if ('caches' in window) {
                     caches.keys().then((keys) => {
                         keys.forEach((key) => {
-                            if (key.includes('shell') || key.includes('v2') || key.includes('v3') || key.includes('v4') || key.includes('v5') || key.includes('v6')) {
+                            if (key.includes('shell') || key.includes('v2') || key.includes('v3') || key.includes('v4') || key.includes('v5') || key.includes('v6') || key.includes('v7')) {
                                 caches.delete(key);
                             }
                         });
@@ -350,7 +350,7 @@
                 navigator.serviceWorker.register('/static/sw.js')
                     .then((reg) => {
                         if (typeof reg.update === 'function') reg.update();
-                        console.log('PWA ServiceWorker active (Static v7)');
+                        console.log('PWA ServiceWorker active (Static v8)');
                     })
                     .catch((err) => console.log('PWA ServiceWorker registration failed: ', err));
             });
