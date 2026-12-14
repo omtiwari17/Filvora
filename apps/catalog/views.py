@@ -658,6 +658,68 @@ def trailer_api(request, media_type, tmdb_id):
     return JsonResponse({'trailer_key': trailer_key, 'tmdb_id': tmdb_id, 'media_type': media_type})
 
 
+def spotlight_meta_api(request, media_type, tmdb_id):
+    """Lightweight JSON metadata for Spotlight preview pane: top cast, genres, runtime, library & watched state."""
+    norm_type = 'tv' if media_type in ('tv', 'series') else 'movie'
+    client = TMDBClient()
+    details = client.get_tv_details(tmdb_id) if norm_type == 'tv' else client.get_movie_details(tmdb_id)
+    if not details:
+        return JsonResponse({'top_cast': [], 'genres': [], 'runtime_label': '', 'in_library': False, 'is_watched': False})
+
+    raw_cast = (details.get('credits') or {}).get('cast') or []
+    top_cast = [
+        {
+            'id': c.get('id'),
+            'name': c.get('name', ''),
+            'character': c.get('character', ''),
+            'profile_path': c.get('profile_path') or '',
+        }
+        for c in raw_cast[:4]
+        if c.get('id') and c.get('name')
+    ]
+
+    genres = [g.get('name') for g in (details.get('genres') or [])[:3] if g.get('name')]
+
+    runtime_label = ''
+    if norm_type == 'movie':
+        mins = details.get('runtime') or 0
+        if mins:
+            h, m = divmod(int(mins), 60)
+            runtime_label = f"{h}h {m}m" if h else f"{m}m"
+    else:
+        seasons_count = details.get('number_of_seasons') or 0
+        if seasons_count:
+            runtime_label = f"{seasons_count} Season{'s' if seasons_count != 1 else ''}"
+
+    in_library = False
+    is_watched = False
+    if request.user.is_authenticated:
+        from apps.accounts.utils import get_active_profile
+        profile = get_active_profile(request)
+        in_library = LibraryItem.objects.filter(
+            user=request.user, profile=profile, tmdb_id=tmdb_id, media_type=norm_type
+        ).exists()
+        is_watched = WatchProgress.objects.filter(
+            user=request.user, profile=profile, tmdb_id=tmdb_id, media_type=norm_type, completed=True
+        ).exists()
+    else:
+        guest_progress = request.session.get('guest_watch_progress', {})
+        key = f"{norm_type}:{tmdb_id}"
+        if isinstance(guest_progress.get(key), dict) and guest_progress[key].get('completed'):
+            is_watched = True
+
+    return JsonResponse({
+        'tmdb_id': int(tmdb_id),
+        'media_type': norm_type,
+        'top_cast': top_cast,
+        'genres': genres,
+        'runtime_label': runtime_label,
+        'trailer_key': details.get('trailer_key') or '',
+        'in_library': in_library,
+        'is_watched': is_watched,
+    })
+
+
 def season_episodes(request, tmdb_id, season_number):
     client = TMDBClient()
     series = client.get_tv_details(tmdb_id)

@@ -85,6 +85,14 @@ def toggle_item(request):
             else:
                 is_saved = True
 
+            if variant == 'json' or 'application/json' in request.headers.get('Accept', ''):
+                return JsonResponse({
+                    'status': 'ok',
+                    'in_library': is_saved,
+                    'tmdb_id': int(tmdb_id),
+                    'media_type': media_type,
+                })
+
             if variant == 'card':
                 if is_saved:
                     return HttpResponse(f"""<button hx-post="/library/toggle/" hx-vals='{{"tmdb_id": "{tmdb_id}", "media_type": "{media_type}", "variant": "card"}}' hx-swap="outerHTML" onclick="event.preventDefault(); event.stopPropagation();" title="In My List" class="w-8 h-8 rounded-full bg-brand-500 hover:bg-red-600 text-white flex items-center justify-center shadow-lg transition-transform transform hover:scale-110"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg></button>""")

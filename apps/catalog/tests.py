@@ -854,6 +854,65 @@ class CatalogViewsTestCase(TestCase):
             self.assertEqual(res_invalid.status_code, 302)
             self.assertEqual(res_invalid.url, '/collections/')
 
+    def test_spotlight_meta_api_returns_top_cast_and_user_state(self):
+        """Verifies /spotlight/meta/<type>/<id>/ returns top cast, genres, runtime, and user library/watched state."""
+        from unittest.mock import patch
+        from apps.accounts.models import UserProfile
+        from apps.watch.models import WatchProgress
+
+        mock_movie = {
+            'id': 550,
+            'runtime': 139,
+            'genres': [{'id': 18, 'name': 'Drama'}, {'id': 53, 'name': 'Thriller'}],
+            'trailer_key': 'SUXWAEX2jlg',
+            'credits': {
+                'cast': [
+                    {'id': 819, 'name': 'Edward Norton', 'character': 'The Narrator', 'profile_path': '/5XBzD5WuTyVQZeS4VI25z2moMeY.jpg'},
+                    {'id': 287, 'name': 'Brad Pitt', 'character': 'Tyler Durden', 'profile_path': '/cckcYc2v0yh1tc9QjRelptcOBko.jpg'},
+                ]
+            }
+        }
+        with patch.object(TMDBClient, 'get_movie_details', return_value=mock_movie):
+            # Anonymous request
+            res_anon = self.client.get('/spotlight/meta/movie/550/')
+            self.assertEqual(res_anon.status_code, 200)
+            data = res_anon.json()
+            self.assertEqual(data['runtime_label'], '2h 19m')
+            self.assertEqual(data['genres'], ['Drama', 'Thriller'])
+            self.assertEqual(len(data['top_cast']), 2)
+            self.assertEqual(data['top_cast'][0]['name'], 'Edward Norton')
+            self.assertFalse(data['in_library'])
+            self.assertFalse(data['is_watched'])
+
+            # Authenticated with library + watched
+            profile, _ = UserProfile.objects.get_or_create(user=self.user, defaults={'name': 'Main'})
+            self.client.login(username='cataloguser', password='password123')
+            session = self.client.session
+            session['active_profile_id'] = profile.id
+            session.save()
+
+            LibraryItem.objects.create(user=self.user, profile=profile, tmdb_id=550, media_type='movie')
+            WatchProgress.objects.create(
+                user=self.user, profile=profile, tmdb_id=550, media_type='movie',
+                completed=True, position_seconds=7200, duration_seconds=7200
+            )
+            res_auth = self.client.get('/spotlight/meta/movie/550/')
+            self.assertEqual(res_auth.status_code, 200)
+            auth_data = res_auth.json()
+            self.assertTrue(auth_data['in_library'])
+            self.assertTrue(auth_data['is_watched'])
+
+    def test_library_toggle_json_variant(self):
+        """Verifies POST /library/toggle/ with variant=json returns JSON in_library status."""
+        self.client.login(username='cataloguser', password='password123')
+        res_add = self.client.post('/library/toggle/', {'tmdb_id': '550', 'media_type': 'movie', 'variant': 'json'})
+        self.assertEqual(res_add.status_code, 200)
+        self.assertTrue(res_add.json()['in_library'])
+
+        res_rem = self.client.post('/library/toggle/', {'tmdb_id': '550', 'media_type': 'movie', 'variant': 'json'})
+        self.assertEqual(res_rem.status_code, 200)
+        self.assertFalse(res_rem.json()['in_library'])
+
 
 
 

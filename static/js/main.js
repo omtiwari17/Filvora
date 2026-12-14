@@ -196,12 +196,264 @@ function resetSpotlightPreview() {
     if (statusText) statusText.textContent = 'Filvora Spotlight';
 }
 
+const __spotlightMetaCache = new Map();
+let __spotlightMetaTimer = null;
+let __spotlightMetaSeq = 0;
+
+function escapeHtmlAttr(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function isGuestLibrarySaved(tmdbId, normType) {
+    try {
+        const list = JSON.parse(localStorage.getItem('filvora_guest_watchlist') || '[]');
+        return list.some(x => String(x.tmdb_id) === String(tmdbId) && (x.media_type || 'movie') === normType);
+    } catch (e) {
+        return false;
+    }
+}
+
+function renderSpotlightLibraryBtnState(btn, inLibrary) {
+    if (!btn) return;
+    btn.dataset.inLibrary = inLibrary ? '1' : '0';
+    if (inLibrary) {
+        btn.className = 'flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer';
+        btn.innerHTML = `
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span class="truncate">In List</span>
+        `;
+    } else {
+        btn.className = 'flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer';
+        btn.innerHTML = `
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="truncate">My List</span>
+        `;
+    }
+}
+
+function renderSpotlightWatchedBtnState(btn, isWatched) {
+    if (!btn) return;
+    btn.dataset.isWatched = isWatched ? '1' : '0';
+    if (isWatched) {
+        btn.className = 'flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer';
+        btn.innerHTML = `
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span class="truncate">Seen</span>
+        `;
+    } else {
+        btn.className = 'flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer';
+        btn.innerHTML = `
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <span class="truncate">Mark Seen</span>
+        `;
+    }
+}
+
+async function toggleSpotlightLibrary(btn) {
+    if (!btn) return;
+    const tmdbId = btn.dataset.tmdbId;
+    const normType = btn.dataset.mediaType || 'movie';
+    const title = btn.dataset.title || '';
+    if (!tmdbId) return;
+
+    triggerHaptic(10);
+
+    if (!window.__isUserAuthenticated) {
+        if (typeof toggleGuestWatchlist === 'function') {
+            toggleGuestWatchlist(btn, tmdbId, normType, title);
+        }
+        const savedNow = isGuestLibrarySaved(tmdbId, normType);
+        renderSpotlightLibraryBtnState(btn, savedNow);
+        return;
+    }
+
+    const csrfToken = typeof getCookie === 'function' ? getCookie('csrftoken') : '';
+    const formData = new URLSearchParams();
+    formData.append('tmdb_id', tmdbId);
+    formData.append('media_type', normType);
+    formData.append('variant', 'json');
+
+    try {
+        const res = await fetch('/library/toggle/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'Accept': 'application/json',
+                'X-CSRFToken': csrfToken || ''
+            },
+            body: formData.toString()
+        });
+        if (!res.ok) throw new Error('Failed');
+        const data = await res.json();
+        const saved = !!data.in_library;
+        renderSpotlightLibraryBtnState(btn, saved);
+
+        const cacheKey = `${normType}:${tmdbId}`;
+        if (__spotlightMetaCache.has(cacheKey)) {
+            __spotlightMetaCache.get(cacheKey).in_library = saved;
+        }
+        if (typeof showToast === 'function') {
+            showToast(saved ? `Added "${title}" to My List` : `Removed "${title}" from My List`, saved ? 'success' : 'info');
+        }
+    } catch (err) {
+        if (typeof showToast === 'function') {
+            showToast('Could not update library. Please try again.', 'error');
+        }
+    }
+}
+window.toggleSpotlightLibrary = toggleSpotlightLibrary;
+
+async function toggleSpotlightWatched(btn) {
+    if (!btn) return;
+    const tmdbId = btn.dataset.tmdbId;
+    const normType = btn.dataset.mediaType || 'movie';
+    const title = btn.dataset.title || '';
+    if (!tmdbId) return;
+
+    triggerHaptic(10);
+
+    if (!window.__isUserAuthenticated) {
+        if (typeof promptAuthModal === 'function') {
+            closeSpotlightModal();
+            promptAuthModal('Mark as Watched', `Sign in to mark "${title}" as watched and sync your history.`);
+        }
+        return;
+    }
+
+    const csrfToken = typeof getCookie === 'function' ? getCookie('csrftoken') : '';
+    try {
+        const res = await fetch('/progress/toggle-watched/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRFToken': csrfToken || ''
+            },
+            body: JSON.stringify({ tmdb_id: parseInt(tmdbId, 10), media_type: normType, variant: 'json' })
+        });
+        if (!res.ok) throw new Error('Failed');
+        const data = await res.json();
+        const watched = !!data.is_watched;
+        renderSpotlightWatchedBtnState(btn, watched);
+
+        const cacheKey = `${normType}:${tmdbId}`;
+        if (__spotlightMetaCache.has(cacheKey)) {
+            __spotlightMetaCache.get(cacheKey).is_watched = watched;
+        }
+        if (typeof showToast === 'function') {
+            showToast(watched ? `Marked "${title}" as watched` : `Unmarked "${title}" as watched`, watched ? 'success' : 'info');
+        }
+    } catch (err) {
+        if (typeof showToast === 'function') {
+            showToast('Could not update watch status.', 'error');
+        }
+    }
+}
+window.toggleSpotlightWatched = toggleSpotlightWatched;
+
+function openSpotlightTrailer(normType, tmdbId, title) {
+    closeSpotlightModal();
+    if (typeof openTrailerFor === 'function') {
+        openTrailerFor(normType, tmdbId, title);
+    }
+}
+window.openSpotlightTrailer = openSpotlightTrailer;
+
+function applySpotlightMetaToPane(meta, tmdbId, normType) {
+    const castContainer = document.getElementById('spotlight-cast-list');
+    const runtimeBadge = document.getElementById('spotlight-runtime-badge');
+    const genresRow = document.getElementById('spotlight-genres-row');
+    const libBtn = document.getElementById('spotlight-library-btn');
+    const watchBtn = document.getElementById('spotlight-watched-btn');
+
+    if (runtimeBadge && meta.runtime_label) {
+        runtimeBadge.textContent = meta.runtime_label;
+        runtimeBadge.classList.remove('hidden');
+    }
+
+    if (genresRow && Array.isArray(meta.genres) && meta.genres.length) {
+        genresRow.innerHTML = meta.genres.map(g =>
+            `<span class="px-1.5 py-0.5 rounded bg-zinc-800/70 border border-white/[0.06] text-[10px] font-mono text-zinc-400">${escapeHtmlAttr(g)}</span>`
+        ).join('');
+        genresRow.classList.remove('hidden');
+    }
+
+    if (libBtn) {
+        const saved = window.__isUserAuthenticated ? !!meta.in_library : isGuestLibrarySaved(tmdbId, normType);
+        renderSpotlightLibraryBtnState(libBtn, saved);
+    }
+
+    if (watchBtn) {
+        renderSpotlightWatchedBtnState(watchBtn, !!meta.is_watched);
+    }
+
+    if (castContainer) {
+        const cast = Array.isArray(meta.top_cast) ? meta.top_cast : [];
+        if (!cast.length) {
+            castContainer.innerHTML = `<span class="text-[11px] text-zinc-500 font-mono">Cast info unavailable</span>`;
+        } else {
+            castContainer.innerHTML = cast.map(actor => {
+                const avatar = actor.profile_path
+                    ? `<img src="https://image.tmdb.org/t/p/w185${escapeHtmlAttr(actor.profile_path)}" alt="${escapeHtmlAttr(actor.name)}" class="w-5 h-5 rounded-full object-cover shrink-0 ring-1 ring-white/15">`
+                    : `<span class="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center text-[9px] font-bold text-zinc-400 shrink-0">${escapeHtmlAttr((actor.name || '?')[0])}</span>`;
+                const roleTitle = actor.character ? `${actor.name} as ${actor.character}` : actor.name;
+                return `
+                    <a href="/person/${actor.id}/"
+                       onclick="closeSpotlightModal();"
+                       title="${escapeHtmlAttr(roleTitle)}"
+                       class="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-zinc-800/80 hover:bg-zinc-700 border border-white/[0.08] hover:border-white/20 text-[11px] text-zinc-200 hover:text-white transition max-w-[140px]">
+                        ${avatar}
+                        <span class="truncate font-medium">${escapeHtmlAttr(actor.name)}</span>
+                    </a>
+                `;
+            }).join('');
+        }
+    }
+}
+
+function fetchSpotlightMeta(tmdbId, normType) {
+    if (!tmdbId) return;
+    const cacheKey = `${normType}:${tmdbId}`;
+    if (__spotlightMetaCache.has(cacheKey)) {
+        applySpotlightMetaToPane(__spotlightMetaCache.get(cacheKey), tmdbId, normType);
+        return;
+    }
+
+    if (__spotlightMetaTimer) clearTimeout(__spotlightMetaTimer);
+    const seq = ++__spotlightMetaSeq;
+    __spotlightMetaTimer = setTimeout(async () => {
+        try {
+            const res = await fetch(`/spotlight/meta/${normType}/${tmdbId}/`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return;
+            const meta = await res.json();
+            __spotlightMetaCache.set(cacheKey, meta);
+            if (seq === __spotlightMetaSeq) {
+                applySpotlightMetaToPane(meta, tmdbId, normType);
+            }
+        } catch (e) {
+            const castContainer = document.getElementById('spotlight-cast-list');
+            if (castContainer && seq === __spotlightMetaSeq) {
+                castContainer.innerHTML = '';
+            }
+        }
+    }, 120);
+}
+
 function updateSpotlightPreview(itemEl) {
     const pane = document.getElementById('spotlight-preview-content');
     if (!pane || !itemEl || !itemEl.dataset) return;
 
+    const id = itemEl.dataset.id || '';
     const title = itemEl.dataset.title || '';
     const type = itemEl.dataset.type || '';
+    const normType = type === 'series' ? 'tv' : 'movie';
     const year = itemEl.dataset.year || '';
     const rating = itemEl.dataset.rating || '';
     const cert = itemEl.dataset.cert || '';
@@ -217,17 +469,17 @@ function updateSpotlightPreview(itemEl) {
             <div class="h-full flex flex-col justify-between space-y-4">
                 <div class="space-y-4 text-center pt-4">
                     <div class="w-24 h-24 rounded-full overflow-hidden bg-zinc-900 ring-2 ring-white/10 mx-auto shadow-xl">
-                        ${poster ? `<img src="${poster}" alt="${title}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-zinc-600 bg-zinc-900"><svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>`}
+                        ${poster ? `<img src="${escapeHtmlAttr(poster)}" alt="${escapeHtmlAttr(title)}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-zinc-600 bg-zinc-900"><svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>`}
                     </div>
                     <div>
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono uppercase tracking-wider mb-1.5">Cast & Crew</span>
-                        <h3 class="text-base font-bold text-white">${title}</h3>
-                        ${knownFor ? `<p class="text-xs text-zinc-400 font-mono mt-1">${knownFor}</p>` : ''}
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono uppercase tracking-wider mb-1.5">Cast &amp; Crew</span>
+                        <h3 class="text-base font-bold text-white">${escapeHtmlAttr(title)}</h3>
+                        ${knownFor ? `<p class="text-xs text-zinc-400 font-mono mt-1">${escapeHtmlAttr(knownFor)}</p>` : ''}
                     </div>
                 </div>
-                <div class="pt-4 border-t border-white/[0.06]">
-                    <a href="${url}" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-white/10 transition shadow-sm">
-                        <span>View Filmography</span>
+                <div class="pt-4 border-t border-white/[0.06] space-y-2">
+                    <a href="${escapeHtmlAttr(url)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-white/10 transition shadow-sm">
+                        <span>View Filmography &amp; Credits</span>
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </a>
                 </div>
@@ -238,65 +490,121 @@ function updateSpotlightPreview(itemEl) {
 
     // Movies and Series
     const heroBg = backdrop || poster;
+    const guestSaved = !window.__isUserAuthenticated && isGuestLibrarySaved(id, normType);
+
     pane.innerHTML = `
         <div class="h-full flex flex-col justify-between space-y-3">
-            <div class="space-y-3">
+            <div class="space-y-2.5">
                 <!-- Hero Artwork Header -->
-                <div class="relative w-full h-32 rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/10 shadow-lg">
-                    ${heroBg ? `<img src="${heroBg}" alt="${title}" class="w-full h-full object-cover scale-105 filter blur-[0.5px] opacity-80">` : `<div class="w-full h-full bg-gradient-to-t from-zinc-900 to-zinc-800"></div>`}
+                <div class="relative w-full h-28 rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/10 shadow-lg">
+                    ${heroBg ? `<img src="${escapeHtmlAttr(heroBg)}" alt="${escapeHtmlAttr(title)}" class="w-full h-full object-cover scale-105 filter blur-[0.5px] opacity-80">` : `<div class="w-full h-full bg-gradient-to-t from-zinc-900 to-zinc-800"></div>`}
                     <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent"></div>
                     <div class="absolute bottom-2 left-3 right-3 flex items-end gap-2.5">
                         ${poster ? `
                             <div class="w-10 h-14 rounded-md overflow-hidden bg-zinc-900 ring-1 ring-white/20 shadow-md shrink-0">
-                                <img src="${poster}" alt="${title}" class="w-full h-full object-cover">
+                                <img src="${escapeHtmlAttr(poster)}" alt="${escapeHtmlAttr(title)}" class="w-full h-full object-cover">
                             </div>
                         ` : ''}
                         <div class="min-w-0 flex-1">
                             <span class="inline-block px-1.5 py-0.2 rounded bg-black/60 border border-white/20 text-[9px] font-mono uppercase tracking-wider text-zinc-300 mb-0.5">
                                 ${type === 'series' ? 'TV Series' : 'Movie'}
                             </span>
-                            <h3 class="text-sm font-bold text-white truncate leading-tight">${title}</h3>
+                            <h3 class="text-sm font-bold text-white truncate leading-tight">${escapeHtmlAttr(title)}</h3>
                         </div>
                     </div>
                 </div>
 
                 <!-- Meta Badges -->
                 <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                    ${year ? `<span class="px-2 py-0.5 rounded-md bg-zinc-800/80 border border-white/10 text-zinc-300 font-mono text-[11px]">${year}</span>` : ''}
+                    ${year ? `<span class="px-2 py-0.5 rounded-md bg-zinc-800/80 border border-white/10 text-zinc-300 font-mono text-[11px]">${escapeHtmlAttr(year)}</span>` : ''}
                     ${rating ? `
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-300 font-mono font-bold text-[11px]">
                             <svg class="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                            <span>${rating}</span>
+                            <span>${escapeHtmlAttr(rating)}</span>
                         </span>
                     ` : ''}
-                    ${cert ? `<span class="px-1.5 py-0.5 rounded-md bg-zinc-800/80 border border-white/10 text-zinc-300 font-mono text-[11px]">${cert}</span>` : ''}
+                    ${cert ? `<span class="px-1.5 py-0.5 rounded-md bg-zinc-800/80 border border-white/10 text-zinc-300 font-mono text-[11px]">${escapeHtmlAttr(cert)}</span>` : ''}
+                    <span id="spotlight-runtime-badge" class="hidden px-1.5 py-0.5 rounded-md bg-zinc-800/80 border border-white/10 text-zinc-300 font-mono text-[11px]"></span>
                 </div>
+
+                <!-- Dynamic Genres Row -->
+                <div id="spotlight-genres-row" class="hidden flex items-center gap-1 flex-wrap"></div>
 
                 <!-- Storyline Synopsis -->
                 ${overview ? `
                     <div class="space-y-1">
                         <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">Storyline</span>
-                        <p class="text-xs text-zinc-300/90 leading-relaxed line-clamp-4 font-normal">${overview}</p>
+                        <p class="text-xs text-zinc-300/90 leading-relaxed line-clamp-3 font-normal">${escapeHtmlAttr(overview)}</p>
                     </div>
                 ` : ''}
+
+                <!-- Top Cast / Actors Quick Access -->
+                <div class="space-y-1.5 pt-0.5">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">Top Cast</span>
+                    <div id="spotlight-cast-list" class="flex flex-wrap gap-1.5 min-h-[26px]">
+                        <span class="h-6 w-24 rounded-full skeleton-shimmer inline-block"></span>
+                        <span class="h-6 w-20 rounded-full skeleton-shimmer inline-block"></span>
+                        <span class="h-6 w-24 rounded-full skeleton-shimmer inline-block"></span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Primary Actions CTAs -->
-            <div class="pt-3 border-t border-white/[0.06] space-y-2">
+            <!-- Primary & Quick-Access Actions -->
+            <div class="pt-2.5 border-t border-white/[0.06] space-y-2">
                 ${watchUrl ? `
-                    <a href="${watchUrl}" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs shadow-lg shadow-brand-500/25 transition active:scale-[0.98]">
+                    <a href="${escapeHtmlAttr(watchUrl)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs shadow-lg shadow-brand-500/25 transition active:scale-[0.98]">
                         <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         <span>Stream Now</span>
                         <kbd class="text-[9px] bg-red-800/60 text-white px-1 py-0.2 rounded font-sans ml-1">↵</kbd>
                     </a>
                 ` : ''}
-                <a href="${url}" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-zinc-800/70 hover:bg-zinc-700 text-xs text-zinc-300 hover:text-white border border-white/10 transition">
+
+                <!-- Quick Access Row: My List + Mark Seen + Trailer -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button"
+                            id="spotlight-library-btn"
+                            data-tmdb-id="${escapeHtmlAttr(id)}"
+                            data-media-type="${normType}"
+                            data-title="${escapeHtmlAttr(title)}"
+                            onclick="toggleSpotlightLibrary(this);"
+                            class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span class="truncate">My List</span>
+                    </button>
+
+                    <button type="button"
+                            id="spotlight-watched-btn"
+                            data-tmdb-id="${escapeHtmlAttr(id)}"
+                            data-media-type="${normType}"
+                            data-title="${escapeHtmlAttr(title)}"
+                            onclick="toggleSpotlightWatched(this);"
+                            class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <span class="truncate">Mark Seen</span>
+                    </button>
+
+                    <button type="button"
+                            id="spotlight-trailer-btn"
+                            onclick="openSpotlightTrailer('${normType}', '${escapeHtmlAttr(id)}', '${escapeHtmlAttr(title).replace(/'/g, "\\'")}');"
+                            class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-brand-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span class="truncate">Trailer</span>
+                    </button>
+                </div>
+
+                <a href="${escapeHtmlAttr(url)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 text-xs text-zinc-300 hover:text-white border border-white/10 transition">
                     <span>View Full Details</span>
                     <svg class="w-3 h-3 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
         </div>
     `;
+
+    if (guestSaved) {
+        renderSpotlightLibraryBtnState(document.getElementById('spotlight-library-btn'), true);
+    }
+
+    fetchSpotlightMeta(id, normType);
 }
 
 function updateSpotlightSelection(items, newIndex, shouldScroll = false) {
