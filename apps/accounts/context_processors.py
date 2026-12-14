@@ -1,4 +1,5 @@
 import socket
+from .models import UserProfile
 from .utils import get_active_profile
 
 _CACHED_LOCAL_IP = None
@@ -21,8 +22,10 @@ def get_local_ip():
 
 def active_profile_context(request):
     profile = None
+    user_profiles = []
     if getattr(request, 'user', None) and request.user.is_authenticated:
         profile = get_active_profile(request)
+        user_profiles = list(UserProfile.objects.filter(user=request.user).order_by('id'))
         
     local_ip = get_local_ip()
     host_header = request.get_host()
@@ -34,6 +37,7 @@ def active_profile_context(request):
     
     return {
         'active_profile': profile,
+        'user_profiles': user_profiles,
         'lan_access_url': lan_url,
         'local_ip': local_ip,
         'server_port': port,

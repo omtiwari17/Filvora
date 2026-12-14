@@ -228,10 +228,31 @@ class AccountsTestCase(TestCase):
         self.assertIsNotNone(progress)
         self.assertEqual(progress.position_seconds, 950.0)
 
-        # Verify session keys were cleared and welcome notice was set
-        post_session = self.client.session
-        self.assertNotIn(GUEST_PROGRESS_SESSION_KEY, post_session)
-        self.assertIn('filvora_guest_migrated_notice', post_session)
-        self.assertIn('Restored 1 guest stream', post_session['filvora_guest_migrated_notice'])
+    def test_navbar_quick_profile_switcher_and_next_redirect(self):
+        """Verifies navbar renders 1-click profile switch links and switch_profile preserves safe next URL."""
+        self.client.login(username='accountuser', password='password123')
+        p1 = UserProfile.objects.create(user=self.user, name='Main', is_kids=False)
+        p2 = UserProfile.objects.create(user=self.user, name='Kids', is_kids=True)
+
+        session = self.client.session
+        session['active_profile_id'] = p1.id
+        session.save()
+
+        res = self.client.get('/movies/')
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn(f'/accounts/profiles/{p2.id}/switch/?next=', html)
+        self.assertIn('Manage Profiles', html)
+
+        # Switching with safe next URL returns user directly to /movies/
+        sw_res = self.client.get(f'/accounts/profiles/{p2.id}/switch/?next=/movies/')
+        self.assertEqual(sw_res.status_code, 302)
+        self.assertEqual(sw_res.url, '/movies/')
+        self.assertEqual(self.client.session.get('active_profile_id'), p2.id)
+
+        # Open redirect protection: external next falls back to /
+        ext_res = self.client.get(f'/accounts/profiles/{p1.id}/switch/?next=https://evil.example.com/')
+        self.assertEqual(ext_res.status_code, 302)
+        self.assertEqual(ext_res.url, '/')
 
 

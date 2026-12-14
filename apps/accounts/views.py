@@ -95,8 +95,14 @@ def create_profile(request):
 
 @login_required
 def switch_profile(request, profile_id):
+    from django.utils.http import url_has_allowed_host_and_scheme
     profile = get_object_or_404(UserProfile, id=profile_id, user=request.user)
     request.session['active_profile_id'] = profile.id
+    next_url = request.GET.get('next') or request.POST.get('next') or ''
+    if next_url and not next_url.startswith('/accounts/profiles') and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
     return redirect('/')
 
 @login_required
