@@ -512,8 +512,15 @@ img.poster-fade.is-loaded {
     display: inline-flex !important;
 }
 
+.catalog-list-overview {
+    display: none !important;
+}
+
 #catalog-grid.is-list-view .catalog-list-overview {
     display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 #catalog-grid.is-list-view .catalog-list-actions {
