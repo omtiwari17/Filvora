@@ -121,12 +121,21 @@
 
                 <!-- Call to Action Buttons -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
+                    {% if first_ep_upcoming %}
+                    <div class="bg-zinc-900/90 text-zinc-200 border border-white/10 px-6 sm:px-7 py-3 rounded-full font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-lg backdrop-blur-md">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Premieres {{ series_premiere_display|default:"Soon" }}</span>
+                    </div>
+                    {% else %}
                     <a href="/watch/tv/{{ series.id }}/1/1/" class="bg-brand-500 hover:bg-red-600 text-white px-6 sm:px-7 py-3 rounded-full font-black text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-xl shadow-brand-500/30 transition transform hover:scale-105 active:scale-95">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-white translate-x-0.5" viewBox="0 0 24 24">
                             <path d="M8 5v14l11-7z"/>
                         </svg>
                         <span>Watch S1 E1</span>
                     </a>
+                    {% endif %}
 
                     <!-- Watch Official Trailer Button -->
                     {% if trailer_key %}

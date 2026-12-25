@@ -457,6 +457,44 @@ class PlaybackTestCase(TestCase):
         self.assertIn('Seen', html_partial)
         self.assertIn('40m left', html_partial)
 
+    def test_upcoming_next_episode_suppresses_autoplay_and_drawer_play(self):
+        """Verifies watch view does not autoplay into an unreleased episode and drawer marks it upcoming."""
+        from datetime import timedelta
+        from unittest.mock import patch
+        from django.utils import timezone
+        from apps.tmdb.client import TMDBClient
+
+        today = timezone.localdate()
+        future_date = (today + timedelta(days=9)).isoformat()
+
+        mock_tv = {
+            'id': 999222,
+            'name': 'Live Then Future Show',
+            'status': 'Returning Series',
+            'number_of_seasons': 1,
+            'seasons': [{'season_number': 1, 'name': 'Season 1', 'episode_count': 2, 'air_date': today.isoformat()}],
+        }
+        mock_season = {
+            'season_number': 1,
+            'air_date': today.isoformat(),
+            'episodes': [
+                {'episode_number': 1, 'season_number': 1, 'name': 'Live Ep', 'overview': 'Aired.', 'air_date': today.isoformat(), 'runtime': 50},
+                {'episode_number': 2, 'season_number': 1, 'name': 'Future Ep', 'overview': '', 'air_date': future_date, 'runtime': 45},
+            ],
+        }
+        with patch.object(TMDBClient, 'get_tv', return_value=mock_tv), \
+             patch.object(TMDBClient, 'get_tv_season', return_value=mock_season):
+            res = self.client.get('/watch/tv/999222/1/1/?server=vidlink')
+            self.assertEqual(res.status_code, 200)
+            self.assertIsNone(res.context['next_episode'])
+            self.assertIsNotNone(res.context['upcoming_next_episode'])
+            self.assertEqual(res.context['upcoming_next_episode']['episode'], 2)
+            html = res.content.decode('utf-8')
+            self.assertNotIn('id="autoplay-modal"', html)
+            self.assertIn('data-upcoming="true"', html)
+            self.assertIn('Airs ', html)
+            self.assertNotIn('href="/watch/tv/999222/1/2/', html)
+
 
 
 

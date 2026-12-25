@@ -180,6 +180,7 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
             }
 
         # Check season episodes to determine if next episode is in current season or next season
+        from apps.catalog.utils import annotate_episodes_air_status, get_episode_air_status
         current_season_data = client.get_tv_season(tmdb_id, s_num)
         episodes_in_season = current_season_data.get('episodes', [])
         total_eps_in_season = len(episodes_in_season) if episodes_in_season else 99
@@ -188,10 +189,17 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
             total_s = media.get('number_of_seasons') or max(1, s_num or 1)
             drawer_seasons = [{'season_number': i, 'name': f'Season {i}'} for i in range(1, total_s + 1)]
         drawer_episodes = _slice_drawer_episodes(episodes_in_season, ep_num or 1)
+        drawer_episodes, _, _ = annotate_episodes_air_status(
+            drawer_episodes,
+            season_air_date=current_season_data.get('air_date'),
+            series_status=media.get('status'),
+        )
         drawer_episodes = _attach_episode_watch_progress(request, tmdb_id, s_num or 1, drawer_episodes)
 
         next_ep_title = ""
         next_ep_still = ""
+        next_ep_meta = None
+        next_ep_season_air_date = current_season_data.get('air_date')
         next_s_num = s_num
         next_e_num = ep_num + 1
 
@@ -201,6 +209,7 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
             # Find next episode metadata
             for ep in episodes_in_season:
                 if ep.get('episode_number') == next_e_num:
+                    next_ep_meta = ep
                     next_ep_title = ep.get('name', f"Episode {next_e_num}")
                     next_ep_still = ep.get('still_path', '')
                     break
@@ -211,23 +220,42 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
                 next_s_num = s_num + 1
                 next_e_num = 1
                 next_season_data = client.get_tv_season(tmdb_id, next_s_num)
+                next_ep_season_air_date = next_season_data.get('air_date')
                 next_season_eps = next_season_data.get('episodes', [])
                 if next_season_eps:
+                    next_ep_meta = next_season_eps[0]
                     next_ep_title = next_season_eps[0].get('name', "Episode 1")
                     next_ep_still = next_season_eps[0].get('still_path', '')
             else:
                 next_s_num = None
                 next_e_num = None
 
+        upcoming_next_episode = None
         if next_s_num and next_e_num:
-            next_episode = {
-                'season': next_s_num,
-                'episode': next_e_num,
-                'title': next_ep_title or f"Episode {next_e_num}",
-                'still_path': next_ep_still,
-                'series_name': series_name,
-                'url': f"/watch/tv/{tmdb_id}/{next_s_num}/{next_e_num}/"
-            }
+            next_status = get_episode_air_status(
+                next_ep_meta or {},
+                season_air_date=next_ep_season_air_date,
+                series_status=media.get('status'),
+            )
+            if next_status['is_upcoming']:
+                next_episode = None
+                upcoming_next_episode = {
+                    'season': next_s_num,
+                    'episode': next_e_num,
+                    'title': next_ep_title or f"Episode {next_e_num}",
+                    'air_date_display': next_status['air_date_display'],
+                    'air_date_short': next_status['air_date_short'],
+                    'air_countdown': next_status['air_countdown'],
+                }
+            else:
+                next_episode = {
+                    'season': next_s_num,
+                    'episode': next_e_num,
+                    'title': next_ep_title or f"Episode {next_e_num}",
+                    'still_path': next_ep_still,
+                    'series_name': series_name,
+                    'url': f"/watch/tv/{tmdb_id}/{next_s_num}/{next_e_num}/"
+                }
         else:
             next_episode = None
     
@@ -306,6 +334,7 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
         'next_provider': next_provider,
         'previous_episode': previous_episode,
         'next_episode': next_episode,
+        'upcoming_next_episode': upcoming_next_episode if media_type == 'tv' else None,
         'drawer_seasons': drawer_seasons,
         'drawer_episodes': drawer_episodes,
         'drawer_active_season': s_num or 1,
@@ -314,7 +343,9 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
 
 def player_episodes(request, tmdb_id, season):
     """HTMX partial returning episodes for the in-player slide-over drawer."""
+    from apps.catalog.utils import annotate_episodes_air_status
     client = TMDBClient()
+    media = client.get_tv(tmdb_id)
     season_data = client.get_tv_season(tmdb_id, season)
     episodes_list = season_data.get('episodes', [])
     try:
@@ -328,6 +359,11 @@ def player_episodes(request, tmdb_id, season):
     current_server = request.GET.get('server', '')
     target_ep = active_episode if active_season == season else 1
     drawer_episodes = _slice_drawer_episodes(episodes_list, target_ep)
+    drawer_episodes, _, _ = annotate_episodes_air_status(
+        drawer_episodes,
+        season_air_date=season_data.get('air_date'),
+        series_status=(media or {}).get('status'),
+    )
     drawer_episodes = _attach_episode_watch_progress(request, tmdb_id, season, drawer_episodes)
     return render(request, 'playback/partials/drawer_episodes.html', {
         'tmdb_id': tmdb_id,

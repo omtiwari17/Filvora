@@ -1,5 +1,33 @@
 {% for ep in drawer_episodes %}
 {% with ep_season=ep.season_number|default:drawer_active_season %}
+{% if ep.is_upcoming %}
+<div data-episode-number="{{ ep.episode_number }}"
+     data-upcoming="true"
+     class="flex items-start gap-3 p-2.5 rounded-2xl border border-dashed border-white/[0.08] bg-zinc-900/40 opacity-75">
+    <div class="relative w-24 aspect-video rounded-xl overflow-hidden bg-zinc-950 border border-white/[0.06] shrink-0">
+        {% if ep.still_path %}
+        <img src="https://image.tmdb.org/t/p/w300{{ ep.still_path }}" alt="{{ ep.name }}" loading="lazy" class="w-full h-full object-cover opacity-45 grayscale-[40%]">
+        {% else %}
+        <div class="w-full h-full flex flex-col items-center justify-center gap-0.5 text-zinc-500">
+            <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-[9px] font-mono font-bold">EP {{ ep.episode_number }}</span>
+        </div>
+        {% endif %}
+    </div>
+    <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">S{{ ep_season }} E{{ ep.episode_number }}</span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-zinc-900 border border-white/10 text-[9px] font-mono text-amber-400 shrink-0">
+                {% if ep.air_date_short and ep.air_date_short != 'TBA' %}Airs {{ ep.air_date_short }}{% else %}Upcoming{% endif %}
+            </span>
+        </div>
+        <h4 class="text-xs font-bold text-zinc-400 truncate mt-0.5">{{ ep.name|default:"Episode" }}</h4>
+        <p class="text-[11px] text-zinc-500 line-clamp-2 mt-0.5 leading-snug">
+            {% if ep.air_date_display and ep.air_date_display != 'TBA' %}Premieres {{ ep.air_date_display }}.{% else %}Release date TBA.{% endif %}
+        </p>
+    </div>
+</div>
+{% else %}
 <a href="/watch/tv/{{ tmdb_id }}/{{ ep_season }}/{{ ep.episode_number }}/{% if current_server %}?server={{ current_server }}{% endif %}"
    data-episode-number="{{ ep.episode_number }}"
    class="group flex items-start gap-3 p-2.5 rounded-2xl border transition-all duration-150 active:scale-[0.99] {% if season|stringformat:'s' == ep_season|stringformat:'s' and episode|stringformat:'s' == ep.episode_number|stringformat:'s' %}bg-brand-500/15 border-brand-500/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]{% else %}bg-zinc-900/75 hover:bg-zinc-800/80 border-white/[0.08] hover:border-white/20{% endif %}">
@@ -70,6 +98,7 @@
         </p>
     </div>
 </a>
+{% endif %}
 {% endwith %}
 {% empty %}
 <div class="py-12 px-4 text-center rounded-2xl bg-zinc-900/50 border border-white/[0.08]">

@@ -4,6 +4,7 @@ from django.http import HttpResponse, JsonResponse
 from apps.tmdb.client import TMDBClient
 from apps.library.models import LibraryItem, FavoritePerson
 from apps.watch.models import UserRating, WatchProgress
+from .utils import annotate_episodes_air_status
 
 def get_pagination_context(page, total_pages=500):
     try:
@@ -608,9 +609,19 @@ def series_detail(request, tmdb_id):
 
     all_init_eps = loaded_tmdb_seasons.get(tmdb_initial_s, [])
     if initial_partition and initial_partition.get('is_chunked'):
-        episodes = all_init_eps[initial_partition['start_episode'] - 1 : initial_partition['end_episode']]
+        raw_episodes = all_init_eps[initial_partition['start_episode'] - 1 : initial_partition['end_episode']]
     else:
-        episodes = all_init_eps
+        raw_episodes = all_init_eps
+
+    init_season_air_date = initial_partition.get('air_date') if initial_partition else None
+    episodes, aired_count, upcoming_count = annotate_episodes_air_status(
+        raw_episodes,
+        season_air_date=init_season_air_date,
+        series_status=series.get('status'),
+    )
+
+    first_ep_upcoming = bool(episodes) and episodes[0].get('is_upcoming') and aired_count == 0
+    series_premiere_display = episodes[0].get('air_date_display') if first_ep_upcoming else ''
 
     initial_season_runtime = initial_partition.get('total_hours_formatted', '') if initial_partition else ''
     initial_season_decimal = initial_partition.get('total_hours_decimal', '') if initial_partition else ''
@@ -641,6 +652,10 @@ def series_detail(request, tmdb_id):
         'current_season': initial_season_num,
         'current_partition': initial_partition,
         'episodes': episodes,
+        'aired_count': aired_count,
+        'upcoming_count': upcoming_count,
+        'first_ep_upcoming': first_ep_upcoming,
+        'series_premiere_display': series_premiere_display,
         'initial_season_runtime': initial_season_runtime,
         'initial_season_decimal': initial_season_decimal,
         'recommendations': recommendations,
@@ -749,15 +764,23 @@ def season_episodes(request, tmdb_id, season_number):
         if target_partition.get('is_chunked'):
             start_i = target_partition['start_episode'] - 1
             end_i = target_partition['end_episode']
-            episodes = all_eps[start_i:end_i]
+            raw_episodes = all_eps[start_i:end_i]
         else:
-            episodes = all_eps
+            raw_episodes = all_eps
 
         disp_season_num = target_partition['partition_id']
+        season_air_date = target_partition.get('air_date') or season_data.get('air_date')
     else:
         disp_season_num = target_num
         season_data = client.get_tv_season(tmdb_id, disp_season_num)
-        episodes = season_data.get('episodes', [])
+        raw_episodes = season_data.get('episodes', [])
+        season_air_date = season_data.get('air_date')
+
+    episodes, aired_count, upcoming_count = annotate_episodes_air_status(
+        raw_episodes,
+        season_air_date=season_air_date,
+        series_status=series.get('status'),
+    )
 
     avg_runtime = series.get('episode_run_time', [45])[0] if series.get('episode_run_time') else 45
     total_mins = sum(ep.get('runtime') or avg_runtime for ep in episodes)
@@ -768,6 +791,8 @@ def season_episodes(request, tmdb_id, season_number):
         'season_number': disp_season_num,
         'partition': target_partition,
         'episodes': episodes,
+        'aired_count': aired_count,
+        'upcoming_count': upcoming_count,
         'season_total_runtime': total_formatted,
         'season_total_hours_decimal': f"{round(total_mins / 60.0, 1)} hrs" if total_mins else "",
         'season_total_minutes': total_mins,

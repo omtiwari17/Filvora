@@ -913,6 +913,98 @@ class CatalogViewsTestCase(TestCase):
         self.assertEqual(res_rem.status_code, 200)
         self.assertFalse(res_rem.json()['in_library'])
 
+    def test_episode_air_status_helper_edge_cases(self):
+        """Verifies get_episode_air_status handles today, tomorrow, future, past, and TBA placeholders."""
+        from datetime import date, timedelta
+        from apps.catalog.utils import get_episode_air_status
+
+        today = date(2026, 12, 25)
+
+        s_today = get_episode_air_status({'episode_number': 1, 'name': 'Pilot', 'air_date': '2026-12-25'}, today=today)
+        self.assertFalse(s_today['is_upcoming'])
+        self.assertTrue(s_today['is_aired'])
+
+        s_tomorrow = get_episode_air_status({'episode_number': 2, 'name': 'Episode 2', 'air_date': '2026-12-26'}, today=today)
+        self.assertTrue(s_tomorrow['is_upcoming'])
+        self.assertEqual(s_tomorrow['air_countdown'], 'Tomorrow')
+
+        s_soon = get_episode_air_status({'episode_number': 3, 'name': 'Episode 3', 'air_date': (today + timedelta(days=9)).isoformat()}, today=today)
+        self.assertTrue(s_soon['is_upcoming'])
+        self.assertEqual(s_soon['air_countdown'], 'In 9 days')
+
+        s_far = get_episode_air_status({'episode_number': 4, 'name': 'Episode 4', 'air_date': (today + timedelta(days=45)).isoformat()}, today=today)
+        self.assertTrue(s_far['is_upcoming'])
+        self.assertEqual(s_far['air_countdown'], s_far['air_date_display'])
+
+        s_tba = get_episode_air_status({'episode_number': 5, 'name': 'Episode 5'}, series_status='Returning Series', today=today)
+        self.assertTrue(s_tba['is_upcoming'])
+        self.assertEqual(s_tba['air_date_display'], 'TBA')
+
+        s_ended_nodate = get_episode_air_status({'episode_number': 5, 'name': 'Episode 5'}, series_status='Ended', today=today)
+        self.assertFalse(s_ended_nodate['is_upcoming'])
+
+    def test_upcoming_episodes_ui_and_hero_premiere_cta(self):
+        """Verifies unreleased episodes render as muted Upcoming cards without Play links and hide toggle."""
+        from datetime import timedelta
+        from unittest.mock import patch
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        future_date_1 = (today + timedelta(days=9)).isoformat()
+        future_date_2 = (today + timedelta(days=16)).isoformat()
+
+        mock_series = {
+            'id': 999111,
+            'name': 'Upcoming Test Show',
+            'status': 'Returning Series',
+            'number_of_seasons': 1,
+            'number_of_episodes': 3,
+            'seasons': [{'season_number': 1, 'name': 'Season 1', 'episode_count': 3, 'air_date': today.isoformat()}],
+            'episode_run_time': [45],
+        }
+        mock_season = {
+            'season_number': 1,
+            'air_date': today.isoformat(),
+            'episodes': [
+                {'episode_number': 1, 'season_number': 1, 'name': 'Pilot', 'overview': 'First episode.', 'air_date': today.isoformat(), 'runtime': 50},
+                {'episode_number': 2, 'season_number': 1, 'name': 'Episode 2', 'overview': '', 'air_date': future_date_1, 'runtime': 45},
+                {'episode_number': 3, 'season_number': 1, 'name': 'Episode 3', 'overview': '', 'air_date': future_date_2, 'runtime': 45},
+            ],
+        }
+        with patch.object(TMDBClient, 'get_tv_details', return_value=mock_series), \
+             patch.object(TMDBClient, 'get_tv_season', return_value=mock_season):
+            res = self.client.get('/series/999111/')
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.context['aired_count'], 1)
+            self.assertEqual(res.context['upcoming_count'], 2)
+            self.assertFalse(res.context['first_ep_upcoming'])
+            html = res.content.decode('utf-8')
+            self.assertIn('1 Live', html)
+            self.assertIn('2 Upcoming', html)
+            self.assertIn('Hide upcoming', html)
+            self.assertIn('Play Ep 1', html)
+            self.assertNotIn('Play Ep 2', html)
+            self.assertNotIn('Play Ep 3', html)
+            self.assertIn('In 9 days', html)
+            self.assertIn('Scheduled to premiere on', html)
+
+        # Entire season unreleased -> hero CTA shows Premieres instead of Watch S1 E1
+        all_future_season = {
+            'season_number': 1,
+            'air_date': future_date_1,
+            'episodes': [
+                {'episode_number': 1, 'season_number': 1, 'name': 'Episode 1', 'overview': '', 'air_date': future_date_1, 'runtime': 50},
+            ],
+        }
+        with patch.object(TMDBClient, 'get_tv_details', return_value=mock_series), \
+             patch.object(TMDBClient, 'get_tv_season', return_value=all_future_season):
+            res_fut = self.client.get('/series/999111/')
+            self.assertEqual(res_fut.status_code, 200)
+            self.assertTrue(res_fut.context['first_ep_upcoming'])
+            html_fut = res_fut.content.decode('utf-8')
+            self.assertIn('Premieres ', html_fut)
+            self.assertNotIn('Watch S1 E1', html_fut)
+
 
 
 

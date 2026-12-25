@@ -1,13 +1,24 @@
 {% if episodes %}
 <!-- Season Meta Summary Header -->
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5 px-1 pb-3 border-b border-gray-800/80">
-    <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
         <span class="font-bold text-white text-sm sm:text-base">
             {% if partition.name %}{{ partition.name }}{% else %}Season {{ season_number }}{% endif %}
             {% if partition.range_label %}<span class="text-xs text-gray-400 font-normal ml-1">({{ partition.range_label }})</span>{% endif %}
         </span>
         <span class="text-gray-600">•</span>
+        {% if upcoming_count > 0 %}
+        <span class="text-emerald-400 font-semibold">{{ aired_count }} Live</span>
+        <span class="text-gray-600">•</span>
+        <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-zinc-300 bg-zinc-900 border border-white/10 px-2.5 py-0.5 rounded-full">
+            <svg class="w-3 h-3 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ upcoming_count }} Upcoming</span>
+        </span>
+        {% else %}
         <span class="text-gray-300 font-medium">{{ episodes|length }} Episodes</span>
+        {% endif %}
         {% if season_total_runtime %}
         <span class="text-gray-600">•</span>
         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full shadow-sm">
@@ -18,11 +29,78 @@
         </span>
         {% endif %}
     </div>
+
+    {% if upcoming_count > 0 and aired_count > 0 %}
+    <button type="button"
+            data-hiding-upcoming="0"
+            onclick="const hiding = this.dataset.hidingUpcoming === '1'; this.dataset.hidingUpcoming = hiding ? '0' : '1'; this.textContent = hiding ? 'Hide upcoming' : 'Show all ({{ episodes|length }})'; this.closest('#episodes-container, section, body').querySelectorAll('.episode-upcoming-card').forEach(c => c.classList.toggle('hidden', !hiding));"
+            class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-white/10 transition cursor-pointer">
+        Hide upcoming
+    </button>
+    {% endif %}
 </div>
 {% endif %}
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     {% for ep in episodes %}
+    {% if ep.is_upcoming %}
+    <!-- Unreleased / Upcoming Episode Card -->
+    <div id="ep-card-{{ ep.episode_number }}"
+         data-upcoming="true"
+         class="episode-upcoming-card flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-zinc-900/45 border border-dashed border-zinc-800/90 opacity-80 relative overflow-hidden backdrop-blur-md">
+        <!-- Episode Thumbnail (No Play Hover Overlay) -->
+        <div class="flex-none w-28 sm:w-44 aspect-video rounded-xl overflow-hidden bg-zinc-900 relative block ring-1 ring-white/[0.06]">
+            {% if ep.still_path %}
+            <img src="https://image.tmdb.org/t/p/w300{{ ep.still_path }}" alt="{{ ep.name }}" class="w-full h-full object-cover opacity-50 grayscale-[35%]">
+            {% else %}
+            <div class="w-full h-full flex flex-col items-center justify-center gap-1 text-zinc-500 bg-zinc-950/70">
+                <svg class="w-4 h-4 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-[11px] font-mono font-bold tracking-wider">EP {{ ep.episode_number }}</span>
+            </div>
+            {% endif %}
+
+            <span class="absolute top-1.5 left-1.5 bg-zinc-950/90 border border-white/10 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wider text-amber-400 font-semibold">
+                Upcoming
+            </span>
+            {% if ep.runtime %}
+            <span class="absolute bottom-1.5 right-1.5 bg-black/75 px-1.5 py-0.5 rounded text-[10px] text-zinc-400 font-mono font-medium">
+                {{ ep.runtime }}m
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Episode Info -->
+        <div class="flex-grow flex flex-col justify-between min-w-0">
+            <div>
+                <h3 class="text-xs sm:text-sm font-bold text-zinc-300 truncate">
+                    {{ ep.episode_number }}. {{ ep.name }}
+                </h3>
+                <p class="text-[11px] sm:text-xs text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
+                    {% if ep.overview %}{{ ep.overview }}{% elif ep.air_date_display and ep.air_date_display != 'TBA' %}Scheduled to premiere on {{ ep.air_date_display }}.{% else %}Release date to be announced.{% endif %}
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] pt-1">
+                <span class="text-zinc-500 font-mono">{{ ep.air_date_display|default:"TBA" }}</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-white/10 text-[10px] sm:text-[11px] font-mono font-semibold text-zinc-300">
+                    <svg class="w-3 h-3 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {% if ep.air_countdown and ep.air_countdown != 'TBA' and ep.air_countdown != ep.air_date_display %}
+                    <span>{{ ep.air_countdown }}</span>
+                    {% elif ep.air_date_display and ep.air_date_display != 'TBA' %}
+                    <span>Airs {{ ep.air_date_display }}</span>
+                    {% else %}
+                    <span>Not Aired Yet</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Live / Playable Episode Card -->
     <div id="ep-card-{{ ep.episode_number }}" class="flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-gray-900/70 border border-gray-800/80 hover:border-gray-700 transition group relative overflow-hidden backdrop-blur-md">
         <!-- Episode Thumbnail -->
         <a href="/watch/tv/{{ tmdb_id }}/{{ ep.season_number|default:season_number }}/{{ ep.episode_number }}/" class="flex-none w-28 sm:w-44 aspect-video rounded-xl overflow-hidden bg-gray-800 relative block ring-1 ring-gray-700/50 group-hover:ring-brand-500 transition shadow-md">
@@ -58,7 +136,7 @@
             </div>
 
             <div class="flex items-center justify-between mt-3 text-[11px] text-gray-400 pt-1">
-                <span>{{ ep.air_date|default:"" }}</span>
+                <span>{{ ep.air_date_display|default:ep.air_date|default:"" }}</span>
                 <div class="flex items-center gap-3">
                     <a href="/watch/tv/{{ tmdb_id }}/{{ ep.season_number|default:season_number }}/{{ ep.episode_number }}/" class="text-xs font-bold text-brand-500 hover:text-red-400 inline-flex items-center gap-1">
                         <span>Play Ep {{ ep.episode_number }}</span>
@@ -68,6 +146,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
     {% empty %}
     <div class="col-span-2 text-center py-12 text-gray-500">
         <p>No episodes found for Season {{ season_number }}.</p>
