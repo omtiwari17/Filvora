@@ -52,6 +52,12 @@
         <div class="flex-none w-28 sm:w-44 aspect-video rounded-xl overflow-hidden bg-zinc-900 relative block ring-1 ring-white/[0.06]">
             {% if ep.still_path %}
             <img src="https://image.tmdb.org/t/p/w300{{ ep.still_path }}" alt="{{ ep.name }}" class="w-full h-full object-cover opacity-50 grayscale-[35%]">
+            {% elif series_backdrop %}
+            <img src="https://image.tmdb.org/t/p/w780{{ series_backdrop }}" alt="{{ ep.name }}" class="w-full h-full object-cover opacity-40 blur-[1px] scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/40 to-zinc-950/60"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <span class="px-2 py-0.5 rounded-md bg-black/65 border border-white/10 text-[10px] font-mono font-bold text-zinc-200 tracking-wider backdrop-blur-sm">EP {{ ep.episode_number }}</span>
+            </div>
             {% else %}
             <div class="w-full h-full flex flex-col items-center justify-center gap-1 text-zinc-500 bg-zinc-950/70">
                 <svg class="w-4 h-4 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,6 +112,11 @@
         <a href="/watch/tv/{{ tmdb_id }}/{{ ep.season_number|default:season_number }}/{{ ep.episode_number }}/" class="flex-none w-28 sm:w-44 aspect-video rounded-xl overflow-hidden bg-gray-800 relative block ring-1 ring-gray-700/50 group-hover:ring-brand-500 transition shadow-md">
             {% if ep.still_path %}
             <img src="https://image.tmdb.org/t/p/w300{{ ep.still_path }}" alt="{{ ep.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            {% elif series_backdrop %}
+            <img src="https://image.tmdb.org/t/p/w780{{ series_backdrop }}" alt="{{ ep.name }}" class="w-full h-full object-cover opacity-65 group-hover:scale-105 transition-transform duration-300">
+            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                <span class="px-2 py-0.5 rounded bg-black/65 border border-white/10 text-[10px] font-mono font-bold text-zinc-200">EP {{ ep.episode_number }}</span>
+            </div>
             {% else %}
             <div class="w-full h-full flex items-center justify-center text-gray-500 text-xs font-bold bg-gray-850">EP {{ ep.episode_number }}</div>
             {% endif %}

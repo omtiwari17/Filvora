@@ -7,6 +7,11 @@
     <div class="relative w-24 aspect-video rounded-xl overflow-hidden bg-zinc-950 border border-white/[0.06] shrink-0">
         {% if ep.still_path %}
         <img src="https://image.tmdb.org/t/p/w300{{ ep.still_path }}" alt="{{ ep.name }}" loading="lazy" class="w-full h-full object-cover opacity-45 grayscale-[40%]">
+        {% elif series_backdrop %}
+        <img src="https://image.tmdb.org/t/p/w780{{ series_backdrop }}" alt="{{ ep.name }}" loading="lazy" class="w-full h-full object-cover opacity-35 blur-[1px] scale-105">
+        <div class="absolute inset-0 bg-black/45 flex items-center justify-center">
+            <span class="text-[9px] font-mono font-bold text-zinc-200 bg-black/60 px-1.5 py-0.5 rounded border border-white/10">EP {{ ep.episode_number }}</span>
+        </div>
         {% else %}
         <div class="w-full h-full flex flex-col items-center justify-center gap-0.5 text-zinc-500">
             <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

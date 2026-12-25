@@ -338,6 +338,7 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
         'drawer_seasons': drawer_seasons,
         'drawer_episodes': drawer_episodes,
         'drawer_active_season': s_num or 1,
+        'series_backdrop': (media or {}).get('backdrop_path') or (media or {}).get('poster_path') or '',
     })
 
 
@@ -367,6 +368,7 @@ def player_episodes(request, tmdb_id, season):
     drawer_episodes = _attach_episode_watch_progress(request, tmdb_id, season, drawer_episodes)
     return render(request, 'playback/partials/drawer_episodes.html', {
         'tmdb_id': tmdb_id,
+        'series_backdrop': (media or {}).get('backdrop_path') or (media or {}).get('poster_path') or '',
         'drawer_active_season': season,
         'drawer_episodes': drawer_episodes,
         'season': active_season,

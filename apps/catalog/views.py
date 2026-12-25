@@ -645,6 +645,7 @@ def series_detail(request, tmdb_id):
 
     return render(request, 'catalog/series_detail.html', {
         'series': series,
+        'series_backdrop': series.get('backdrop_path') or series.get('poster_path') or '',
         'in_library': in_library,
         'cast': cast,
         'creators': creators,
@@ -788,6 +789,7 @@ def season_episodes(request, tmdb_id, season_number):
 
     return render(request, 'catalog/partials/episode_list.html', {
         'tmdb_id': tmdb_id,
+        'series_backdrop': series.get('backdrop_path') or series.get('poster_path') or '',
         'season_number': disp_season_num,
         'partition': target_partition,
         'episodes': episodes,
