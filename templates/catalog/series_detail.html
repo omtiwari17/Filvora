@@ -11,13 +11,13 @@
         {% else %}
         <div class="w-full h-full bg-zinc-900"></div>
         {% endif %}
-        <!-- Soft Gradient Overlays (preserves vibrant photography while fading smoothly into #09090b) -->
-        <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-black/30"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#09090b]/85 via-[#09090b]/25 to-transparent"></div>
+        <!-- Soft Gradient Overlays (lets backdrop artwork stay crisp & visible above text/poster) -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/15 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#09090b]/45 via-transparent to-transparent"></div>
     </div>
 
-    <!-- Main Content Container -->
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-40 sm:-mt-48 md:-mt-56 lg:-mt-64">
+    <!-- Main Content Container (Reduced overlap so backdrop scene breathes clearly) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-24 md:-mt-28 lg:-mt-32">
         <div class="flex flex-col md:flex-row gap-7 sm:gap-9 lg:gap-12 items-start">
             <!-- Left: Elevated Key-Art Poster -->
             <div class="flex-none w-44 sm:w-52 md:w-56 lg:w-64 mx-auto md:mx-0 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-zinc-900 aspect-[2/3] max-h-[min(420px,calc(100vh-10rem))] shrink-0 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.92)]">
