@@ -1,11 +1,11 @@
 {% load static %}
-<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-to-b from-black/90 via-black/50 to-transparent px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-to-b from-black/90 via-black/50 to-transparent px-3 sm:px-5 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
     <div class="flex items-center gap-2 sm:gap-3 lg:gap-4 2xl:gap-5 min-w-0 flex-1">
-        <!-- Logo & v2.5 Badge -->
-        <a href="/" class="flex items-center gap-1.5 sm:gap-2 group shrink-0" title="Filvora Home">
-            <img src="{% static 'icons/favicon.svg' %}" alt="Filvora Logo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl shadow-md shadow-brand-500/20 group-hover:scale-105 group-hover:shadow-brand-500/40 transition-transform duration-200">
-            <span class="text-lg sm:text-xl lg:text-xl xl:text-2xl font-black bg-gradient-to-r from-brand-500 via-rose-500 to-amber-500 bg-clip-text text-transparent tracking-tighter drop-shadow-sm group-hover:opacity-90 transition">FILVORA</span>
-            <span class="hidden xl:inline-block bg-gradient-to-r from-red-600 to-rose-500 text-[9px] sm:text-[10px] font-black text-white px-1 sm:px-1.5 py-0.5 rounded shadow-sm ring-1 ring-white/20 tracking-wider">v2.5</span>
+        <!-- Logo & Calm v2.5 Tag -->
+        <a href="/" class="flex items-center gap-2 group shrink-0" title="Filvora Home">
+            <img src="{% static 'icons/favicon.svg' %}" alt="Filvora Logo" width="28" height="28" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg opacity-95 group-hover:opacity-100 transition-opacity duration-200">
+            <span class="text-base sm:text-lg xl:text-xl font-bold text-white tracking-[0.06em] group-hover:text-zinc-200 transition-colors">FILVORA</span>
+            <span class="hidden xl:inline-block text-[9px] font-mono font-medium text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.1] bg-white/[0.04] tracking-wider">v2.5</span>
         </a>
         
         <!-- Desktop Navigation Links (Bounded flex container prevents ever overlapping right-side controls) -->
@@ -30,9 +30,9 @@
                 onclick="openSpotlightModal()" 
                 title="Search (Ctrl+K or /)" 
                 aria-label="Open Search"
-                class="xl:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-900/90 hover:bg-gray-800 border border-gray-700/80 flex items-center justify-center text-gray-300 hover:text-white transition active:scale-95 shadow-sm">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                class="xl:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-zinc-300 hover:text-white transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
         </button>
 
@@ -41,8 +41,8 @@
             <div onclick="openSpotlightModal()" class="cursor-pointer group">
                 <form action="/search/" method="get" class="relative flex items-center pointer-events-none">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 group-hover:text-zinc-200 transition-colors">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
                     <input type="text"
@@ -52,10 +52,10 @@
                            readonly
                            hx-get="/search/suggest/"
                            hx-indicator="#search-loading-skeleton"
-                           class="bg-zinc-900/90 group-hover:bg-zinc-800/90 border border-white/[0.08] group-hover:border-white/20 rounded-full pl-9 pr-16 py-1.5 2xl:py-2 text-xs 2xl:text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none w-56 xl:w-60 2xl:w-72 transition-all duration-150 shadow-inner cursor-pointer">
+                           class="bg-white/[0.05] group-hover:bg-white/[0.09] backdrop-blur-md border border-white/[0.08] group-hover:border-white/[0.16] rounded-full pl-9 pr-14 py-1.5 2xl:py-2 text-xs 2xl:text-[13px] text-zinc-100 placeholder-zinc-400 focus:outline-none w-52 xl:w-56 2xl:w-64 transition-all duration-150 cursor-pointer">
                     <!-- Keyboard Shortcut Hint Badge -->
                     <div class="flex absolute inset-y-0 right-0 pr-2 items-center pointer-events-none">
-                        <span class="text-[10px] text-zinc-400 bg-zinc-950/90 border border-white/10 px-1.5 py-0.5 rounded font-mono font-semibold shadow-sm">Ctrl K</span>
+                        <span class="text-[10px] text-zinc-400 bg-black/40 border border-white/[0.08] px-1.5 py-0.5 rounded-md font-mono font-medium">Ctrl K</span>
                     </div>
                 </form>
             </div>
@@ -91,18 +91,18 @@
             </div>
         </div>
 
-        <!-- Quick Vibe Dropdown (Zero-Emoji, Strict SVG Ambient Discovery) -->
+        <!-- Quick Vibe Dropdown (Zero-Emoji, Calm Theatrical Pill) -->
         <div id="vibe-dropdown-wrapper" class="relative group/vibe py-1">
             <button type="button" 
                     id="vibe-dropdown-btn"
                     onclick="toggleVibeDropdown(event)"
                     title="Quick Vibe Randomizer"
-                    class="flex items-center gap-1 sm:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-gray-900/90 hover:bg-gray-800 border border-gray-700/80 hover:border-amber-500/50 text-gray-300 hover:text-white text-xs font-bold transition shadow-sm group">
-                <svg class="w-3.5 h-3.5 text-amber-400 fill-amber-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24">
-                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                    class="flex items-center gap-1 sm:gap-1.5 px-2.5 xl:px-3 py-1.5 2xl:py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] backdrop-blur-md border border-white/[0.08] hover:border-white/[0.16] text-zinc-200 hover:text-white text-xs font-medium transition group">
+                <svg class="w-3.5 h-3.5 text-zinc-300 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/>
                 </svg>
                 <span class="hidden sm:inline">Vibe</span>
-                <svg id="vibe-chevron" class="w-3 h-3 text-gray-400 group-hover:text-white transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg id="vibe-chevron" class="w-3 h-3 text-zinc-400 group-hover:text-white transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
@@ -152,8 +152,8 @@
         </div>
 
         <!-- Shortcuts Modal Trigger Button -->
-        <button onclick="toggleShortcutsModal()" title="Keyboard Shortcuts (?)" class="hidden xl:flex items-center justify-center w-8 h-8 rounded-full bg-gray-900/80 border border-gray-700/80 text-gray-300 hover:text-white hover:border-gray-500 transition shadow-sm">
-            <span class="text-xs font-mono font-bold">?</span>
+        <button onclick="toggleShortcutsModal()" title="Keyboard Shortcuts (?)" class="hidden xl:flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.05] border border-white/[0.08] text-zinc-400 hover:text-white hover:bg-white/[0.1] hover:border-white/[0.16] transition">
+            <span class="text-xs font-mono font-medium">?</span>
         </button>
         
         {% if user.is_authenticated %}
@@ -326,8 +326,8 @@
                 </svg>
                 <span class="hidden 2xl:inline">Install</span>
             </button>
-            <a href="/accounts/login/" class="text-gray-300 hover:text-white px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-lg hover:bg-white/5 transition whitespace-nowrap font-medium text-xs xl:text-[13px] 2xl:text-sm">Sign In</a>
-            <a href="/accounts/register/" class="bg-brand-500 hover:bg-red-600 text-white px-2.5 xl:px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full transition shadow-lg shadow-brand-500/30 hover:scale-105 active:scale-95 transform whitespace-nowrap font-bold text-xs xl:text-[13px] 2xl:text-sm">Sign Up</a>
+            <a href="/accounts/login/" class="text-zinc-300 hover:text-white px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full hover:bg-white/[0.06] transition whitespace-nowrap font-medium text-xs xl:text-[13px] 2xl:text-sm">Sign In</a>
+            <a href="/accounts/register/" class="bg-white hover:bg-zinc-200 text-zinc-950 px-3 xl:px-4 py-1.5 2xl:py-2 rounded-full transition active:scale-95 transform whitespace-nowrap font-semibold text-xs xl:text-[13px] 2xl:text-sm">Sign Up</a>
         </div>
         {% endif %}
     </div>
@@ -414,13 +414,13 @@
 </div>
 
 <!-- Mobile Ergonomic Bottom Navigation Dock (< 768px viewports) -->
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/90 backdrop-blur-2xl border-t border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] px-2"
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-canvas/95 backdrop-blur-2xl border-t border-white/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] px-2"
      style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
     <div class="grid grid-cols-5 items-center justify-around h-14 max-w-lg mx-auto">
         <!-- Home -->
         <a href="/" 
            onclick="triggerHaptic(10);"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if request.path == '/' %}text-brand-500 font-semibold{% else %}text-zinc-400 hover:text-zinc-200{% endif %}">
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if request.path == '/' %}text-white font-semibold{% else %}text-zinc-500 hover:text-zinc-200{% endif %}">
             <svg class="w-5 h-5 stroke-[1.75]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                 <polyline points="9 22 9 12 15 12 15 22"/>
@@ -431,7 +431,7 @@
         <!-- Discover -->
         <a href="/discover/" 
            onclick="triggerHaptic(10);"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/discover/' in request.path %}text-brand-500 font-semibold{% else %}text-zinc-400 hover:text-zinc-200{% endif %}">
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/discover/' in request.path %}text-white font-semibold{% else %}text-zinc-500 hover:text-zinc-200{% endif %}">
             <svg class="w-5 h-5 stroke-[1.75]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <circle cx="12" cy="12" r="10"/>
                 <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
@@ -442,7 +442,7 @@
         <!-- Movies -->
         <a href="/movies/" 
            onclick="triggerHaptic(10);"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/movies/' in request.path %}text-brand-500 font-semibold{% else %}text-zinc-400 hover:text-zinc-200{% endif %}">
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/movies/' in request.path %}text-white font-semibold{% else %}text-zinc-500 hover:text-zinc-200{% endif %}">
             <svg class="w-5 h-5 stroke-[1.75]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <rect width="18" height="18" x="3" y="3" rx="2"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/>
@@ -453,7 +453,7 @@
         <!-- Series -->
         <a href="/series/" 
            onclick="triggerHaptic(10);"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/series/' in request.path %}text-brand-500 font-semibold{% else %}text-zinc-400 hover:text-zinc-200{% endif %}">
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/series/' in request.path %}text-white font-semibold{% else %}text-zinc-500 hover:text-zinc-200{% endif %}">
             <svg class="w-5 h-5 stroke-[1.75]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <rect width="20" height="15" x="2" y="7" rx="2"/>
                 <polyline points="17 2 12 7 7 2"/>
@@ -464,7 +464,7 @@
         <!-- My List -->
         <a href="/library/" 
            onclick="triggerHaptic(10);"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/library/' in request.path %}text-brand-500 font-semibold{% else %}text-zinc-400 hover:text-zinc-200{% endif %}">
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-all duration-150 active:scale-95 {% if '/library/' in request.path %}text-white font-semibold{% else %}text-zinc-500 hover:text-zinc-200{% endif %}">
             <svg class="w-5 h-5 stroke-[1.75]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
             </svg>

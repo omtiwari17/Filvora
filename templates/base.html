@@ -126,13 +126,13 @@
     </script>
 
     <!-- Pre-compiled Tailwind CSS + Custom CSS (Zero-FOUC Render-Blocking Stylesheets) -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=3.4">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=3.3">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=3.5">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=3.4">
 
     <!-- Google Fonts (Optional Web Font with Instant System Fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- HTMX (Offline-First Local Vendor with CDN Fallback) -->
     <script src="{% static 'vendor/htmx.min.js' %}"></script>
@@ -167,7 +167,7 @@
     </script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-gray-950 text-white antialiased min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-white pb-16 md:pb-0">
+<body class="bg-zinc-950 text-zinc-100 antialiased min-h-screen flex flex-col font-sans selection:bg-white selection:text-zinc-950 pb-16 md:pb-0">
     
     <!-- Ambient Offline & Network Recovery HUD Indicator -->
     <div id="network-status-indicator" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[100] transition-all duration-300 pointer-events-none">
@@ -187,71 +187,71 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Filvora v2.0 Modern Footer -->
+    <!-- Filvora Theatrical Minimal Footer -->
     {% block footer %}
-    <footer class="mt-20 border-t border-gray-800/60 bg-gray-950/80 backdrop-blur-xl text-gray-400">
+    <footer class="mt-24 border-t border-white/[0.06] bg-surface-canvas text-zinc-400">
         <div class="max-w-7xl mx-auto px-6 md:px-12 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
                 <!-- Col 1: Brand & Manifesto -->
                 <div class="space-y-3">
                     <div class="flex items-center gap-2">
-                        <span class="text-2xl font-black text-brand-500 tracking-tighter">FILVORA</span>
-                        <span class="bg-gradient-to-r from-red-600 to-rose-500 text-[10px] font-black text-white px-2 py-0.5 rounded-full ring-1 ring-white/20 shadow-md">v2.5</span>
+                        <span class="text-xl font-bold text-white tracking-tight">FILVORA</span>
+                        <span class="text-[10px] font-mono text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.1] bg-white/[0.03]">v2.5</span>
                     </div>
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        Next-generation cinema and episodic streaming engine. Ultra-fast playback with high dynamic range and crystal clear audio.
+                    <p class="text-xs text-zinc-500 leading-relaxed">
+                        Private theatrical streaming library. Fast multi-server playback, multi-profile sync, and zero distractions.
                     </p>
-                    <div class="flex items-center gap-2 pt-1 text-xs text-emerald-400 font-semibold">
+                    <div class="flex items-center gap-2 pt-1 text-[11px] font-mono text-zinc-400">
                         <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
-                        <span>Streaming Systems Operational</span>
+                        <span>Systems Operational</span>
                     </div>
                 </div>
 
                 <!-- Col 2: Navigation -->
                 <div class="space-y-2 text-xs">
-                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Explore</h4>
-                    <ul class="space-y-2">
-                        <li><a href="/" class="hover:text-white transition">Home</a></li>
-                        <li><a href="/movies/" class="hover:text-white transition">Movies Catalog</a></li>
-                        <li><a href="/series/" class="hover:text-white transition">TV Shows & Series</a></li>
-                        <li><a href="/collections/" class="hover:text-white transition">Franchises & Sagas</a></li>
-                        <li><a href="/library/" class="hover:text-white transition">My Watchlist</a></li>
+                    <h4 class="text-[11px] font-mono font-semibold text-zinc-300 uppercase tracking-wider mb-3">Explore</h4>
+                    <ul class="space-y-2 text-zinc-500">
+                        <li><a href="/" class="hover:text-zinc-100 transition-colors">Home</a></li>
+                        <li><a href="/movies/" class="hover:text-zinc-100 transition-colors">Movies Catalog</a></li>
+                        <li><a href="/series/" class="hover:text-zinc-100 transition-colors">TV Shows &amp; Series</a></li>
+                        <li><a href="/collections/" class="hover:text-zinc-100 transition-colors">Franchises &amp; Sagas</a></li>
+                        <li><a href="/library/" class="hover:text-zinc-100 transition-colors">My Watchlist</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 3: Technology -->
+                <!-- Col 3: Capabilities -->
                 <div class="space-y-2 text-xs">
-                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Technology</h4>
-                    <ul class="space-y-2 text-gray-400">
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Full HD 1080p Playback</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Multi-Server Failover</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Instant Continue Watching</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Fast Cloud Streaming</li>
+                    <h4 class="text-[11px] font-mono font-semibold text-zinc-300 uppercase tracking-wider mb-3">Platform</h4>
+                    <ul class="space-y-2 text-zinc-500">
+                        <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-zinc-600"></span> Full HD 1080p Playback</li>
+                        <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-zinc-600"></span> Multi-Server Failover</li>
+                        <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-zinc-600"></span> Instant Continue Watching</li>
+                        <li class="flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-zinc-600"></span> Local LAN &amp; PWA Ready</li>
                     </ul>
                 </div>
 
                 <!-- Col 4: Quick Actions & Help -->
                 <div class="space-y-3 text-xs">
-                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Controls & Help</h4>
-                    <p class="text-gray-400 leading-relaxed">
-                        Control playback seamlessly with global keyboard shortcuts.
+                    <h4 class="text-[11px] font-mono font-semibold text-zinc-300 uppercase tracking-wider mb-3">Controls</h4>
+                    <p class="text-zinc-500 leading-relaxed">
+                        Navigate rails, search, and playback with global keyboard shortcuts.
                     </p>
-                    <button onclick="toggleShortcutsModal()" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 bg-gray-900 hover:bg-gray-800 border border-gray-700/80 rounded-lg text-white font-medium text-xs transition shadow-sm">
-                        <kbd class="px-1.5 py-0.5 bg-black rounded text-[10px] text-brand-400 font-mono font-bold">?</kbd>
-                        <span>View Keyboard Shortcuts</span>
+                    <button onclick="toggleShortcutsModal()" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-full text-zinc-200 font-medium text-xs transition">
+                        <kbd class="px-1.5 py-0.5 bg-zinc-900 rounded text-[10px] text-zinc-300 font-mono">?</kbd>
+                        <span>Keyboard Shortcuts</span>
                     </button>
-                    <p class="md:hidden text-[11px] text-gray-500">Swipe horizontal rails or tap any title to stream instantly.</p>
+                    <p class="md:hidden text-[11px] text-zinc-500">Swipe horizontal rails or tap any title to stream instantly.</p>
                 </div>
             </div>
 
-            <div class="pt-8 border-t border-gray-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
-                <p>&copy; 2026 Filvora v2.5. Built for ultimate entertainment.</p>
-                <div class="flex items-center gap-6 mt-4 md:mt-0">
-                    <a href="/discover/" class="hover:text-white transition">Discover Engine</a>
-                    <a href="/analytics/" class="hover:text-white transition">Analytics & Wrapped</a>
+            <div class="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-zinc-500 gap-4">
+                <p>&copy; 2026 Filvora v2.5. Private cinema experience.</p>
+                <div class="flex items-center gap-6">
+                    <a href="/discover/" class="hover:text-zinc-200 transition-colors">Discover</a>
+                    <a href="/analytics/" class="hover:text-zinc-200 transition-colors">Analytics</a>
                     <span>v2.5.0-release</span>
                 </div>
             </div>
@@ -341,7 +341,7 @@
                 if ('caches' in window) {
                     caches.keys().then((keys) => {
                         keys.forEach((key) => {
-                            if (key.includes('shell') || key.includes('v2') || key.includes('v3') || key.includes('v4') || key.includes('v5') || key.includes('v6') || key.includes('v7') || key.includes('v8')) {
+                            if (key.includes('shell') || key.includes('v2') || key.includes('v3') || key.includes('v4') || key.includes('v5') || key.includes('v6') || key.includes('v7') || key.includes('v8') || key.includes('v9')) {
                                 caches.delete(key);
                             }
                         });
@@ -350,7 +350,7 @@
                 navigator.serviceWorker.register('/static/sw.js')
                     .then((reg) => {
                         if (typeof reg.update === 'function') reg.update();
-                        console.log('PWA ServiceWorker active (Static v9)');
+                        console.log('PWA ServiceWorker active (Static v10)');
                     })
                     .catch((err) => console.log('PWA ServiceWorker registration failed: ', err));
             });
