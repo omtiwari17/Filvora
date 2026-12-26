@@ -2,126 +2,89 @@
 
 {% block content %}
 {% if hero_slides or hero_movie %}
-<!-- Theatrical Full-Bleed Multi-Spotlight Hero Carousel -->
-<section id="hero-spotlight" class="relative min-h-[76vh] sm:min-h-[82vh] lg:min-h-[86vh] w-full overflow-hidden group/hero">
+<!-- Theatrical Full-Bleed Multi-Spotlight Hero Carousel (Mockup Proportions: Hero + First Row Visible Above the Fold) -->
+<section id="hero-spotlight" class="relative h-[60vh] min-h-[430px] max-h-[560px] w-full overflow-hidden group/hero film-grain">
     {% for slide in hero_slides %}
-    <div class="hero-slide transition-opacity duration-700 ease-out flex flex-col justify-start pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-14 md:pb-16 min-h-[76vh] sm:min-h-[82vh] lg:min-h-[86vh] w-full {% if forloop.first %}relative opacity-100 z-10 pointer-events-auto is-active{% else %}absolute inset-0 opacity-0 z-0 pointer-events-none{% endif %}"
+    <div class="hero-slide transition-opacity duration-700 ease-out flex flex-col justify-start pt-20 sm:pt-24 pb-8 sm:pb-10 h-full w-full {% if forloop.first %}relative opacity-100 z-10 pointer-events-auto is-active{% else %}absolute inset-0 opacity-0 z-0 pointer-events-none{% endif %}"
          data-slide-index="{{ forloop.counter0 }}"
          aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
-        <!-- Background Image & Atmospheric Gradients -->
+        <!-- Background Image & Lighter Atmospheric Gradients -->
         <div class="absolute inset-0 z-0">
             {% if slide.backdrop_path %}
-            <img src="{% if slide.backdrop_path|slice:':8' == '/static/' or slide.backdrop_path|slice:':4' == 'http' %}{{ slide.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ slide.backdrop_path }}{% endif %}" alt="{{ slide.title }} Backdrop" class="w-full h-full object-cover object-top md:object-[center_20%]">
+            <img src="{% if slide.backdrop_path|slice:':8' == '/static/' or slide.backdrop_path|slice:':4' == 'http' %}{{ slide.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ slide.backdrop_path }}{% endif %}" alt="{{ slide.title }} Backdrop" class="w-full h-full object-cover object-top md:object-[center_22%]">
             {% else %}
             <div class="w-full h-full bg-zinc-900"></div>
             {% endif %}
-            <!-- Theatrical Graphite Blending Gradients -->
-            <div class="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/75 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/40 to-black/25"></div>
+            <!-- Subtle Theatrical Fade into #09090b (keeps hero artwork vibrant like mockup) -->
+            <div class="absolute inset-0 bg-gradient-to-r from-[#09090b]/85 via-[#09090b]/35 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/25 to-black/35"></div>
         </div>
 
-        <!-- Hero Content Box (mt-auto keeps bottom-aligned on tall screens while never rising into navbar on short viewports/long titles) -->
-        <div class="relative z-10 mt-auto px-4 sm:px-8 md:px-12 lg:px-16 max-w-3xl space-y-3 sm:space-y-4 pb-1">
-            <!-- Restrained Spotlight Overline -->
-            <div class="flex items-center gap-2">
-                <span class="bg-white/[0.06] text-zinc-200 border border-white/[0.12] text-[10px] font-mono font-medium px-2.5 py-1 rounded-full uppercase tracking-[0.14em] inline-flex items-center gap-2 backdrop-blur-md">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
-                    <span>Featured Premiere</span>
-                </span>
-            </div>
+        <!-- Hero Content Box -->
+        <div class="relative z-10 mt-auto px-6 sm:px-9 lg:px-12 max-w-2xl space-y-2.5 sm:space-y-3">
+            <!-- Single Uppercase Metadata Line (Exact Mockup Style) -->
+            <p class="text-[11px] sm:text-xs font-medium tracking-[0.14em] text-white/70 uppercase flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{{ slide.age_rating|default:'PG-13' }}</span>
+                {% if slide.release_date %}<span>&middot;</span><span class="tabular-nums">{{ slide.release_date|slice:":4" }}</span>{% endif %}
+                {% if slide.vote_average %}<span>&middot;</span><span class="tabular-nums">&#9733; {{ slide.vote_average|floatformat:1 }}</span>{% endif %}
+            </p>
 
-            <h1 class="text-3xl xs:text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.18] pb-1.5 line-clamp-3">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.15] pb-1 line-clamp-2">
                 <a href="/movies/{{ slide.id }}/" class="hover:text-zinc-200 transition-colors">{{ slide.title }}</a>
             </h1>
 
-            <!-- Calm Metadata Line -->
-            <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-zinc-300 font-medium">
-                {% if slide.vote_average %}
-                <span class="inline-flex items-center gap-1 text-zinc-100 font-mono tabular-nums">
-                    <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                    </svg>
-                    {{ slide.vote_average|floatformat:1 }}
-                </span>
-                <span class="text-zinc-600">&middot;</span>
-                {% endif %}
-                {% if slide.release_date %}
-                <span class="font-mono tabular-nums text-zinc-200">{{ slide.release_date|slice:":4" }}</span>
-                <span class="text-zinc-600">&middot;</span>
-                {% endif %}
-                <span class="border border-white/[0.14] bg-white/[0.04] px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-300">{{ slide.age_rating|default:'PG-13' }}</span>
-                <span class="border border-white/[0.14] bg-white/[0.04] px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-300">HD</span>
-            </div>
-
-            <p class="text-sm sm:text-base text-zinc-300/95 line-clamp-2 sm:line-clamp-3 leading-relaxed max-w-2xl">
+            <p class="text-xs sm:text-sm text-white/70 line-clamp-2 leading-relaxed max-w-xl">
                 {{ slide.overview }}
             </p>
 
-            <!-- CTA Actions Row (Option C Crisp White Primary Pill) -->
-            <div class="flex items-center gap-2 sm:gap-3 pt-2">
-                <!-- Play Button -->
-                <a href="/watch/movie/{{ slide.id }}/" class="flex-1 sm:flex-none bg-white hover:bg-zinc-200 text-zinc-950 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full font-semibold text-sm sm:text-[15px] flex items-center justify-center gap-2 transition active:scale-[0.98] shrink-0 shadow-lg shadow-black/40">
-                    <svg class="h-4 w-4 sm:h-5 sm:w-5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
+            <!-- Compact Sleek CTA Pills (Mockup Parity) -->
+            <div class="flex items-center gap-2.5 pt-2">
+                <a href="/watch/movie/{{ slide.id }}/" class="bg-white hover:bg-zinc-200 text-zinc-950 px-5 py-2.5 rounded-full font-semibold text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0 shadow-lg shadow-black/40">
+                    <svg class="h-3.5 w-3.5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
-                    <span>Play Now</span>
+                    <span>Play</span>
                 </a>
 
-                <!-- Trailer Button -->
-                <button type="button" 
-                        onclick="openTrailerFor('movie', '{{ slide.id }}', '{{ slide.display_title|default:slide.title|escapejs }}')" 
-                        class="bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.12] px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition backdrop-blur-md active:scale-[0.98] shrink-0">
-                    <svg class="w-4 h-4 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Trailer</span>
-                </button>
-
-                <!-- Watchlist Button -->
                 {% if user.is_authenticated %}
                 {% if slide.id in user_saved_ids %}
                 <button hx-post="/library/toggle/" 
                         hx-vals='{"tmdb_id": "{{ slide.id }}", "media_type": "movie"}' 
                         hx-swap="outerHTML"
                         title="In My List"
-                        class="bg-white/[0.16] hover:bg-white/[0.22] text-white border border-white/[0.22] w-10 h-10 sm:w-auto sm:px-5 sm:py-3 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition backdrop-blur-md active:scale-[0.98] shrink-0">
-                    <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span class="hidden sm:inline">In My List</span>
+                        class="bg-white/20 hover:bg-white/25 backdrop-blur-md text-white px-4 py-2.5 rounded-full font-medium text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0">
+                    <svg class="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    <span>Up Next</span>
                 </button>
                 {% else %}
                 <button hx-post="/library/toggle/" 
                         hx-vals='{"tmdb_id": "{{ slide.id }}", "media_type": "movie"}' 
                         hx-swap="outerHTML"
                         title="Add to My List"
-                        class="bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.12] w-10 h-10 sm:w-auto sm:px-5 sm:py-3 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition backdrop-blur-md active:scale-[0.98] shrink-0">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span class="hidden sm:inline">Add to My List</span>
+                        class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white px-4 py-2.5 rounded-full font-medium text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                    <span>Up Next</span>
                 </button>
                 {% endif %}
                 {% else %}
                 <button type="button"
                         onclick="promptAuthModal('Add to My List', 'Sign in to save {{ slide.title|escapejs }} to your personal watchlist.');"
                         title="Add to My List"
-                        class="bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.12] w-10 h-10 sm:w-auto sm:px-5 sm:py-3 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition backdrop-blur-md active:scale-[0.98] shrink-0 cursor-pointer">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span class="hidden sm:inline">Add to My List</span>
+                        class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white px-4 py-2.5 rounded-full font-medium text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                    <span>Up Next</span>
                 </button>
                 {% endif %}
 
-                <!-- More Info Button -->
+                <button type="button" 
+                        onclick="openTrailerFor('movie', '{{ slide.id }}', '{{ slide.display_title|default:slide.title|escapejs }}')" 
+                        class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white/90 px-4 py-2.5 rounded-full font-medium text-xs sm:text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] shrink-0">
+                    <span>Trailer</span>
+                </button>
+
                 <a href="/movies/{{ slide.id }}/" 
                    title="Movie Details"
-                   class="hidden sm:flex bg-transparent hover:bg-white/[0.08] text-zinc-300 hover:text-white border border-white/[0.1] sm:px-5 sm:py-3 rounded-full font-medium text-xs sm:text-sm items-center justify-center gap-2 transition backdrop-blur-sm active:scale-[0.98] shrink-0">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                   class="hidden sm:inline-flex bg-white/10 hover:bg-white/20 backdrop-blur-md text-white/80 hover:text-white px-4 py-2.5 rounded-full font-medium text-xs sm:text-[13px] items-center justify-center transition active:scale-[0.98] shrink-0">
                     <span>Details</span>
                 </a>
             </div>
@@ -130,31 +93,29 @@
     {% endfor %}
 
     {% if hero_slides|length > 1 %}
-    <!-- Calm Spotlight Carousel Controls -->
-    <div class="absolute bottom-3 sm:bottom-8 right-4 sm:right-10 md:right-14 z-20 flex items-center gap-2 bg-black/45 backdrop-blur-xl border border-white/[0.1] rounded-full px-2.5 py-1.5 shadow-xl">
-        <button id="hero-prev-btn"
-                type="button"
-                onclick="heroStepSlide(-1)"
-                aria-label="Previous spotlight title"
-                class="w-7 h-7 rounded-full hover:bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition active:scale-90">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        </button>
-        <div id="hero-dots" class="flex items-center gap-1.5 px-1">
-            {% for slide in hero_slides %}
-            <button type="button"
-                    onclick="heroGoToSlide({{ forloop.counter0 }})"
-                    aria-label="Go to spotlight {{ forloop.counter }}"
-                    data-dot-index="{{ forloop.counter0 }}"
-                    class="hero-dot h-1.5 rounded-full transition-all duration-300 {% if forloop.first %}w-6 bg-white{% else %}w-1.5 bg-white/30 hover:bg-white/60{% endif %}"></button>
-            {% endfor %}
-        </div>
-        <button id="hero-next-btn"
-                type="button"
-                onclick="heroStepSlide(1)"
-                aria-label="Next spotlight title"
-                class="w-7 h-7 rounded-full hover:bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition active:scale-90">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </button>
+    <!-- Bare Minimal Dots (Mockup Parity) + Subtle Hover Arrows -->
+    <button id="hero-prev-btn"
+            type="button"
+            onclick="heroStepSlide(-1)"
+            aria-label="Previous spotlight title"
+            class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 hover:bg-black/65 backdrop-blur-md text-white/75 hover:text-white opacity-0 group-hover/hero:opacity-100 items-center justify-center transition active:scale-90">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <button id="hero-next-btn"
+            type="button"
+            onclick="heroStepSlide(1)"
+            aria-label="Next spotlight title"
+            class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 hover:bg-black/65 backdrop-blur-md text-white/75 hover:text-white opacity-0 group-hover/hero:opacity-100 items-center justify-center transition active:scale-90">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div id="hero-dots" class="absolute bottom-8 sm:bottom-10 right-6 sm:right-9 lg:right-12 z-20 flex items-center gap-1.5">
+        {% for slide in hero_slides %}
+        <button type="button"
+                onclick="heroGoToSlide({{ forloop.counter0 }})"
+                aria-label="Go to spotlight {{ forloop.counter }}"
+                data-dot-index="{{ forloop.counter0 }}"
+                class="hero-dot h-1 rounded-full transition-all duration-300 {% if forloop.first %}w-5 bg-white{% else %}w-1.5 bg-white/35 hover:bg-white/60{% endif %}"></button>
+        {% endfor %}
     </div>
     {% endif %}
 </section>
@@ -219,7 +180,7 @@
 {% endif %}
 
 <!-- Content Rails Container -->
-<div class="relative z-20 px-4 sm:px-8 md:px-12 lg:px-16 space-y-12 sm:space-y-14 pb-24 mt-2">
+<div class="relative z-20 px-6 sm:px-9 lg:px-12 space-y-10 sm:space-y-12 pb-24 mt-4">
     
     {% if continue_watching %}
     <!-- 1. Continue Watching (Wide 16:9 Theatrical Row) -->
@@ -247,7 +208,7 @@
 
             <div class="rail-track flex gap-4 sm:gap-5 overflow-x-auto py-4 px-1 -my-2 scrollbar-hide snap-x scroll-smooth">
                 {% for item in continue_watching %}
-                <div class="continue-watching-card flex-none w-60 sm:w-72 transform transition-all duration-300 hover:-translate-y-1.5 hover:z-30 cursor-pointer snap-start group/card flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-xl"
+                <div class="continue-watching-card flex-none w-72 sm:w-80 transform transition-all duration-300 hover:-translate-y-1.5 hover:z-30 cursor-pointer snap-start group/card flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-2xl"
                      tabindex="0"
                      onmouseenter="window.__lastHoveredCard = this;"
                      onmouseleave="if (window.__lastHoveredCard === this) window.__lastHoveredCard = null;"
@@ -260,7 +221,7 @@
                      data-backdrop="{% if item.backdrop_path %}https://image.tmdb.org/t/p/w780{{ item.backdrop_path }}{% endif %}"
                      data-watch-url="{{ item.watch_url|default:'#' }}"
                      data-detail-url="{% if item.media_type == 'tv' %}/series/{{ item.id }}/{% else %}/movies/{{ item.id }}/{% endif %}">
-                    <div class="aspect-[16/9] rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.06] card-surface-specular relative group-hover/card:ring-white/20 transition-all duration-300">
+                    <div class="aspect-video rounded-2xl overflow-hidden bg-zinc-900 card-surface-specular relative transition-all duration-300">
                         {% if item.backdrop_path %}
                         <img src="https://image.tmdb.org/t/p/w500{{ item.backdrop_path }}" alt="{{ item.display_title }}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')" class="poster-fade w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105">
                         {% elif item.poster_path %}
@@ -268,58 +229,45 @@
                         {% else %}
                         <div class="w-full h-full bg-zinc-900 flex items-center justify-center text-center text-zinc-500 p-2 text-sm">{{ item.display_title }}</div>
                         {% endif %}
+
+                        <!-- Permanent Subtle Bottom Gradient + Title & Sleek Inset Progress Line (Mockup Parity) -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"></div>
+                        <div class="absolute bottom-4 left-4 right-4 z-10 pointer-events-none flex items-baseline justify-between gap-2">
+                            <p class="text-sm font-semibold text-white truncate drop-shadow">{{ item.display_title }}</p>
+                            <span class="text-[10px] font-mono text-white/70 shrink-0">{{ item.sub_label }}</span>
+                        </div>
+                        <div class="absolute bottom-2 left-4 right-4 h-1 rounded-full bg-white/20 z-20 overflow-hidden">
+                            <div class="h-full bg-white rounded-full shadow-[0_0_8px_rgba(229,9,20,0.8)] transition-all duration-300" style="width: {{ item.progress_percentage }}%;"></div>
+                        </div>
                         
                         <!-- Hover Overlay with Crisp White Play Button -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#09090b]/90 via-[#09090b]/30 to-black/25 opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
-                            <div class="flex items-center justify-between z-20">
-                                {% if item.sub_label %}
-                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-black/70 text-zinc-200 backdrop-blur-md border border-white/[0.1]">
-                                    {{ item.sub_label }}
-                                </span>
-                                {% endif %}
-                                <button hx-post="/progress/remove/" 
-                                        hx-vals='{"tmdb_id": "{{ item.id }}", "media_type": "{{ item.media_type }}"}'
-                                        hx-target="closest .continue-watching-card"
-                                        hx-swap="outerHTML swap:300ms"
-                                        onclick="event.preventDefault(); event.stopPropagation();"
-                                        title="Remove from Continue Watching"
-                                        class="ml-auto w-6 h-6 rounded-full bg-black/75 hover:bg-white hover:text-zinc-950 text-zinc-300 border border-white/[0.12] transition-all flex items-center justify-center">
-                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </div>
+                        <div class="absolute inset-0 bg-black/35 opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 flex items-center justify-center p-3 z-20">
+                            <button hx-post="/progress/remove/" 
+                                    hx-vals='{"tmdb_id": "{{ item.id }}", "media_type": "{{ item.media_type }}"}'
+                                    hx-target="closest .continue-watching-card"
+                                    hx-swap="outerHTML swap:300ms"
+                                    onclick="event.preventDefault(); event.stopPropagation();"
+                                    title="Remove from Continue Watching"
+                                    class="absolute top-3 right-3 w-6 h-6 rounded-full bg-black/70 hover:bg-white hover:text-zinc-950 text-white/80 transition-all flex items-center justify-center">
+                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
 
-                            <a href="{{ item.watch_url }}" class="flex items-center justify-center my-auto group/play" title="Resume Playback">
+                            <a href="{{ item.watch_url }}" class="flex items-center justify-center group/play" title="Resume Playback">
                                 <div class="w-11 h-11 bg-white rounded-full text-zinc-950 shadow-xl shadow-black/50 transform group-hover/play:scale-110 transition flex items-center justify-center">
                                     <svg class="w-5 h-5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
                                         <path d="M8 5v14l11-7z"/>
                                     </svg>
                                 </div>
                             </a>
-
-                            <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-300">Resume</span>
-                        </div>
-
-                        <!-- Progress Bar Overlay (Restrained Crimson Glow Accent) -->
-                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/70 z-20 overflow-hidden">
-                            <div class="h-full bg-brand-500 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)] transition-all duration-300" style="width: {{ item.progress_percentage }}%;"></div>
                         </div>
                     </div>
                     
-                    <div class="mt-2.5 px-0.5 flex items-baseline justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-xs sm:text-[13px] font-semibold text-zinc-100 truncate group-hover/card:text-white transition">{{ item.display_title }}</p>
-                            <p class="text-[11px] font-mono text-zinc-500 mt-0.5 flex items-center gap-1.5">
-                                <span>{{ item.sub_label }}</span>
-                                {% if item.remaining_display %}
-                                <span>&middot;</span>
-                                <span>{{ item.remaining_display }}</span>
-                                {% endif %}
-                            </p>
-                        </div>
-                        <span class="text-[11px] font-mono text-zinc-500 tabular-nums shrink-0">{{ item.progress_percentage }}%</span>
-                    </div>
+                    <p class="mt-2 px-1 text-xs text-white/50 font-normal flex items-center justify-between gap-2">
+                        <span>{% if item.remaining_display %}{{ item.remaining_display }}{% else %}{{ item.progress_percentage }}% watched{% endif %}</span>
+                        <span class="font-mono text-[11px] tabular-nums text-white/35">{{ item.progress_percentage }}%</span>
+                    </p>
                 </div>
                 {% endfor %}
             </div>
@@ -336,32 +284,24 @@
     {% endif %}
 
     {% if trending_movies %}
-    <!-- 2. Trending Programme (Option A Editorial Serif Numerals + Vertical Posters) -->
+    <!-- 2. Trending Programme (Exact Mockup: Tracked Uppercase Title + Outlined Serif Numerals Beside Sharp Posters) -->
     <section>
-        <div class="flex items-end justify-between mb-3 px-1">
-            <div>
-                <p class="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 mb-1">Ranked Daily</p>
-                <h2 class="text-lg sm:text-xl font-semibold text-zinc-100 tracking-tight">Trending Programme</h2>
-            </div>
-            <a href="/movies/?category=trending" class="text-xs font-medium text-zinc-400 hover:text-white transition flex items-center gap-1 group/link">
-                <span>View All</span>
-                <span class="transform group-hover/link:translate-x-0.5 transition-transform">&rarr;</span>
-            </a>
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">Trending Programme</h2>
+            <a href="/movies/?category=trending" class="text-xs font-mono text-white/45 hover:text-white transition">Full Chart &rarr;</a>
         </div>
 
         <div class="relative group/rail rail-container">
-            <button type="button" class="rail-prev-btn is-hidden !hidden absolute left-0 top-2 bottom-8 z-40 w-12 bg-gradient-to-r from-[#09090b] via-[#09090b]/80 to-transparent text-white opacity-0 group-hover/rail:opacity-100 transition-all duration-200 hidden md:flex items-center justify-start pl-1 cursor-pointer focus:outline-none" aria-label="Scroll left">
+            <button type="button" class="rail-prev-btn is-hidden !hidden absolute left-0 top-2 bottom-8 z-40 w-10 bg-gradient-to-r from-[#09090b] via-[#09090b]/80 to-transparent text-white opacity-0 group-hover/rail:opacity-100 transition-all duration-200 hidden md:flex items-center justify-start cursor-pointer focus:outline-none" aria-label="Scroll left">
                 <div class="p-2 bg-zinc-900/90 backdrop-blur-md rounded-full border border-white/[0.12] hover:bg-white hover:text-zinc-950 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
                 </div>
             </button>
 
-            <div class="rail-track flex gap-6 sm:gap-8 overflow-x-auto py-4 px-1 -my-2 scrollbar-hide snap-x scroll-smooth items-end">
+            <div class="rail-track flex gap-6 sm:gap-8 overflow-x-auto py-3 px-0.5 -my-1 scrollbar-hide snap-x scroll-smooth items-end">
                 {% for movie in trending_movies|slice:":10" %}
                 <a href="/movies/{{ movie.id }}/"
-                   class="group/ranked flex-none flex items-end snap-start focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-xl"
+                   class="group/ranked flex-none flex items-end gap-2 sm:gap-2.5 snap-start focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-xl"
                    onmouseenter="window.__lastHoveredCard = this;"
                    onmouseleave="if (window.__lastHoveredCard === this) window.__lastHoveredCard = null;"
                    data-tmdb-id="{{ movie.id }}"
@@ -375,35 +315,32 @@
                    data-backdrop="{% if movie.backdrop_path %}https://image.tmdb.org/t/p/w780{{ movie.backdrop_path }}{% endif %}"
                    data-watch-url="/watch/movie/{{ movie.id }}/"
                    data-detail-url="/movies/{{ movie.id }}/">
-                    <span class="trending-numeral text-[5.5rem] sm:text-[7.25rem] md:text-[8.25rem] pr-1.5 sm:pr-2 -mr-3 sm:-mr-4 relative z-0 pointer-events-none select-none">{{ forloop.counter }}</span>
-                    <div class="relative z-10 w-32 sm:w-40 md:w-44 aspect-[2/3] rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.06] card-surface-specular transform transition-all duration-300 group-hover/ranked:-translate-y-1.5 group-hover/ranked:ring-white/25">
-                        {% if movie.poster_path %}
-                        <img src="{% if movie.poster_path|slice:':8' == '/static/' or movie.poster_path|slice:':4' == 'http' %}{{ movie.poster_path }}{% else %}https://image.tmdb.org/t/p/w342{{ movie.poster_path }}{% endif %}"
-                             alt="{{ movie.title }}"
-                             loading="lazy"
-                             decoding="async"
-                             onload="this.classList.add('is-loaded')"
-                             onerror="this.classList.add('is-loaded')"
-                             class="poster-fade w-full h-full object-cover transition-transform duration-300 group-hover/ranked:scale-105">
-                        {% else %}
-                        <div class="w-full h-full bg-zinc-900 flex items-center justify-center p-3 text-center text-zinc-500 font-medium text-xs">{{ movie.title }}</div>
-                        {% endif %}
-                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-[#09090b]/95 via-[#09090b]/60 to-transparent">
-                            <p class="text-[11px] font-semibold text-zinc-100 truncate">{{ movie.title }}</p>
-                            <p class="text-[10px] font-mono text-zinc-400 tabular-nums mt-0.5">
-                                {% if movie.vote_average %}{{ movie.vote_average|floatformat:1 }} &middot; {% endif %}{{ movie.release_date|slice:":4" }}
-                            </p>
+                    <span class="trending-numeral text-[4rem] sm:text-[5rem] leading-none pb-5">{{ forloop.counter }}</span>
+                    <div class="w-32 sm:w-36 md:w-40 space-y-1.5">
+                        <div class="aspect-[2/3] rounded-xl overflow-hidden bg-zinc-900 card-surface-specular transform transition-all duration-300 group-hover/ranked:-translate-y-1.5">
+                            {% if movie.poster_path %}
+                            <img src="{% if movie.poster_path|slice:':8' == '/static/' or movie.poster_path|slice:':4' == 'http' %}{{ movie.poster_path }}{% else %}https://image.tmdb.org/t/p/w342{{ movie.poster_path }}{% endif %}"
+                                 alt="{{ movie.title }}"
+                                 loading="lazy"
+                                 decoding="async"
+                                 onload="this.classList.add('is-loaded')"
+                                 onerror="this.classList.add('is-loaded')"
+                                 class="poster-fade w-full h-full object-cover transition-transform duration-300 group-hover/ranked:scale-105">
+                            {% else %}
+                            <div class="w-full h-full bg-zinc-900 flex items-center justify-center p-3 text-center text-zinc-500 font-medium text-xs">{{ movie.title }}</div>
+                            {% endif %}
                         </div>
+                        <p class="text-[11px] font-mono text-white/45 truncate tabular-nums">
+                            {{ movie.release_date|slice:":4" }}{% if movie.vote_average %} &middot; {{ movie.vote_average|floatformat:1 }}{% endif %}
+                        </p>
                     </div>
                 </a>
                 {% endfor %}
             </div>
 
-            <button type="button" class="rail-next-btn absolute right-0 top-2 bottom-8 z-40 w-12 bg-gradient-to-l from-[#09090b] via-[#09090b]/80 to-transparent text-white opacity-0 group-hover/rail:opacity-100 transition-all duration-200 hidden md:flex items-center justify-end pr-1 cursor-pointer focus:outline-none" aria-label="Scroll right">
+            <button type="button" class="rail-next-btn absolute right-0 top-2 bottom-8 z-40 w-10 bg-gradient-to-l from-[#09090b] via-[#09090b]/80 to-transparent text-white opacity-0 group-hover/rail:opacity-100 transition-all duration-200 hidden md:flex items-center justify-end cursor-pointer focus:outline-none" aria-label="Scroll right">
                 <div class="p-2 bg-zinc-900/90 backdrop-blur-md rounded-full border border-white/[0.12] hover:bg-white hover:text-zinc-950 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                 </div>
             </button>
         </div>
@@ -411,53 +348,23 @@
     {% endif %}
 
     {% if upcoming_releases %}
-    <!-- 3. Drop Radar Strip (Calm Premiere Schedule — reuses upcoming_releases with zero extra latency) -->
+    <!-- 3. Drop Radar (Exact Mockup: Borderless Translucent Pill Strip) -->
     <section>
-        <div class="flex items-end justify-between mb-3 px-1">
-            <div>
-                <p class="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 mb-1">Coming Soon</p>
-                <h2 class="text-lg sm:text-xl font-semibold text-zinc-100 tracking-tight">Drop Radar</h2>
-            </div>
-            <a href="/movies/?category=upcoming" class="text-xs font-medium text-zinc-400 hover:text-white transition flex items-center gap-1 group/link">
-                <span>Full Schedule</span>
-                <span class="transform group-hover/link:translate-x-0.5 transition-transform">&rarr;</span>
-            </a>
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white/90">Dropping Soon</h2>
+            <a href="/movies/?category=upcoming" class="text-xs text-white/45 hover:text-white transition">Full Schedule &rarr;</a>
         </div>
 
-        <div class="relative group/rail rail-container">
-            <button type="button" class="rail-prev-btn is-hidden !hidden absolute left-0 top-1 bottom-1 z-40 w-10 bg-gradient-to-r from-[#09090b] via-[#09090b]/80 to-transparent text-white opacity-0 group-hover/rail:opacity-100 transition-all duration-200 hidden md:flex items-center justify-start pl-1 cursor-pointer focus:outline-none" aria-label="Scroll left">
-                <div class="p-1.5 bg-zinc-900/90 backdrop-blur-md rounded-full border border-white/[0.12] hover:bg-white hover:text-zinc-950 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {% for item in upcoming_releases|slice:":6" %}
+            <a href="/movies/{{ item.id }}/" class="drop-radar-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-[13px] font-semibold text-white truncate">{{ item.title }}</p>
+                    <p class="font-mono text-[11px] text-white/45 tabular-nums mt-0.5">{{ item.release_date|default:"TBA" }}</p>
                 </div>
-            </button>
-
-            <div class="rail-track flex gap-3.5 overflow-x-auto py-2 px-1 -my-1 scrollbar-hide snap-x scroll-smooth">
-                {% for item in upcoming_releases|slice:":10" %}
-                <a href="/movies/{{ item.id }}/" class="drop-radar-card flex-none w-64 sm:w-72 rounded-xl p-2.5 flex items-center gap-3 snap-start group/radar">
-                    <div class="w-12 aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 shrink-0 ring-1 ring-white/[0.06]">
-                        {% if item.poster_path %}
-                        <img src="https://image.tmdb.org/t/p/w185{{ item.poster_path }}" alt="{{ item.title }}" loading="lazy" class="w-full h-full object-cover">
-                        {% endif %}
-                    </div>
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-brand-500/90 shrink-0"></span>
-                            <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 tabular-nums truncate">
-                                {{ item.release_date|default:"TBA" }}
-                            </span>
-                        </div>
-                        <p class="text-xs sm:text-[13px] font-semibold text-zinc-100 truncate group-hover/radar:text-white transition">{{ item.title }}</p>
-                        <p class="text-[10px] font-mono text-zinc-500">Theatrical Premiere</p>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
-
-            <button type="button" class="rail-next-btn absolute right-0 top-1 bottom-1 z-40 w-10 bg-gradient-to-l from-[#09090b] via-[#09090b]/80 to-transparent text-white opacity-0 group-hover/rail:opacity-100 transition-all duration-200 hidden md:flex items-center justify-end pr-1 cursor-pointer focus:outline-none" aria-label="Scroll right">
-                <div class="p-1.5 bg-zinc-900/90 backdrop-blur-md rounded-full border border-white/[0.12] hover:bg-white hover:text-zinc-950 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </div>
-            </button>
+                <span class="px-2.5 py-1 rounded-full bg-white/10 text-white/75 font-mono text-[10px] shrink-0">Upcoming</span>
+            </a>
+            {% endfor %}
         </div>
     </section>
     {% endif %}
