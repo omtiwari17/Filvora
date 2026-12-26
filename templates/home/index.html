@@ -3,7 +3,7 @@
 {% block content %}
 {% if hero_slides or hero_movie %}
 <!-- Theatrical Full-Bleed Multi-Spotlight Hero Carousel (Mockup Proportions: Hero + First Row Visible Above the Fold) -->
-<section id="hero-spotlight" class="relative h-[60vh] min-h-[430px] max-h-[560px] w-full overflow-hidden group/hero film-grain">
+<section id="hero-spotlight" class="relative h-[70vh] min-h-[500px] max-h-[640px] w-full overflow-hidden group/hero film-grain">
     {% for slide in hero_slides %}
     <div class="hero-slide transition-opacity duration-700 ease-out flex flex-col justify-start pt-20 sm:pt-24 pb-8 sm:pb-10 h-full w-full {% if forloop.first %}relative opacity-100 z-10 pointer-events-auto is-active{% else %}absolute inset-0 opacity-0 z-0 pointer-events-none{% endif %}"
          data-slide-index="{{ forloop.counter0 }}"
@@ -11,7 +11,7 @@
         <!-- Background Image & Lighter Atmospheric Gradients -->
         <div class="absolute inset-0 z-0">
             {% if slide.backdrop_path %}
-            <img src="{% if slide.backdrop_path|slice:':8' == '/static/' or slide.backdrop_path|slice:':4' == 'http' %}{{ slide.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ slide.backdrop_path }}{% endif %}" alt="{{ slide.title }} Backdrop" class="w-full h-full object-cover object-top md:object-[center_22%]">
+            <img src="{% if slide.backdrop_path|slice:':8' == '/static/' or slide.backdrop_path|slice:':4' == 'http' %}{{ slide.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ slide.backdrop_path }}{% endif %}" alt="{{ slide.title }} Backdrop" class="w-full h-full object-cover object-top">
             {% else %}
             <div class="w-full h-full bg-zinc-900"></div>
             {% endif %}
@@ -29,7 +29,7 @@
                 {% if slide.vote_average %}<span>&middot;</span><span class="tabular-nums">&#9733; {{ slide.vote_average|floatformat:1 }}</span>{% endif %}
             </p>
 
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.15] pb-1 line-clamp-2">
+            <h1 class="{% if slide.title|length > 26 %}text-2xl sm:text-3xl lg:text-[2.6rem]{% else %}text-3xl sm:text-4xl lg:text-5xl{% endif %} font-bold text-white tracking-tight leading-[1.12] pb-1 line-clamp-2">
                 <a href="/movies/{{ slide.id }}/" class="hover:text-zinc-200 transition-colors">{{ slide.title }}</a>
             </h1>
 
@@ -93,29 +93,31 @@
     {% endfor %}
 
     {% if hero_slides|length > 1 %}
-    <!-- Bare Minimal Dots (Mockup Parity) + Subtle Hover Arrows -->
-    <button id="hero-prev-btn"
-            type="button"
-            onclick="heroStepSlide(-1)"
-            aria-label="Previous spotlight title"
-            class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 hover:bg-black/65 backdrop-blur-md text-white/75 hover:text-white opacity-0 group-hover/hero:opacity-100 items-center justify-center transition active:scale-90">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-    </button>
-    <button id="hero-next-btn"
-            type="button"
-            onclick="heroStepSlide(1)"
-            aria-label="Next spotlight title"
-            class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 hover:bg-black/65 backdrop-blur-md text-white/75 hover:text-white opacity-0 group-hover/hero:opacity-100 items-center justify-center transition active:scale-90">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <div id="hero-dots" class="absolute bottom-8 sm:bottom-10 right-6 sm:right-9 lg:right-12 z-20 flex items-center gap-1.5">
-        {% for slide in hero_slides %}
-        <button type="button"
-                onclick="heroGoToSlide({{ forloop.counter0 }})"
-                aria-label="Go to spotlight {{ forloop.counter }}"
-                data-dot-index="{{ forloop.counter0 }}"
-                class="hero-dot h-1 rounded-full transition-all duration-300 {% if forloop.first %}w-5 bg-white{% else %}w-1.5 bg-white/35 hover:bg-white/60{% endif %}"></button>
-        {% endfor %}
+    <!-- Unified Bottom-Right Controls (Arrows + Dots — zero overlap with hero title/metadata) -->
+    <div id="hero-dots" class="absolute bottom-8 sm:bottom-10 right-6 sm:right-9 lg:right-12 z-20 flex items-center gap-2.5">
+        <button id="hero-prev-btn"
+                type="button"
+                onclick="heroStepSlide(-1)"
+                aria-label="Previous spotlight title"
+                class="hidden sm:flex w-7 h-7 rounded-full bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md text-white/80 hover:text-white items-center justify-center transition active:scale-90">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="flex items-center gap-1.5">
+            {% for slide in hero_slides %}
+            <button type="button"
+                    onclick="heroGoToSlide({{ forloop.counter0 }})"
+                    aria-label="Go to spotlight {{ forloop.counter }}"
+                    data-dot-index="{{ forloop.counter0 }}"
+                    class="hero-dot h-1 rounded-full transition-all duration-300 {% if forloop.first %}w-5 bg-white{% else %}w-1.5 bg-white/35 hover:bg-white/60{% endif %}"></button>
+            {% endfor %}
+        </div>
+        <button id="hero-next-btn"
+                type="button"
+                onclick="heroStepSlide(1)"
+                aria-label="Next spotlight title"
+                class="hidden sm:flex w-7 h-7 rounded-full bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md text-white/80 hover:text-white items-center justify-center transition active:scale-90">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
     </div>
     {% endif %}
 </section>
