@@ -1,41 +1,37 @@
 {% load static %}
 <!-- Modal: Multi-Device PWA App Installation -->
 <div id="install-app-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-opacity duration-300">
-    <div class="relative bg-gray-950/95 border border-gray-800 rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl shadow-brand-500/10 space-y-6 text-center transform transition-all scale-100">
+    <div class="relative bg-[#0e0e11]/95 border border-white/[0.1] rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl shadow-black/85 space-y-6 text-center transform transition-all scale-100 backdrop-blur-2xl">
         <!-- Close Button -->
         <button type="button" 
                 onclick="closeInstallModal()" 
                 title="Close"
-                class="absolute top-4 right-4 p-2 text-gray-400 hover:text-white rounded-full bg-gray-900/80 hover:bg-gray-800 transition active:scale-90">
+                class="absolute top-4 right-4 p-2 text-white/50 hover:text-white rounded-full bg-white/[0.06] hover:bg-white/[0.12] transition active:scale-90">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
         </button>
 
-        <!-- Brand Icon & Glowing Halo -->
+        <!-- Brand Icon -->
         <div class="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-            <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-brand-500/30 via-rose-500/20 to-amber-500/30 blur-xl animate-pulse-slow"></div>
             <img src="{% static 'icons/icon-192.png' %}" 
                  alt="Filvora App Icon" 
-                 class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shadow-2xl ring-1 ring-white/20 object-cover">
-            <span class="absolute -bottom-1 -right-1 bg-gradient-to-r from-red-600 to-rose-500 text-[10px] font-black text-white px-2 py-0.5 rounded-full shadow-md ring-1 ring-white/20">
+                 class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shadow-2xl ring-1 ring-white/15 object-cover">
+            <span class="absolute -bottom-1 -right-1 bg-[#18181b] text-[10px] font-mono text-white/75 px-2 py-0.5 rounded-full border border-white/15">
                 v2.5
             </span>
         </div>
 
         <!-- Title & Subtitle -->
         <div class="space-y-1.5">
-            <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center justify-center gap-1.5">
-                <span>Install</span>
-                <span class="bg-gradient-to-r from-brand-500 via-rose-500 to-amber-500 bg-clip-text text-transparent">FILVORA</span>
-            </h3>
-            <p class="text-xs text-gray-400 leading-relaxed max-w-xs mx-auto">
-                Next-gen cinema platform for every device. Enjoy standalone full-screen playback, instant startup, and zero distractions.
+            <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Install FILVORA</h3>
+            <p class="text-xs text-white/55 leading-relaxed max-w-xs mx-auto">
+                Standalone full-screen playback, instant startup, and zero browser bars.
             </p>
         </div>
 
         <!-- App Features Highlights -->
-        <div class="grid grid-cols-2 gap-2 text-left bg-gray-900/60 p-3 rounded-2xl border border-gray-800/80 text-[11px] text-gray-300">
+        <div class="grid grid-cols-2 gap-2 text-left bg-white/[0.04] p-3 rounded-2xl text-[11px] text-white/75">
             <div class="flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
@@ -68,7 +64,7 @@
             <button type="button" 
                     id="install-pwa-button" 
                     onclick="triggerPwaInstall()" 
-                    class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-brand-500 via-rose-600 to-amber-600 hover:opacity-95 text-white font-bold py-3.5 px-4 rounded-xl transition shadow-lg shadow-brand-500/25 active:scale-95 text-sm">
+                    class="w-full flex items-center justify-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold py-3 px-4 rounded-full transition active:scale-[0.98] text-sm">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>

@@ -47,7 +47,7 @@
         {% if action_btn_text and action_btn_onclick %}
         <button type="button" 
                 onclick="{{ action_btn_onclick }}" 
-                class="inline-flex items-center gap-2 bg-brand-500 hover:bg-red-600 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-full transition shadow-lg shadow-brand-500/25 hover:scale-105 active:scale-95">
+                class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full transition active:scale-[0.98]">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -56,7 +56,7 @@
         {% endif %}
 
         {% if cta_url %}
-        <a href="{{ cta_url }}" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-red-600 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-full transition shadow-lg shadow-brand-500/25 hover:scale-105 active:scale-95">
+        <a href="{{ cta_url }}" class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full transition active:scale-[0.98]">
             <span>{{ cta_text|default:"Browse Catalog" }}</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />

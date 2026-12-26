@@ -478,28 +478,30 @@ nav .nav-link[class*="bg-white/10"]::after {
     transform: translateY(-1px);
 }
 
-/* Full-App Theatrical Minimalism Theme Layer (Harmonizes secondary & utility pages to #09090B) */
-main .bg-gray-950,
-main .bg-gray-950\/90,
-main .bg-gray-950\/80 {
-    background-color: rgba(9, 9, 11, 0.88);
+/* Full-App Theatrical Minimalism Theme Layer (Harmonizes pages, modals, dropdowns & overlays to #09090B) */
+body .bg-gray-950,
+body .bg-gray-950\/95,
+body .bg-gray-950\/90,
+body .bg-gray-950\/80 {
+    background-color: rgba(14, 14, 17, 0.94);
 }
 
-main .bg-gray-900,
-main .bg-gray-900\/90,
-main .bg-gray-900\/80,
-main .bg-gray-900\/70,
-main .bg-gray-900\/60,
-main .bg-gray-900\/50 {
-    background-color: rgba(255, 255, 255, 0.04);
+body .bg-gray-900,
+body .bg-gray-900\/95,
+body .bg-gray-900\/90,
+body .bg-gray-900\/80,
+body .bg-gray-900\/70,
+body .bg-gray-900\/60,
+body .bg-gray-900\/50 {
+    background-color: rgba(255, 255, 255, 0.045);
 }
 
-main .border-gray-800,
-main .border-gray-800\/90,
-main .border-gray-800\/80,
-main .border-gray-800\/60,
-main .border-gray-700,
-main .border-gray-700\/80 {
+body .border-gray-800,
+body .border-gray-800\/90,
+body .border-gray-800\/80,
+body .border-gray-800\/60,
+body .border-gray-700,
+body .border-gray-700\/80 {
     border-color: rgba(255, 255, 255, 0.08);
 }
 
