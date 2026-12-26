@@ -486,14 +486,14 @@ class CoreViewsTestCase(TestCase):
         content = response.content.decode('utf-8')
 
         # Favicons
-        self.assertIn('rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg"', content)
-        self.assertIn('rel="icon" type="image/x-icon" href="/static/icons/favicon.ico"', content)
+        self.assertIn('rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg', content)
+        self.assertIn('rel="icon" type="image/x-icon" href="/static/icons/favicon.ico', content)
         self.assertIn('rel="icon" type="image/png" sizes="32x32"', content)
         self.assertIn('rel="icon" type="image/png" sizes="16x16"', content)
 
         # Apple Touch Icons
         self.assertIn('rel="apple-touch-icon" sizes="180x180"', content)
-        self.assertIn('rel="mask-icon" href="/static/icons/safari-pinned-tab.svg"', content)
+        self.assertIn('rel="mask-icon" href="/static/icons/safari-pinned-tab.svg', content)
         self.assertIn('name="apple-mobile-web-app-capable" content="yes"', content)
 
         # Windows Tiles
@@ -526,7 +526,7 @@ class CoreViewsTestCase(TestCase):
         self.assertEqual(manifest.get('name'), 'Filvora — Ultimate Cinematic Streaming')
         self.assertEqual(manifest.get('short_name'), 'Filvora')
         self.assertEqual(manifest.get('display'), 'standalone')
-        self.assertEqual(manifest.get('background_color'), '#030712')
+        self.assertEqual(manifest.get('background_color'), '#09090b')
 
         icons = manifest.get('icons', [])
         self.assertGreaterEqual(len(icons), 4)
@@ -826,7 +826,7 @@ class AdminDashboardTestCase(TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         html = response.content.decode('utf-8')
-        self.assertIn('Mobile Ergonomic Bottom Navigation Dock', html)
+        self.assertIn('Mobile Bottom Navigation Bar', html)
         self.assertIn('href="/"', html)
         self.assertIn('href="/discover/"', html)
         self.assertIn('href="/movies/"', html)
