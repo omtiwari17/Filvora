@@ -2,10 +2,10 @@
 
 {% block content %}
 {% if hero_slides or hero_movie %}
-<!-- Theatrical Full-Bleed Multi-Spotlight Hero Carousel (Mockup Proportions: Hero + First Row Visible Above the Fold) -->
-<section id="hero-spotlight" class="relative h-[70vh] min-h-[500px] max-h-[640px] w-full overflow-hidden group/hero film-grain">
+<!-- Full-Screen Theatrical Multi-Spotlight Hero Carousel (100svh on load; rails appear cleanly on scroll) -->
+<section id="hero-spotlight" class="relative h-[100svh] min-h-[560px] max-h-[1080px] w-full overflow-hidden group/hero film-grain">
     {% for slide in hero_slides %}
-    <div class="hero-slide transition-opacity duration-700 ease-out flex flex-col justify-start pt-20 sm:pt-24 pb-8 sm:pb-10 h-full w-full {% if forloop.first %}relative opacity-100 z-10 pointer-events-auto is-active{% else %}absolute inset-0 opacity-0 z-0 pointer-events-none{% endif %}"
+    <div class="hero-slide transition-opacity duration-700 ease-out flex flex-col justify-start pt-24 sm:pt-28 pb-24 sm:pb-16 lg:pb-20 h-full w-full {% if forloop.first %}relative opacity-100 z-10 pointer-events-auto is-active{% else %}absolute inset-0 opacity-0 z-0 pointer-events-none{% endif %}"
          data-slide-index="{{ forloop.counter0 }}"
          aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
         <!-- Background Image & Lighter Atmospheric Gradients -->
@@ -94,7 +94,7 @@
 
     {% if hero_slides|length > 1 %}
     <!-- Unified Bottom-Right Controls (Arrows + Dots — zero overlap with hero title/metadata) -->
-    <div id="hero-dots" class="absolute bottom-8 sm:bottom-10 right-6 sm:right-9 lg:right-12 z-20 flex items-center gap-2.5">
+    <div id="hero-dots" class="absolute bottom-24 sm:bottom-16 lg:bottom-20 right-6 sm:right-9 lg:right-12 z-20 flex items-center gap-2.5">
         <button id="hero-prev-btn"
                 type="button"
                 onclick="heroStepSlide(-1)"
