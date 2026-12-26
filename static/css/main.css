@@ -478,6 +478,54 @@ nav .nav-link[class*="bg-white/10"]::after {
     transform: translateY(-1px);
 }
 
+/* Full-App Theatrical Minimalism Theme Layer (Harmonizes secondary & utility pages to #09090B) */
+main .bg-gray-950,
+main .bg-gray-950\/90,
+main .bg-gray-950\/80 {
+    background-color: rgba(9, 9, 11, 0.88);
+}
+
+main .bg-gray-900,
+main .bg-gray-900\/90,
+main .bg-gray-900\/80,
+main .bg-gray-900\/70,
+main .bg-gray-900\/60,
+main .bg-gray-900\/50 {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+main .border-gray-800,
+main .border-gray-800\/90,
+main .border-gray-800\/80,
+main .border-gray-800\/60,
+main .border-gray-700,
+main .border-gray-700\/80 {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Calm Library Underline Tabs (Mockup Page 5 Parity) */
+.lib-tab-btn {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 0.75rem !important;
+    color: rgba(255, 255, 255, 0.48) !important;
+}
+
+.lib-tab-btn:hover {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.lib-tab-btn.active,
+.lib-tab-btn.bg-white {
+    color: #ffffff !important;
+    border-bottom-color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
 /* Poster Hover Transform (Immediate visibility prevents empty dark box flash on refresh) */
 img.poster-fade {
     opacity: 1;

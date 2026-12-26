@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="pt-24 px-4 sm:px-8 md:px-12 pb-24 min-h-screen">
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">TV Shows & Series</h1>
-            <p class="text-xs sm:text-sm text-gray-400 mt-1">Discover gripping dramas, bingeworthy sci-fi, anime, and comedy series.</p>
-        </div>
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+                <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-1">Catalog</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">TV Series</h1>
+            </div>
 
         <!-- Sort Control -->
         <form method="get" action="/series/" class="flex items-center gap-2">
@@ -156,8 +156,8 @@
     
     <!-- Runtime Duration & Release Decade Filter Rails -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mb-6">
-        <!-- Duration (Episode Runtime) Filter Card -->
-        <div class="p-3.5 rounded-2xl bg-zinc-900/60 border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <!-- Duration (Episode Runtime) Filter Strip (Borderless Mockup Style) -->
+        <div class="py-2">
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-1.5 text-zinc-400">
                     <svg class="w-3.5 h-3.5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -199,8 +199,8 @@
             </div>
         </div>
 
-        <!-- Release Decade Filter Card -->
-        <div class="p-3.5 rounded-2xl bg-zinc-900/60 border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <!-- Release Decade Filter Strip (Borderless Mockup Style) -->
+        <div class="py-2">
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-1.5 text-zinc-400">
                     <svg class="w-3.5 h-3.5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">

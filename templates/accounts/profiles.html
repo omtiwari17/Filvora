@@ -4,8 +4,9 @@
 
 {% block content %}
 <div class="pt-28 px-4 sm:px-8 max-w-4xl mx-auto pb-24 min-h-screen flex flex-col items-center justify-center">
-    <h1 class="text-3xl sm:text-4xl font-black text-white text-center mb-2 tracking-tight drop-shadow-md">Who's Watching?</h1>
-    <p class="text-xs sm:text-sm text-gray-400 text-center mb-10">Switch profiles to customize your watch history, recommendations, and lists.</p>
+    <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-2">Profiles</p>
+    <h1 class="text-3xl sm:text-4xl font-bold text-white text-center mb-2 tracking-tight">Who's Watching?</h1>
+    <p class="text-xs sm:text-sm text-white/50 text-center mb-10">Switch profiles to keep watch history, ratings, and lists separate.</p>
 
     <!-- Profiles Grid -->
     <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 mb-12">
@@ -13,7 +14,7 @@
         <div class="flex flex-col items-center gap-3 group relative">
             <div class="relative">
                 <a href="/accounts/profiles/{{ p.id }}/switch/" 
-                   class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden p-1 border-2 {% if p.id == active_profile_id %}border-brand-500 shadow-xl shadow-brand-500/30 scale-105{% else %}border-gray-800 hover:border-gray-600{% endif %} group-hover:scale-105 transition-all duration-300 relative bg-gray-900 flex items-center justify-center block">
+                   class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden p-1 border-2 {% if p.id == active_profile_id %}border-white scale-105{% else %}border-white/[0.08] hover:border-white/40{% endif %} group-hover:scale-105 transition-all duration-200 relative bg-zinc-900 flex items-center justify-center block">
                     <img src="{{ p.avatar }}" alt="{{ p.name }}" loading="lazy" decoding="async" class="w-full h-full rounded-xl object-cover">
                     {% if p.is_kids %}
                     <span class="absolute bottom-1 right-1 bg-emerald-500 text-[9px] font-black text-white px-1.5 py-0.2 rounded shadow">KIDS</span>
@@ -35,7 +36,7 @@
                     {{ p.name }}
                 </a>
                 {% if p.id == active_profile_id %}
-                <span class="text-[10px] text-brand-500 font-bold">Active</span>
+                <span class="text-[10px] font-mono text-white/60">Active</span>
                 {% endif %}
             </div>
             {% if profiles|length > 1 %}

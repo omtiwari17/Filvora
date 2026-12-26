@@ -8,7 +8,7 @@
 
     <!-- Top Spotlight Hero Banner -->
     {% if hero_franchise %}
-    <section class="relative rounded-3xl overflow-hidden border border-white/[0.08] bg-zinc-900/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-10 lg:p-12">
+    <section class="relative rounded-3xl overflow-hidden bg-white/[0.04] p-6 sm:p-10 lg:p-12">
         {% if hero_franchise.backdrop_path %}
         <div class="absolute inset-0 pointer-events-none select-none overflow-hidden -z-0">
             <img src="https://image.tmdb.org/t/p/w1280{{ hero_franchise.backdrop_path }}" 
@@ -126,7 +126,7 @@
         </div>
 
         <!-- Filter Controls: Categories, Status, Sort & Search -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-zinc-900/50 p-3 sm:p-4 rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
             
             <!-- Category Chips -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -199,7 +199,7 @@
     {% if franchises %}
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {% for f in franchises %}
-        <div class="bg-zinc-900/60 hover:bg-zinc-800/60 border border-white/[0.08] hover:border-zinc-700/80 rounded-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
+        <div class="bg-white/[0.04] hover:bg-white/[0.07] rounded-2xl overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
              onclick="window.location.href='/collections/{{ f.id }}/';">
 
             <!-- Backdrop Panoramic Header -->

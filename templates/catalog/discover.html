@@ -5,67 +5,47 @@
 {% block content %}
 <div class="pt-24 px-4 sm:px-8 md:px-12 pb-24 min-h-screen">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
-            <div class="flex items-center gap-2.5">
-                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">Discover</h1>
-                <span class="bg-zinc-900 text-zinc-400 border border-white/[0.08] text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full">TMDB Engine</span>
-            </div>
-            <p class="text-xs sm:text-sm text-gray-400 mt-1">Explore titles by mood, genre, release era, and star ratings.</p>
+            <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-1">Exploration</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Discover</h1>
+            <p class="text-xs sm:text-sm text-white/55 mt-1">Explore titles by mood, genre, release era, and star ratings.</p>
         </div>
 
-        <!-- Surprise Me Quick Button -->
+        <!-- Surprise Me Quick Button (Option C White Pill) -->
         <a href="/surprise-me/?type={{ media_type }}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}" 
-           class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white font-black text-xs sm:text-sm px-5 py-3 rounded-full transition shadow-xl shadow-brand-500/25 hover:scale-105 active:scale-95 self-start md:self-auto">
-            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+           class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition active:scale-[0.98] self-start md:self-auto">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
             </svg>
             <span>Surprise Me</span>
         </a>
     </div>
 
-    <!-- Mood Discovery Carousel Chips -->
-    <div class="mb-8 flex flex-wrap items-center gap-2.5">
+    <!-- Mood Discovery Pills -->
+    <div class="mb-7 pb-5 border-b border-white/[0.08] flex flex-wrap items-center gap-2">
         <a href="/discover/?type={{ media_type }}" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if not selected_mood %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" viewBox="0 0 24 24">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if not selected_mood %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>All Moods</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=adrenaline" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'adrenaline' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'adrenaline' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Adrenaline Rush</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=mind_bending" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'mind_bending' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'mind_bending' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Mind-Bending</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=relax" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'relax' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'relax' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Relax & Chill</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=funny" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'funny' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'funny' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Laugh Out Loud</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=emotional" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'emotional' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'emotional' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Deep & Emotional</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=scary" 
