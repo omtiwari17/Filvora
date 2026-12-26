@@ -1,11 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <!-- Monochrome Silhouette of Filvora F Mark for Safari Pinned Tab -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <g fill="#000000">
-    <!-- Vertical Stem -->
-    <rect x="120" y="110" width="82" height="292" rx="28"/>
-    <!-- Top Horizontal Beam -->
-    <rect x="160" y="110" width="220" height="74" rx="28"/>
-    <!-- Middle Horizontal Play Arrow -->
-    <path d="M 160 236 L 290 236 L 332 268 L 290 300 L 160 300 Z"/>
+    <rect x="148" y="114" width="68" height="284" rx="18"/>
+    <rect x="148" y="114" width="224" height="64" rx="18"/>
+    <path d="M 166 230 H 294 L 330 260 L 294 290 H 166 A 18 18 0 0 1 148 272 V 248 A 18 18 0 0 1 166 230 Z"/>
   </g>
 </svg>
