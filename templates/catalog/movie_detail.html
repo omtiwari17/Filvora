@@ -13,8 +13,8 @@
         <div class="w-full h-full bg-gray-900"></div>
         {% endif %}
         <!-- Gradient overlays -->
-        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-gray-950 via-gray-950/40 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/55 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/40 to-transparent"></div>
     </div>
 
     <!-- Main Content Container (Overlapping Backdrop) -->
@@ -141,8 +141,8 @@
 
                 <!-- Call to Action Buttons -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
-                    <a href="/watch/movie/{{ movie.id }}/" class="bg-brand-500 hover:bg-red-600 text-white px-6 sm:px-7 py-3 rounded-full font-black text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-xl shadow-brand-500/30 transition transform hover:scale-105 active:scale-95">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-white translate-x-0.5" viewBox="0 0 24 24">
+                    <a href="/watch/movie/{{ movie.id }}/" class="bg-white hover:bg-zinc-200 text-zinc-950 px-6 sm:px-7 py-3 rounded-full font-semibold text-sm sm:text-[15px] flex items-center justify-center gap-2.5 shadow-lg shadow-black/40 transition active:scale-[0.98]">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
                             <path d="M8 5v14l11-7z"/>
                         </svg>
                         <span>Watch Movie</span>
@@ -152,20 +152,20 @@
                     {% if trailer_key %}
                     <button type="button" 
                             onclick="openTrailerModal('{{ trailer_key }}', '{{ movie.display_title|escapejs }}')" 
-                            class="bg-gray-900/90 hover:bg-gray-800 text-white border border-gray-700/80 hover:border-brand-500/80 px-5 sm:px-6 py-3 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg backdrop-blur-md transform hover:scale-105 active:scale-95 group">
-                        <svg class="w-4 h-4 text-brand-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            class="bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.12] px-5 sm:px-6 py-3 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition backdrop-blur-md active:scale-[0.98] group">
+                        <svg class="w-4 h-4 text-zinc-200 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span>Trailer</span>
                     </button>
                     {% else %}
                     <button type="button" 
                             onclick="openTrailerFor('movie', '{{ movie.id }}', '{{ movie.display_title|escapejs }}')" 
-                            class="bg-gray-900/90 hover:bg-gray-800 text-white border border-gray-700/80 hover:border-brand-500/80 px-5 sm:px-6 py-3 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg backdrop-blur-md transform hover:scale-105 active:scale-95 group">
-                        <svg class="w-4 h-4 text-brand-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            class="bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.12] px-5 sm:px-6 py-3 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition backdrop-blur-md active:scale-[0.98] group">
+                        <svg class="w-4 h-4 text-zinc-200 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span>Trailer</span>
                     </button>

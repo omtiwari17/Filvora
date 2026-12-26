@@ -17,11 +17,24 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+            {% if saved_items %}
+            <!-- Watchlist Roulette ("Pick For Me") Button -->
+            <button type="button"
+                    id="watchlist-roulette-btn"
+                    onclick="pickRandomWatchlistItem()"
+                    title="Pick a random title from your current view"
+                    class="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold rounded-full transition flex items-center gap-1.5 active:scale-[0.98] cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+                </svg>
+                <span>Pick For Me</span>
+            </button>
+            {% endif %}
             <!-- New Collection Button -->
             <button onclick="document.getElementById('new-collection-modal').classList.remove('hidden')" 
-                    class="px-3.5 py-2 bg-gray-900 hover:bg-gray-800 border border-gray-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-lg active:scale-95">
-                <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    class="px-4 py-2 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-zinc-100 text-xs font-medium rounded-full transition flex items-center gap-1.5 active:scale-[0.98]">
+                <svg class="w-3.5 h-3.5 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>New Collection</span>
             </button>
@@ -29,49 +42,49 @@
     </div>
 
     <!-- Top Navigation Tabs (Watchlist / Scene Bookmarks / Collections) -->
-    <div class="flex items-center gap-2 border-b border-gray-800/80 pb-4 mb-8 overflow-x-auto scrollbar-hide">
+    <div class="flex items-center gap-2 border-b border-white/[0.06] pb-4 mb-8 overflow-x-auto scrollbar-hide">
         <button type="button" 
                 onclick="switchLibraryTab('watchlist')" 
                 id="tab-btn-watchlist" 
-                class="lib-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-brand-500 text-white transition shadow-sm">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                class="lib-tab-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 bg-white text-zinc-950 transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
             </svg>
             <span>Watchlist</span>
-            <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">{{ saved_items|length }}</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-black/15 text-[10px] font-mono font-bold">{{ saved_items|length }}</span>
         </button>
 
         <button type="button" 
                 onclick="switchLibraryTab('bookmarks')" 
                 id="tab-btn-bookmarks" 
-                class="lib-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-gray-900/90 text-gray-400 hover:text-white border border-gray-800 hover:border-gray-700 transition">
+                class="lib-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.08] transition">
             <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
             </svg>
             <span>Scene Bookmarks</span>
-            <span id="bookmarks-tab-badge" class="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-400 text-[10px] font-bold">{{ bookmarks|length }}</span>
+            <span id="bookmarks-tab-badge" class="px-1.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-300 text-[10px] font-mono font-bold">{{ bookmarks|length }}</span>
         </button>
 
         <button type="button" 
                 onclick="switchLibraryTab('collections')" 
                 id="tab-btn-collections" 
-                class="lib-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-gray-900/90 text-gray-400 hover:text-white border border-gray-800 hover:border-gray-700 transition">
-            <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                class="lib-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.08] transition">
+            <svg class="w-4 h-4 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
             </svg>
             <span>Custom Collections</span>
-            <span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-400 text-[10px] font-bold">{{ custom_collections|length }}</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-300 text-[10px] font-mono font-bold">{{ custom_collections|length }}</span>
         </button>
 
         <button type="button" 
                 onclick="switchLibraryTab('actors')" 
                 id="tab-btn-actors" 
-                class="lib-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-gray-900/90 text-gray-400 hover:text-white border border-gray-800 hover:border-gray-700 transition">
-            <svg class="w-4 h-4 text-rose-500 fill-current" viewBox="0 0 24 24">
+                class="lib-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.08] transition">
+            <svg class="w-4 h-4 text-rose-400 fill-current" viewBox="0 0 24 24">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
             </svg>
             <span>Favorite Actors</span>
-            <span id="actors-tab-badge" class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-400 text-[10px] font-bold">{{ favorite_people|length }}</span>
+            <span id="actors-tab-badge" class="px-1.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-300 text-[10px] font-mono font-bold">{{ favorite_people|length }}</span>
         </button>
     </div>
 
@@ -189,13 +202,24 @@
         <div class="watchlist-card flex flex-col group/card transform transition-all duration-300 hover:-translate-y-1.5 hover:z-30 cursor-pointer" 
              onclick="navigateToCard(event, '{% if item.media_type == 'tv' %}/series/{{ item.id }}/{% else %}/movies/{{ item.id }}/{% endif %}');"
              data-card-url="{% if item.media_type == 'tv' %}/series/{{ item.id }}/{% else %}/movies/{{ item.id }}/{% endif %}"
+             data-tmdb-id="{{ item.id }}"
+             data-media-type="{{ item.media_type|default:'movie' }}"
              data-type="{{ item.media_type|default:'movie' }}"
              data-title="{{ item.display_title|lower }}"
+             data-display-title="{{ item.display_title|escape }}"
+             data-year="{{ item.display_release_date|slice:':4' }}"
+             data-rating="{{ item.vote_average|floatformat:1 }}"
+             data-age-rating="{{ item.age_rating|default:'PG-13' }}"
+             data-overview="{{ item.overview|default:''|escape }}"
+             data-poster="{% if item.poster_path %}https://image.tmdb.org/t/p/w500{{ item.poster_path }}{% endif %}"
+             data-backdrop="{% if item.backdrop_path %}https://image.tmdb.org/t/p/w780{{ item.backdrop_path }}{% endif %}"
+             data-watch-url="{% if item.media_type == 'tv' %}/watch/tv/{{ item.id }}/1/1/{% else %}/watch/movie/{{ item.id }}/{% endif %}"
+             data-detail-url="{% if item.media_type == 'tv' %}/series/{{ item.id }}/{% else %}/movies/{{ item.id }}/{% endif %}"
              data-user-rating="{{ item.rating_score|default:0 }}"
              data-tmdb-vote="{{ item.vote_average|default:0 }}"
              data-release-date="{{ item.display_release_date|default:'' }}"
              data-index="{{ forloop.counter0 }}">
-            <div class="watchlist-poster-frame aspect-[2/3] block rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.08] card-surface-specular relative group-hover/card:ring-2 group-hover/card:ring-brand-500/75 group-hover/card:shadow-2xl group-hover/card:shadow-brand-500/20 transition-all duration-300">
+            <div class="watchlist-poster-frame aspect-[2/3] block rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.06] card-surface-specular relative group-hover/card:ring-white/25 transition-all duration-300">
                 {% if item.poster_path %}
                 <img src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}" alt="{{ item.display_title }}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')" class="poster-fade w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105">
                 {% else %}
@@ -697,13 +721,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function switchLibraryTab(tab) {
     document.querySelectorAll('.lib-tab-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-500', 'text-white');
-        btn.classList.add('bg-gray-900/90', 'text-gray-400');
+        btn.classList.remove('bg-white', 'text-zinc-950', 'font-semibold');
+        btn.classList.add('bg-white/[0.04]', 'text-zinc-400', 'font-medium');
     });
     const activeBtn = document.getElementById(`tab-btn-${tab}`);
     if (activeBtn) {
-        activeBtn.classList.add('bg-brand-500', 'text-white');
-        activeBtn.classList.remove('bg-gray-900/90', 'text-gray-400');
+        activeBtn.classList.add('bg-white', 'text-zinc-950', 'font-semibold');
+        activeBtn.classList.remove('bg-white/[0.04]', 'text-zinc-400', 'font-medium');
     }
 
     document.getElementById('panel-watchlist')?.classList.add('hidden');
@@ -716,6 +740,24 @@ function switchLibraryTab(tab) {
         activePanel.classList.remove('hidden');
     }
     history.replaceState(null, null, `#${tab}`);
+}
+
+function pickRandomWatchlistItem() {
+    switchLibraryTab('watchlist');
+    const cards = Array.from(document.querySelectorAll('#watchlist-grid .watchlist-card')).filter(
+        el => el.style.display !== 'none' && !el.classList.contains('hidden')
+    );
+    if (!cards.length) return;
+    const chosen = cards[Math.floor(Math.random() * cards.length)];
+    if (typeof openQuickPeek === 'function') {
+        const prevTitle = chosen.getAttribute('data-title');
+        const displayTitle = chosen.getAttribute('data-display-title');
+        if (displayTitle) chosen.setAttribute('data-title', displayTitle);
+        openQuickPeek(chosen);
+        if (prevTitle !== null) chosen.setAttribute('data-title', prevTitle);
+    } else if (chosen.dataset.detailUrl) {
+        window.location.href = chosen.dataset.detailUrl;
+    }
 }
 
 async function deleteSceneBookmarkCard(id) {
