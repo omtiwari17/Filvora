@@ -37,69 +37,60 @@
                     {% endif %}
                 </div>
 
-                <!-- Badges & Metadata -->
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 text-xs sm:text-sm text-gray-300">
+                <!-- Badges & Metadata (Calm Monochrome Theatrical Line) -->
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs sm:text-sm text-white/70 font-mono">
                     {% if series.vote_average %}
-                    <span class="flex items-center gap-1 bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 font-black px-2 py-0.5 rounded shadow">
-                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                    <span class="inline-flex items-center gap-1 text-white font-semibold tabular-nums">
+                        <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 20 20">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                         </svg>
                         {{ series.vote_average|floatformat:1 }}
                     </span>
-                    <span>•</span>
+                    <span class="text-white/25">&middot;</span>
                     {% endif %}
                     {% if series.first_air_display or series.first_air_date %}
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-white" title="First Aired / Premiere Date">
-                        <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span>{{ series.first_air_display|default:series.first_air_date }}</span>
-                    </span>
-                    <span>•</span>
+                    <span class="text-white/85" title="First Aired / Premiere Date">{{ series.first_air_display|default:series.first_air_date }}</span>
+                    <span class="text-white/25">&middot;</span>
                     {% endif %}
                     {% if series.primary_platform or series.networks_list %}
-                    <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-950/90 via-indigo-950/90 to-purple-900/70 border border-purple-500/50 text-purple-300 font-bold px-2.5 py-0.5 rounded-full text-xs shadow-sm hover:border-purple-400 transition" title="Network / Streaming Home">
-                        <svg class="w-3.5 h-3.5 text-purple-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                        </svg>
-                        <span>{% if series.primary_platform %}{{ series.primary_platform }}{% else %}{{ series.networks_list.0 }}{% endif %}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-white/85 text-xs font-sans font-medium" title="Network / Streaming Home">
+                        {% if series.primary_platform %}{{ series.primary_platform }}{% else %}{{ series.networks_list.0 }}{% endif %}
                     </span>
-                    <span>•</span>
+                    <span class="text-white/25">&middot;</span>
                     {% endif %}
                     {% if series.number_of_seasons %}
                     <span>{{ series.number_of_seasons }} Season{% if series.number_of_seasons > 1 %}s{% endif %}</span>
-                    <span>•</span>
+                    <span class="text-white/25">&middot;</span>
                     {% endif %}
-                    <span class="border border-gray-600/80 bg-black/60 px-2 py-0.5 rounded text-[10px] font-bold text-gray-200">{{ series.age_rating|default:'TV-MA' }}</span>
-                    <span>•</span>
-                    <span class="border border-gray-600/80 bg-black/60 px-2 py-0.5 rounded text-[10px] font-bold text-gray-200">HD 1080p</span>
+                    <span class="border border-white/[0.14] bg-white/[0.04] px-1.5 py-0.5 rounded text-[10px] text-white/75">{{ series.age_rating|default:'TV-MA' }}</span>
+                    <span class="border border-white/[0.14] bg-white/[0.04] px-1.5 py-0.5 rounded text-[10px] text-white/75">HD 1080p</span>
                 </div>
 
                 <!-- Genre Tags -->
                 {% if series.genres %}
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
                     {% for g in series.genres %}
-                    <span class="bg-gray-800/80 border border-gray-700 hover:border-gray-500 text-gray-300 hover:text-white text-xs px-3 py-1 rounded-full transition shadow-sm">{{ g.name }}</span>
+                    <span class="bg-white/[0.06] text-white/75 text-xs px-3 py-1 rounded-full">{{ g.name }}</span>
                     {% endfor %}
                 </div>
                 {% endif %}
 
-                <!-- Release & Network Availability Cards -->
+                <!-- Release & Network Availability Pills -->
                 {% if series.first_air_display or series.networks_list or series.status %}
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs pt-1">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs pt-1">
                     {% if series.first_air_display %}
-                    <div class="flex items-center gap-1.5 bg-gray-900/80 border border-gray-700/80 px-3 py-1.5 rounded-lg text-gray-300 shadow-sm backdrop-blur-sm">
-                        <svg class="w-4 h-4 text-brand-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <div class="flex items-center gap-1.5 bg-white/[0.05] px-3 py-1.5 rounded-full text-white/75">
+                        <svg class="w-3.5 h-3.5 text-white/55 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <span>Premiere: <strong class="text-white font-semibold">{{ series.first_air_display }}</strong></span>
+                        <span>Premiere: <strong class="text-white font-medium">{{ series.first_air_display }}</strong></span>
                     </div>
                     {% endif %}
 
                     {% if series.networks_list %}
-                    <div class="flex items-center gap-2 bg-white/[0.06] px-3 py-1.5 rounded-full text-zinc-200 flex-wrap">
-                        <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    <div class="flex items-center gap-2 bg-white/[0.05] px-3 py-1.5 rounded-full text-white/75 flex-wrap">
+                        <svg class="w-3.5 h-3.5 text-white/55 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                         </svg>
                         <span>Network:</span>
                         <div class="flex items-center gap-1.5">
