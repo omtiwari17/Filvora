@@ -5,23 +5,24 @@
 
 {% block content %}
 <div class="relative min-h-screen pb-20">
-    <!-- Theatrical Backdrop Banner (Universal ambient stage: unclipped heads below navbar for all titles) -->
-    <div class="relative w-full h-[46vh] sm:h-[52vh] md:h-[58vh] max-h-[500px] min-h-[300px] overflow-hidden film-grain bg-[#09090b]">
-        {% if movie.backdrop_path %}
-        <img src="{% if movie.backdrop_path|slice:':8' == '/static/' or movie.backdrop_path|slice:':4' == 'http' %}{{ movie.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ movie.backdrop_path }}{% endif %}" alt="" aria-hidden="true" class="hidden md:block absolute inset-0 w-full h-full object-cover object-center scale-110 blur-3xl opacity-55 brightness-75 pointer-events-none select-none">
-        <div class="absolute inset-x-0 top-0 md:top-12 bottom-0 flex justify-center pointer-events-none">
-            <img src="{% if movie.backdrop_path|slice:':8' == '/static/' or movie.backdrop_path|slice:':4' == 'http' %}{{ movie.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ movie.backdrop_path }}{% endif %}" alt="{{ movie.display_title }}" class="w-full md:max-w-[980px] h-full object-cover object-top detail-backdrop-mask">
+    <!-- Full-Screen Theatrical Hero (16:9-proportioned edge-to-edge backdrop behind poster & title) -->
+    <section class="relative w-full min-h-[300px] md:min-h-[700px] lg:min-h-[740px] max-h-[820px] flex items-end overflow-hidden bg-[#09090b]">
+        <!-- Full-Bleed Backdrop Layer -->
+        <div class="absolute inset-0 film-grain pointer-events-none">
+            {% if movie.backdrop_path %}
+            <img src="{% if movie.backdrop_path|slice:':8' == '/static/' or movie.backdrop_path|slice:':4' == 'http' %}{{ movie.backdrop_path }}{% else %}https://image.tmdb.org/t/p/original{{ movie.backdrop_path }}{% endif %}" alt="{{ movie.display_title }}" class="w-full h-full object-cover object-top">
+            {% else %}
+            <div class="w-full h-full bg-zinc-900"></div>
+            {% endif %}
+            <!-- Subtle Navbar Scrim + Bottom & Left Readability Vignettes (artwork stays rich & unobstructed across upper frame) -->
+            <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#09090b]/75 via-[#09090b]/25 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#09090b]/70 via-[#09090b]/20 to-transparent"></div>
         </div>
-        {% else %}
-        <div class="w-full h-full bg-zinc-900"></div>
-        {% endif %}
-        <!-- Soft Navbar Legibility Scrim + Seamless Bottom Fade into #09090b -->
-        <div class="absolute inset-0 bg-gradient-to-b from-[#09090b]/65 via-transparent to-[#09090b] pointer-events-none"></div>
-    </div>
 
-    <!-- Main Content Container (Focused above-the-fold hero: poster, title, meta, actions & rating) -->
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-24 md:-mt-28 lg:-mt-32">
-        <div class="flex flex-col md:flex-row gap-7 sm:gap-9 lg:gap-12 items-start">
+        <!-- Foreground Content (Poster, Title, Meta, Actions & Rating) -->
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 md:pt-56 lg:pt-64 pb-8 sm:pb-12">
+            <div class="flex flex-col md:flex-row gap-7 sm:gap-9 lg:gap-12 items-end">
             <!-- Left: Elevated Key-Art Poster -->
             <div class="flex-none w-44 sm:w-52 md:w-56 lg:w-64 mx-auto md:mx-0 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-zinc-900 aspect-[2/3] max-h-[min(420px,calc(100vh-10rem))] shrink-0 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.92)]">
                 {% if movie.poster_path %}
@@ -191,6 +192,10 @@
                 </div>
             </div>
         </div>
+    </section>
+
+    <!-- Below-the-Fold Main Content Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Dedicated Editorial Storyline & Quick Facts Section (Below the fold) -->
         {% if movie.overview %}
