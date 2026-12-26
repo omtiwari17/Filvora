@@ -4,23 +4,23 @@
 
 {% block content %}
 <div class="relative min-h-screen pb-20">
-    <!-- Theatrical Backdrop Banner (Richer luminous key-art framing) -->
-    <div class="relative w-full h-[46vh] sm:h-[52vh] md:h-[58vh] max-h-[500px] min-h-[300px] overflow-hidden film-grain">
+    <!-- Theatrical Backdrop Banner (Balanced height so backdrop + full synopsis fit cleanly above the fold) -->
+    <div class="relative w-full h-[38vh] sm:h-[40vh] md:h-[42vh] max-h-[500px] min-h-[300px] overflow-hidden film-grain">
         {% if series.backdrop_path %}
         <img src="https://image.tmdb.org/t/p/original{{ series.backdrop_path }}" alt="{{ series.display_title }}" class="w-full h-full object-cover object-top md:object-[center_20%]">
         {% else %}
         <div class="w-full h-full bg-zinc-900"></div>
         {% endif %}
-        <!-- Soft Gradient Overlays (lets backdrop artwork stay crisp & visible above text/poster) -->
-        <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/15 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#09090b]/45 via-transparent to-transparent"></div>
+        <!-- Smooth Bottom Feather (bright top artwork, seamless melt behind title) -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/55 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#09090b]/55 via-transparent to-transparent"></div>
     </div>
 
-    <!-- Main Content Container (Reduced overlap so backdrop scene breathes clearly) -->
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-24 md:-mt-28 lg:-mt-32">
-        <div class="flex flex-col md:flex-row gap-7 sm:gap-9 lg:gap-12 items-start">
+    <!-- Main Content Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-24 md:-mt-28">
+        <div class="flex flex-col md:flex-row gap-6 sm:gap-8 lg:gap-10 items-start">
             <!-- Left: Elevated Key-Art Poster -->
-            <div class="flex-none w-44 sm:w-52 md:w-56 lg:w-64 mx-auto md:mx-0 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-zinc-900 aspect-[2/3] max-h-[min(420px,calc(100vh-10rem))] shrink-0 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.92)]">
+            <div class="flex-none w-44 sm:w-48 md:w-56 lg:w-60 mx-auto md:mx-0 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-zinc-900 aspect-[2/3] max-h-[min(380px,calc(100vh-10rem))] shrink-0 shadow-[0_28px_56px_-16px_rgba(0,0,0,0.92)]">
                 {% if series.poster_path %}
                 <img src="https://image.tmdb.org/t/p/w500{{ series.poster_path }}" alt="{{ series.display_title }}" class="w-full h-full object-cover">
                 {% else %}
@@ -28,8 +28,8 @@
                 {% endif %}
             </div>
 
-            <!-- Right: Crisp Editorial Details (Consolidated — Zero Redundant Rows) -->
-            <div class="flex-grow space-y-5 pt-2 md:pt-8 text-center md:text-left min-w-0">
+            <!-- Right: Crisp Editorial Details -->
+            <div class="flex-grow space-y-3.5 sm:space-y-4 pt-1 md:pt-4 text-center md:text-left min-w-0">
                 <!-- Genre Overline + Title + Italic Editorial Tagline -->
                 <div class="space-y-2">
                     {% if series.genres %}
