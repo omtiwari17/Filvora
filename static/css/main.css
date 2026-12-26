@@ -505,6 +505,44 @@ body .border-gray-700\/80 {
     border-color: rgba(255, 255, 255, 0.08);
 }
 
+/* Harmonize remaining solid red CTA buttons/pills site-wide to crisp Apple TV+ white pills
+   while keeping small indicator dots, progress bars, and icon-only badges intact. */
+main a.bg-brand-500[class*="px-"],
+main button.bg-brand-500[class*="px-"],
+main a.bg-brand-600[class*="px-"],
+main button.bg-brand-600[class*="px-"],
+#auth-prompt-login-btn {
+    background-color: #ffffff !important;
+    color: #09090b !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.65) !important;
+}
+
+main a.bg-brand-500[class*="px-"]:hover,
+main button.bg-brand-500[class*="px-"]:hover,
+main a.bg-brand-600[class*="px-"]:hover,
+main button.bg-brand-600[class*="px-"]:hover,
+#auth-prompt-login-btn:hover {
+    background-color: #e4e4e7 !important;
+}
+
+main a.bg-brand-500[class*="px-"] svg,
+main button.bg-brand-500[class*="px-"] svg,
+main a.bg-brand-600[class*="px-"] svg,
+main button.bg-brand-600[class*="px-"] svg,
+#auth-prompt-login-btn svg {
+    color: #09090b !important;
+    stroke: #09090b !important;
+}
+
+main a.bg-brand-500[class*="px-"] svg.fill-white,
+main button.bg-brand-500[class*="px-"] svg.fill-white,
+main a.bg-brand-500[class*="px-"] svg.fill-current,
+main button.bg-brand-500[class*="px-"] svg.fill-current {
+    fill: #09090b !important;
+    stroke: none !important;
+}
+
 /* Calm Library Underline Tabs (Mockup Page 5 Parity) */
 .lib-tab-btn {
     background: transparent !important;
