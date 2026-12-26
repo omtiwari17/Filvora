@@ -1,5 +1,5 @@
 /**
- * Filvora v2.5 - Core Application JavaScript
+ * Filvora v3.0 - Core Application JavaScript
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -845,7 +845,7 @@ function toggleShortcutsModal() {
                 <div class="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
                     <div class="flex items-center gap-2.5">
                         <h3 class="text-base font-semibold text-white tracking-tight">Keyboard Shortcuts</h3>
-                        <span class="text-[10px] font-mono text-white/45 px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08]">v2.5</span>
+                        <span class="text-[10px] font-mono text-white/45 px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08]">v3.0</span>
                     </div>
                     <button onclick="document.getElementById('shortcuts-modal').classList.add('hidden');" class="w-7 h-7 rounded-full hover:bg-white/[0.08] text-white/50 hover:text-white flex items-center justify-center transition">&times;</button>
                 </div>
@@ -900,7 +900,7 @@ function toggleShortcutsModal() {
                     </div>
                 </div>
                 <div class="text-center pt-1">
-                    <p class="text-[11px] font-mono text-white/35">Filvora v2.5</p>
+                    <p class="text-[11px] font-mono text-white/35">Filvora v3.0</p>
                 </div>
             </div>
         `;

@@ -8,7 +8,7 @@
  * and CSRF tokens that must ALWAYS come live from the network.
  */
 
-const CACHE_NAME = 'filvora-static-v29';
+const CACHE_NAME = 'filvora-static-v30';
 const STATIC_ASSETS = [
     '/static/css/tailwind.css',
     '/static/css/main.css',

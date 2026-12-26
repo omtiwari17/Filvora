@@ -47,7 +47,7 @@
     <meta name="twitter:description" content="Next-Gen Movie and TV Series Streaming Platform. High performance, zero ads, multi-profile cinema hub.">
     <meta name="twitter:image" content="{% static 'icons/og-image.png' %}">
 
-    <title>{% block title %}Filvora v2.5 - Next-Gen Cinema Platform{% endblock %}</title>
+    <title>{% block title %}Filvora v3.0 - Next-Gen Cinema Platform{% endblock %}</title>
     
     <!-- Critical Inline CSS: Prevents FOUC, white background, and SVG explosion offline -->
     <style>
@@ -196,7 +196,7 @@
                 <div class="space-y-3">
                     <div class="flex items-center gap-2">
                         <span class="text-xl font-bold text-white tracking-tight">FILVORA</span>
-                        <span class="text-[10px] font-mono text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.1] bg-white/[0.03]">v2.5</span>
+                        <span class="text-[10px] font-mono text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.1] bg-white/[0.03]">v3.0</span>
                     </div>
                     <p class="text-xs text-zinc-500 leading-relaxed">
                         Private theatrical streaming library. Fast multi-server playback, multi-profile sync, and zero distractions.
@@ -248,11 +248,11 @@
             </div>
 
             <div class="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-zinc-500 gap-4">
-                <p>&copy; 2026 Filvora v2.5. Private cinema experience.</p>
+                <p>&copy; 2026 Filvora v3.0. Private cinema experience.</p>
                 <div class="flex items-center gap-6">
                     <a href="/discover/" class="hover:text-zinc-200 transition-colors">Discover</a>
                     <a href="/analytics/" class="hover:text-zinc-200 transition-colors">Analytics</a>
-                    <span>v2.5.0-release</span>
+                    <span>v3.0.0-release</span>
                 </div>
             </div>
         </div>
@@ -338,7 +338,7 @@
         {% endif %}
     </script>
     <!-- Custom JS -->
-    <script src="{% static 'js/main.js' %}?v=3.2"></script>
+    <script src="{% static 'js/main.js' %}?v=3.3"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
