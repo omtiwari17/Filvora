@@ -543,6 +543,13 @@ main button.bg-brand-500[class*="px-"] svg.fill-current {
     stroke: none !important;
 }
 
+/* Keep inner count/range badges crisp dark-on-light inside active white season pills */
+main button.season-btn.bg-brand-500 span[class*="rounded-full"] {
+    background-color: rgba(9, 9, 11, 0.08) !important;
+    color: rgba(9, 9, 11, 0.72) !important;
+    border-color: rgba(9, 9, 11, 0.1) !important;
+}
+
 /* Calm Library Underline Tabs (Mockup Page 5 Parity) */
 .lib-tab-btn {
     background: transparent !important;
