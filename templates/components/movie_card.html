@@ -18,7 +18,7 @@
      data-backdrop="{% if movie.backdrop_path %}https://image.tmdb.org/t/p/w780{{ movie.backdrop_path }}{% endif %}"
      data-watch-url="/watch/movie/{{ movie.id }}/"
      data-detail-url="/movies/{{ movie.id }}/">
-    <div class="aspect-[2/3] rounded-2xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.08] card-surface-specular relative group-hover/card:ring-2 group-hover/card:ring-brand-500/75 group-hover/card:shadow-2xl group-hover/card:shadow-brand-500/20 transition-all duration-300">
+    <div class="aspect-[2/3] rounded-xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.06] card-surface-specular relative group-hover/card:ring-white/25 transition-all duration-300">
         {% if movie.poster_path %}
         <img src="{% if movie.poster_path|slice:':8' == '/static/' or movie.poster_path|slice:':4' == 'http' %}{{ movie.poster_path }}{% else %}https://image.tmdb.org/t/p/w342{{ movie.poster_path }}{% endif %}"
              {% if movie.poster_path|slice:':8' != '/static/' and movie.poster_path|slice:':4' != 'http' %}
@@ -101,13 +101,13 @@
                 </div>
             </div>
 
-            <!-- Center Action: Direct Play Button -->
+            <!-- Center Action: Direct Play Button (Option C White Pill) -->
             <div class="flex items-center justify-center z-20 my-auto">
                 <a href="/watch/movie/{{ movie.id }}/" 
                    onclick="event.stopPropagation();"
-                   class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-500 hover:bg-red-600 text-white flex items-center justify-center shadow-2xl shadow-brand-500/50 hover:scale-110 active:scale-95 transition-transform"
+                   class="w-11 h-11 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shadow-xl shadow-black/50 hover:scale-105 active:scale-95 transition-transform"
                    title="Play Now">
-                    <svg class="w-5 h-5 fill-white translate-x-0.5" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
                 </a>
@@ -205,14 +205,14 @@
         {% endwith %}
     </div>
     <div class="mt-2.5 px-0.5 catalog-card-body flex-1 min-w-0">
-        <a href="/movies/{{ movie.id }}/" class="text-xs sm:text-sm font-bold text-gray-200 group-hover/card:text-brand-500 transition line-clamp-1 block">
+        <a href="/movies/{{ movie.id }}/" class="text-xs sm:text-[13px] font-semibold text-zinc-200 group-hover/card:text-white transition line-clamp-1 block">
             {{ movie.title }}
         </a>
-        <div class="flex items-center gap-1.5 text-[11px] text-gray-400 mt-0.5">
+        <div class="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 mt-0.5 tabular-nums">
             <span>{{ movie.release_date|slice:":4" }}</span>
-            <span>•</span>
-            <span class="text-[10px] font-semibold text-gray-500">Movie</span>
-            <span class="catalog-list-rating hidden items-center gap-0.5 text-yellow-400 font-bold ml-1">
+            <span>&middot;</span>
+            <span class="text-[10px]">Movie</span>
+            <span class="catalog-list-rating hidden items-center gap-0.5 text-amber-400 font-semibold ml-1">
                 ★ {{ movie.vote_average|floatformat:1 }}
             </span>
         </div>
@@ -223,9 +223,9 @@
     <div class="catalog-list-actions hidden items-center gap-2 shrink-0 ml-auto pl-2">
         <a href="/watch/movie/{{ movie.id }}/"
            onclick="event.stopPropagation();"
-           class="px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition"
+           class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition"
            title="Stream Now">
-            <svg class="w-3.5 h-3.5 fill-white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="w-3.5 h-3.5 fill-zinc-950" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <span>Play</span>
         </a>
         <button type="button"
