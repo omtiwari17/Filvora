@@ -7,7 +7,7 @@
     <title>Watching {{ title }} — Filvora</title>
     
     <!-- Pre-compiled Tailwind CSS (Zero-FOUC & Offline-First) -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=4.7">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=4.8">
     <!-- HTMX (Offline-First Local Vendor with CDN Fallback) -->
     <script src="{% static 'vendor/htmx.min.js' %}"></script>
     <script>
@@ -137,7 +137,7 @@
         }
         .theater-mode-active #video-container {
             z-index: 45 !important;
-            box-shadow: 0 0 120px rgba(0, 0, 0, 0.98), 0 0 40px rgba(229, 9, 20, 0.2) !important;
+            box-shadow: 0 0 120px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
         }
         /* Mobile 16px Form Input Safeguard (Prevents iOS Safari auto-zoom) */
         @media screen and (max-width: 768px) {
@@ -160,7 +160,7 @@
             z-index: 2147483640 !important;
             border-radius: 1rem !important;
             overflow: hidden !important;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 0 2px rgba(229, 9, 20, 0.7), 0 0 30px rgba(229, 9, 20, 0.25) !important;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
         }
         #video-container.pip-floating-mode #embed-fullscreen-hotspot {
             display: none !important;
@@ -281,131 +281,133 @@
          title="Move cursor to top to reveal controls" 
          class="fixed top-0 left-0 w-full h-9 z-[2147483646] cursor-pointer pointer-events-auto"></div>
 
-    <!-- Top Overlay (Title, Navigation & Player Controls) -->
+    <!-- Top Overlay (Minimal Apple TV+ Cinema Control Bar) -->
     <div id="player-overlay" 
-         class="fixed top-0 left-0 w-full p-2.5 sm:p-6 z-50 flex items-center justify-between bg-gradient-to-b from-black/95 via-black/80 to-transparent transition-all duration-300 transform"
-         style="padding-top: max(0.625rem, env(safe-area-inset-top, 0px)); padding-left: max(0.625rem, env(safe-area-inset-left, 0px)); padding-right: max(0.625rem, env(safe-area-inset-right, 0px));">
-        <div class="flex items-center gap-2 sm:gap-5 min-w-0">
+         class="fixed top-0 left-0 w-full px-3 sm:px-6 lg:px-8 py-3 sm:py-5 z-50 flex items-center justify-between gap-3 bg-gradient-to-b from-black/90 via-black/45 to-transparent transition-all duration-300 transform"
+         style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px)); padding-left: max(0.75rem, env(safe-area-inset-left, 0px)); padding-right: max(0.75rem, env(safe-area-inset-right, 0px));">
+        <!-- Left: Back + Generous Full Title + Calm Metadata -->
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
             <a href="{% if media_type == 'movie' %}/movies/{{ tmdb_id }}/{% else %}/series/{{ tmdb_id }}/{% endif %}" 
-               class="text-white hover:text-brand-500 transition p-2 sm:p-2.5 rounded-full bg-black/60 backdrop-blur-xl border border-gray-700/60 shadow-lg hover:scale-105 active:scale-95 shrink-0"
-               title="Back to Details">
-                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+               class="text-white/90 hover:text-white transition p-2 sm:p-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] backdrop-blur-xl border border-white/[0.1] active:scale-95 shrink-0"
+               title="Back to Details"
+               aria-label="Back to Details">
+                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
             </a>
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <h1 class="text-xs sm:text-lg md:text-2xl font-black drop-shadow text-white truncate max-w-[85px] xs:max-w-[140px] sm:max-w-md md:max-w-lg">{{ title }}</h1>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                    <h1 class="text-sm sm:text-lg md:text-xl font-semibold tracking-tight drop-shadow text-white truncate max-w-[160px] xs:max-w-[240px] sm:max-w-md md:max-w-lg lg:max-w-xl">{{ title }}</h1>
                     {% if parent_movie %}
                     <a href="/watch/movie/{{ parent_movie.id }}/" 
-                       class="hidden sm:inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-purple-300 bg-purple-950/80 border border-purple-500/40 px-2 py-0.5 rounded-full hover:bg-purple-900 transition shrink-0 shadow-sm"
+                       class="hidden sm:inline-flex items-center gap-1 text-[10px] sm:text-xs font-medium text-zinc-200 bg-white/[0.08] border border-white/[0.12] px-2.5 py-0.5 rounded-full hover:bg-white/[0.16] transition shrink-0"
                        title="Switch to Theatrical Cut: {{ parent_movie.title }} ({{ parent_movie.release_year }})">
                         <span>Original Cut ({{ parent_movie.release_year }})</span>
                         <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </a>
                     {% elif season and episode %}
-                    <span class="bg-brand-500/25 border border-brand-500/40 text-brand-400 text-[10px] font-black px-1.5 py-0.5 rounded shrink-0">S{{ season }}E{{ episode }}</span>
-                    {% else %}
-                    <span class="hidden sm:inline-block bg-brand-500/20 border border-brand-500/40 text-brand-500 text-[10px] font-black px-1.5 py-0.5 rounded shrink-0">v2.4</span>
+                    <span class="bg-white/[0.1] border border-white/[0.14] text-white/90 font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0">S{{ season }}E{{ episode }}</span>
                     {% endif %}
                 </div>
-                <div class="hidden sm:flex items-center gap-2 text-[11px] sm:text-xs text-gray-400 mt-0.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="hidden sm:flex items-center gap-2 text-[11px] font-mono text-white/55 mt-0.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     <span>Server {{ current_server|upper }}</span>
-                    <span class="text-gray-600">•</span>
-                    <a href="/watch/diagnostics/" target="_blank" class="text-gray-400 hover:text-white underline decoration-gray-600">Diagnostics</a>
+                    <span class="text-white/25">&middot;</span>
+                    <a href="/watch/diagnostics/" target="_blank" class="hover:text-white/90 transition">Diagnostics</a>
                 </div>
             </div>
         </div>
         
-        <div class="flex items-center gap-1 sm:gap-2.5 lg:gap-3 shrink-0">
-            <!-- Server Switcher Dropdown (Responsive: Compact on mobile, full on desktop) -->
+        <!-- Right: Calm Primary Pills + Unified Frosted Utility Capsule -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Server Switcher Dropdown -->
             <div class="relative" id="overlay-server-dropdown-container">
                 <div id="overlay-server-backdrop" onclick="closeOverlayServerMenu()" class="hidden fixed sm:absolute inset-0 z-[105]"></div>
                 <button type="button" 
                         id="overlay-server-btn"
                         onclick="toggleOverlayServerMenu(event)" 
                         title="Switch Video Server (Alt + S)" 
-                        class="flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-gray-900/90 hover:bg-gray-800 border border-gray-700/80 hover:border-brand-500/60 text-gray-200 hover:text-white text-xs font-bold transition shadow-lg backdrop-blur-xl cursor-pointer">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                        class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-white/90 hover:text-white text-xs font-medium transition backdrop-blur-xl cursor-pointer">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
                     <span class="sm:hidden font-mono uppercase text-[11px]">{% if current_server == 'vidlink' %}S1{% elif current_server == 'vidfast' %}S2{% elif current_server == 'autoembed' %}S3{% elif current_server == 'vidsrc' %}S4{% elif current_server == '2embed' %}S5{% elif current_server == 'nontongo' %}S6{% else %}{{ current_server|slice:":4"|upper }}{% endif %}</span>
-                    <span class="hidden sm:inline">Server {{ current_server|upper }}</span>
-                    <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" id="overlay-server-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                    <span class="hidden sm:inline font-mono text-[11px]">{{ current_server|upper }}</span>
+                    <svg class="w-3 h-3 text-white/50 transition-transform duration-200" id="overlay-server-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
-                <!-- Server Dropdown Menu (Screen-adaptive: fixed on mobile, absolute on desktop) -->
-                <div id="overlay-server-menu" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-gray-950/98 border border-gray-800/90 rounded-2xl shadow-2xl backdrop-blur-2xl p-1.5 space-y-1 z-[110]">
-                    <div class="px-3 py-1.5 border-b border-gray-800/80 text-[10px] font-black text-gray-400 uppercase tracking-wider flex items-center justify-between">
-                        <span>Select Video Server</span>
-                        <span class="text-[9px] text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Fast CDN</span>
+                <!-- Server Dropdown Menu -->
+                <div id="overlay-server-menu" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#09090b]/95 border border-white/[0.1] rounded-2xl shadow-2xl backdrop-blur-2xl p-1.5 space-y-1 z-[110]">
+                    <div class="px-3 py-1.5 border-b border-white/[0.08] text-[10px] font-mono text-white/50 uppercase tracking-wider flex items-center justify-between">
+                        <span>Video Server</span>
+                        <span class="text-[9px] text-emerald-400 font-semibold">Fast CDN</span>
                     </div>
                     {% for p in providers %}
                     <a href="?server={{ p.id }}" 
                        onclick="event.preventDefault(); switchServer('{{ p.id }}');"
-                       class="flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-xl transition {% if p.id == current_server %}bg-brand-500 text-white shadow-md font-bold{% else %}text-gray-300 hover:text-white hover:bg-white/10{% endif %}">
+                       class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-xl transition {% if p.id == current_server %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-300 hover:text-white hover:bg-white/[0.08]{% endif %}">
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full {% if p.id == current_server %}bg-white{% else %}bg-gray-500{% endif %}"></span>
+                            <span class="w-1.5 h-1.5 rounded-full {% if p.id == current_server %}bg-zinc-950{% else %}bg-zinc-500{% endif %}"></span>
                             <span>{{ p.name }}</span>
                         </div>
                         {% if p.id == current_server %}
-                        <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                        <svg class="w-3.5 h-3.5 text-zinc-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                         {% endif %}
                     </a>
                     {% endfor %}
-                    <!-- Auto-Failover Watchdog Status & Toggle -->
-                    <div class="pt-1.5 mt-1 border-t border-gray-800/80 px-2.5 py-1.5 flex items-center justify-between text-[11px] text-gray-400">
+                    <div class="pt-1.5 mt-1 border-t border-white/[0.08] px-2.5 py-1.5 flex items-center justify-between text-[11px] text-zinc-400">
                         <span class="flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="font-bold text-gray-300">Auto-Failover</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span class="font-medium text-zinc-300">Auto-Failover</span>
                         </span>
-                        <button type="button" id="auto-failover-toggle-btn" onclick="toggleAutoFailoverSetting(event)" title="Toggle Automatic Server Switch on Failure" class="text-[10px] font-mono font-black text-emerald-400 hover:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg transition cursor-pointer">
+                        <button type="button" id="auto-failover-toggle-btn" onclick="toggleAutoFailoverSetting(event)" title="Toggle Automatic Server Switch on Failure" class="text-[10px] font-mono font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full transition cursor-pointer">
                             ON
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Fast Fallback Button (Desktop only) -->
+            <!-- Compact Next Server Switcher Icon (Desktop only) -->
             {% if next_provider and next_provider.id != current_server %}
-            <button onclick="switchServer('{{ next_provider.id }}')" 
-                    title="Switch to next fallback server (Alt + S)" 
-                    class="hidden lg:inline-flex items-center gap-1.5 bg-gray-800/80 hover:bg-gray-700 text-gray-300 hover:text-white px-3 py-2 rounded-xl text-xs font-semibold border border-gray-700/60 backdrop-blur-xl transition">
-                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <button type="button"
+                    onclick="switchServer('{{ next_provider.id }}')" 
+                    title="Switch to {{ next_provider.name }} (Alt + S)"
+                    aria-label="Switch to next server"
+                    class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] text-white/75 hover:text-white backdrop-blur-xl transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                <span>Server {{ next_provider.priority }}</span>
             </button>
             {% endif %}
 
-            <!-- Previous Episode Button (For TV Series, desktop/tablet only) -->
+            <!-- Previous Episode Button (TV only, compact icon) -->
             {% if previous_episode %}
             <a href="{{ previous_episode.url }}{% if current_server %}?server={{ current_server }}{% endif %}" 
-               class="hidden sm:inline-flex items-center gap-1.5 bg-gray-900/90 hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition border border-gray-700/80 shadow-lg hover:scale-105 active:scale-95">
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+               title="Previous Episode (E{{ previous_episode.episode }})"
+               aria-label="Previous Episode"
+               class="hidden sm:inline-flex items-center justify-center w-8 h-8 bg-white/[0.07] hover:bg-white/[0.14] text-white/85 hover:text-white rounded-full transition border border-white/[0.1] active:scale-95">
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                 </svg>
-                <span>E{{ previous_episode.episode }}</span>
             </a>
             {% endif %}
 
-            <!-- Next Episode Button (For TV Series) -->
+            <!-- Next Episode Primary White Pill (TV only) -->
             {% if next_episode %}
             <a href="{{ next_episode.url }}{% if current_server %}?server={{ current_server }}{% endif %}" 
-               class="inline-flex items-center gap-1 bg-brand-500 hover:bg-red-600 text-white text-xs font-bold px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-xl transition shadow-lg shadow-brand-500/25 hover:scale-105 active:scale-95">
+               class="inline-flex items-center gap-1.5 bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full transition shadow-lg shadow-black/40 active:scale-95">
                 <span class="sm:hidden text-[11px]">E{{ next_episode.episode }}</span>
-                <span class="hidden sm:inline">Next (E{{ next_episode.episode }})</span>
-                <svg class="h-3 w-3 sm:h-3.5 sm:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                <span class="hidden sm:inline">Next E{{ next_episode.episode }}</span>
+                <svg class="h-3 w-3 sm:h-3.5 sm:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
             {% elif upcoming_next_episode %}
-            <span class="inline-flex items-center gap-1.5 bg-zinc-900/90 border border-white/10 text-zinc-300 text-xs font-mono font-semibold px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl"
+            <span class="inline-flex items-center gap-1.5 bg-white/[0.06] border border-white/[0.1] text-zinc-300 text-[11px] font-mono font-medium px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full"
                   title="S{{ upcoming_next_episode.season }} E{{ upcoming_next_episode.episode }} airs {{ upcoming_next_episode.air_date_display|default:'TBA' }}">
-                <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="hidden sm:inline">E{{ upcoming_next_episode.episode }}: {{ upcoming_next_episode.air_date_short|default:"TBA" }}</span>
                 <span class="sm:hidden text-[10px]">{{ upcoming_next_episode.air_date_short|default:"TBA" }}</span>
@@ -413,114 +415,165 @@
             {% endif %}
 
             {% if media_type == 'tv' %}
-            <!-- Episodes Slide-Over Drawer Trigger (Works seamlessly inside Cinema Fullscreen) -->
+            <!-- Episodes Drawer Trigger Pill -->
             <button type="button"
                     id="episode-drawer-btn"
                     onclick="toggleEpisodeDrawer()"
                     title="Browse Episodes (E)"
                     aria-expanded="false"
                     aria-controls="player-episode-drawer"
-                    class="hidden sm:inline-flex bg-gray-900/90 hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 hover:border-brand-500/50 items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg class="h-4 w-4 text-brand-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    class="hidden sm:inline-flex bg-white/[0.08] hover:bg-white/[0.14] text-white/90 hover:text-white px-3.5 py-2 rounded-full font-medium transition backdrop-blur-xl text-xs border border-white/[0.1] items-center gap-1.5 active:scale-95 cursor-pointer">
+                <svg class="h-3.5 w-3.5 text-white/75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                 </svg>
                 <span>Episodes</span>
             </button>
             {% endif %}
 
-            {% if user.is_authenticated %}
-            <!-- My List Button (Desktop & Tablet only, on mobile accessible via More Sheet) -->
-            <button hx-post="/library/toggle/" 
-                    hx-vals='{"tmdb_id": "{{ tmdb_id }}", "media_type": "{{ media_type }}"}' 
-                    hx-swap="outerHTML"
-                    class="hidden sm:inline-flex bg-gray-900/90 hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>My List</span>
-            </button>
-
-            <!-- Bookmark Scene Button (Compact icon on mobile, full on desktop) -->
-            <button type="button"
-                    onclick="openBookmarkModal()" 
-                    title="Bookmark Scene (B)" 
-                    class="bg-gray-900/90 hover:bg-gray-800 text-white p-2 sm:px-3.5 sm:py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg class="h-4 w-4 text-amber-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-                <span class="hidden sm:inline">Bookmark</span>
-                {% if saved_bookmarks %}
-                <span id="saved-bookmarks-count-badge" class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-black flex items-center justify-center border border-amber-500/30">{{ saved_bookmarks|length }}</span>
-                {% endif %}
-            </button>
-            {% else %}
-            <!-- Guest Action Prompts -->
-            <button type="button" 
-                    onclick="promptAuthModal('Add to My List', 'Sign in to save this title to your watchlist.');"
-                    class="hidden sm:inline-flex bg-gray-900/90 hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
-                    title="Add to My List">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>My List</span>
-            </button>
-
-            <button type="button"
-                    onclick="promptAuthModal('Scene Bookmarks', 'Sign in to bookmark exact timestamps and capture favorite cinema scenes.');" 
-                    title="Bookmark Scene (B)" 
-                    class="bg-gray-900/90 hover:bg-gray-800 text-white p-2 sm:px-3.5 sm:py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg class="h-4 w-4 text-amber-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-                <span class="hidden sm:inline">Bookmark</span>
-            </button>
-            {% endif %}
-
-            <!-- Sleep Timer Dropdown (Desktop & Tablet only, on mobile accessible via More Sheet) -->
-            <div class="relative hidden sm:inline-block text-left" id="sleep-timer-container">
-                <div id="sleep-timer-backdrop" onclick="closeSleepTimerMenu()" class="hidden fixed inset-0 z-[85]"></div>
-                <button type="button"
-                        id="sleep-timer-btn"
-                        onclick="toggleSleepTimerMenu()" 
-                        title="Sleep Timer (Z)" 
-                        class="bg-gray-900/90 hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                    <svg class="h-4 w-4 text-cyan-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <!-- Unified Glass Utility Capsule (My List, Bookmark, Sleep, Glow, Theater, PiP, Fullscreen) -->
+            <div class="hidden sm:flex items-center gap-0.5 p-1 rounded-full bg-white/[0.07] border border-white/[0.1] backdrop-blur-xl">
+                {% if user.is_authenticated %}
+                <button hx-post="/library/toggle/" 
+                        hx-vals='{"tmdb_id": "{{ tmdb_id }}", "media_type": "{{ media_type }}"}' 
+                        hx-swap="outerHTML"
+                        title="Add to My List"
+                        aria-label="Add to My List"
+                        class="w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white flex items-center justify-center transition active:scale-95">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
-                    <span id="sleep-timer-label">Sleep</span>
-                    <span id="sleep-timer-countdown" class="hidden font-mono text-cyan-300 font-black text-[10px] bg-cyan-950/90 border border-cyan-500/40 px-1.5 py-0.5 rounded-md shadow-sm"></span>
                 </button>
-                <!-- Sleep Timer Menu Options -->
-                <div id="sleep-timer-menu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-gray-950/95 border border-gray-800 shadow-2xl backdrop-blur-2xl p-2 z-[90] space-y-1">
-                    <div class="px-2.5 py-1.5 border-b border-gray-800/80 mb-1 flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-gray-400">Sleep Timer</span>
-                        <span id="sleep-timer-active-indicator" class="hidden w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <button type="button"
+                        onclick="openBookmarkModal()" 
+                        title="Bookmark Scene (B)"
+                        aria-label="Bookmark Scene"
+                        class="relative w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                    {% if saved_bookmarks %}
+                    <span id="saved-bookmarks-count-badge" class="absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-white text-zinc-950 text-[9px] font-mono font-bold flex items-center justify-center">{{ saved_bookmarks|length }}</span>
+                    {% endif %}
+                </button>
+                {% else %}
+                <button type="button" 
+                        onclick="promptAuthModal('Add to My List', 'Sign in to save this title to your watchlist.');"
+                        title="Add to My List"
+                        aria-label="Add to My List"
+                        class="w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                </button>
+                <button type="button"
+                        onclick="promptAuthModal('Scene Bookmarks', 'Sign in to bookmark exact timestamps and capture favorite cinema scenes.');" 
+                        title="Bookmark Scene (B)"
+                        aria-label="Bookmark Scene"
+                        class="w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                </button>
+                {% endif %}
+
+                <!-- Sleep Timer Dropdown -->
+                <div class="relative inline-flex" id="sleep-timer-container">
+                    <div id="sleep-timer-backdrop" onclick="closeSleepTimerMenu()" class="hidden fixed inset-0 z-[85]"></div>
+                    <button type="button"
+                            id="sleep-timer-btn"
+                            onclick="toggleSleepTimerMenu()" 
+                            title="Sleep Timer (Z)"
+                            aria-label="Sleep Timer"
+                            class="h-8 px-2 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="sleep-timer-label" class="sr-only">Sleep</span>
+                        <span id="sleep-timer-countdown" class="hidden font-mono text-white font-semibold text-[10px] bg-white/[0.16] px-1.5 py-0.5 rounded-full"></span>
+                    </button>
+                    <div id="sleep-timer-menu" class="hidden absolute right-0 top-full mt-2 w-48 rounded-2xl bg-[#09090b]/95 border border-white/[0.1] shadow-2xl backdrop-blur-2xl p-1.5 z-[90] space-y-0.5">
+                        <div class="px-2.5 py-1.5 border-b border-white/[0.08] mb-1 flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-white/50">Sleep Timer</span>
+                            <span id="sleep-timer-active-indicator" class="hidden w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                        </div>
+                        <button type="button" onclick="setSleepTimer(0)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition flex items-center justify-between cursor-pointer">
+                            <span>Turn Off</span>
+                            <span class="text-[10px] text-zinc-500 font-mono">Off</span>
+                        </button>
+                        <button type="button" onclick="setSleepTimer(15)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition flex items-center justify-between cursor-pointer">
+                            <span>15 Minutes</span>
+                            <span class="text-[10px] text-zinc-400 font-mono">15m</span>
+                        </button>
+                        <button type="button" onclick="setSleepTimer(30)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition flex items-center justify-between cursor-pointer">
+                            <span>30 Minutes</span>
+                            <span class="text-[10px] text-zinc-400 font-mono">30m</span>
+                        </button>
+                        <button type="button" onclick="setSleepTimer(45)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition flex items-center justify-between cursor-pointer">
+                            <span>45 Minutes</span>
+                            <span class="text-[10px] text-zinc-400 font-mono">45m</span>
+                        </button>
+                        <button type="button" onclick="setSleepTimer(60)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition flex items-center justify-between cursor-pointer">
+                            <span>60 Minutes</span>
+                            <span class="text-[10px] text-zinc-400 font-mono">1h</span>
+                        </button>
+                        <button type="button" onclick="setSleepTimer('end_of_episode')" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition flex items-center justify-between cursor-pointer">
+                            <span>End of Episode</span>
+                            <span class="text-[10px] text-zinc-400 font-mono">End</span>
+                        </button>
                     </div>
-                    <button type="button" onclick="setSleepTimer(0)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-gray-900 hover:text-white transition flex items-center justify-between cursor-pointer">
-                        <span>Turn Off</span>
-                        <span class="text-[10px] text-gray-500">None</span>
-                    </button>
-                    <button type="button" onclick="setSleepTimer(15)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-gray-900 hover:text-white transition flex items-center justify-between cursor-pointer">
-                        <span>15 Minutes</span>
-                        <span class="text-[10px] text-cyan-400 font-mono">15m</span>
-                    </button>
-                    <button type="button" onclick="setSleepTimer(30)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-gray-900 hover:text-white transition flex items-center justify-between cursor-pointer">
-                        <span>30 Minutes</span>
-                        <span class="text-[10px] text-cyan-400 font-mono">30m</span>
-                    </button>
-                    <button type="button" onclick="setSleepTimer(45)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-gray-900 hover:text-white transition flex items-center justify-between cursor-pointer">
-                        <span>45 Minutes</span>
-                        <span class="text-[10px] text-cyan-400 font-mono">45m</span>
-                    </button>
-                    <button type="button" onclick="setSleepTimer(60)" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-gray-900 hover:text-white transition flex items-center justify-between cursor-pointer">
-                        <span>60 Minutes</span>
-                        <span class="text-[10px] text-cyan-400 font-mono">1h</span>
-                    </button>
-                    <button type="button" onclick="setSleepTimer('end_of_episode')" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-gray-900 hover:text-white transition flex items-center justify-between cursor-pointer">
-                        <span>End of Episode</span>
-                        <span class="text-[10px] text-amber-400 font-mono">End</span>
-                    </button>
                 </div>
+
+                <!-- Ambient Glow Toggle -->
+                <button type="button"
+                        id="ambient-glow-btn"
+                        onclick="toggleAmbientGlow()" 
+                        title="Ambient Canvas Glow (Alt + A)"
+                        aria-label="Toggle Ambient Canvas Glow"
+                        class="hidden xl:inline-flex w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </button>
+
+                <!-- Theater Mode Toggle -->
+                <button type="button"
+                        id="theater-mode-btn"
+                        onclick="toggleTheaterMode()" 
+                        title="Theater Mode (T)"
+                        aria-label="Toggle Theater Mode"
+                        class="hidden md:inline-flex w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg id="theater-mode-icon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                    </svg>
+                    <span id="theater-mode-label" class="sr-only">Theater</span>
+                </button>
+
+                <!-- Picture in Picture Button -->
+                <button type="button"
+                        id="pip-toggle-btn"
+                        onclick="togglePictureInPicture()" 
+                        title="Picture in Picture (P)"
+                        aria-label="Toggle Picture in Picture"
+                        class="hidden lg:inline-flex w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/80 hover:text-white items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 13v-1m4 1v-3m4 3V8M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" />
+                    </svg>
+                </button>
+
+                <div class="w-px h-4 bg-white/[0.12] mx-0.5"></div>
+
+                <!-- Fullscreen Toggle -->
+                <button id="fullscreen-toggle-btn"
+                        type="button"
+                        onclick="toggleFullscreen()" 
+                        title="Fullscreen (F)"
+                        aria-label="Toggle Cinema Fullscreen"
+                        class="w-8 h-8 rounded-full hover:bg-white/[0.14] text-white/90 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+                    <svg id="fullscreen-icon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                    </svg>
+                    <span id="fullscreen-label" class="sr-only">Fullscreen</span>
+                </button>
             </div>
 
             <!-- Mobile More Actions Trigger Button (sm:hidden) -->
@@ -529,58 +582,10 @@
                     onclick="openMobilePlayerSheet()" 
                     title="More Playback Options" 
                     aria-label="More Options"
-                    class="sm:hidden p-2 rounded-xl bg-gray-900/90 hover:bg-gray-800 text-gray-300 hover:text-white border border-gray-700/80 flex items-center justify-center shadow-lg transition active:scale-95 cursor-pointer">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                    class="sm:hidden p-2 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-white/90 border border-white/[0.1] flex items-center justify-center transition active:scale-95 cursor-pointer">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
                 </svg>
-            </button>
-
-            <!-- Ambient Ambilight Glow Toggle (Desktop only) -->
-            <button type="button"
-                    id="ambient-glow-btn"
-                    onclick="toggleAmbientGlow()" 
-                    title="Toggle Ambient Canvas Glow (Alt + A)" 
-                    class="hidden xl:inline-flex bg-gray-900/90 hover:bg-gray-800 text-white px-3 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg class="h-4 w-4 text-purple-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                <span>Glow</span>
-            </button>
-
-            <!-- Theater Mode Dimming Toggle (Desktop only) -->
-            <button type="button"
-                    id="theater-mode-btn"
-                    onclick="toggleTheaterMode()" 
-                    title="Theater Mode (T)" 
-                    class="hidden md:inline-flex bg-gray-900/90 hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg id="theater-mode-icon" class="h-4 w-4 text-purple-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
-                </svg>
-                <span id="theater-mode-label" class="hidden lg:inline">Theater</span>
-            </button>
-
-            <!-- Picture in Picture Button (Desktop only) -->
-            <button type="button"
-                    id="pip-toggle-btn"
-                    onclick="togglePictureInPicture()" 
-                    title="Picture in Picture (P)" 
-                    class="hidden lg:inline-flex bg-gray-900/90 hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg class="h-4 w-4 text-emerald-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 13v-1m4 1v-3m4 3V8M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" />
-                </svg>
-                <span>PiP</span>
-            </button>
-
-            <!-- Fullscreen Toggle Button -->
-            <button id="fullscreen-toggle-btn"
-                    type="button"
-                    onclick="toggleFullscreen()" 
-                    title="Toggle Cinema Fullscreen (F)" 
-                    class="bg-gray-900/90 hover:bg-gray-800 text-white p-2 sm:px-3.5 sm:py-2 rounded-xl font-bold transition backdrop-blur-xl text-xs border border-gray-700/80 flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 cursor-pointer group">
-                <svg id="fullscreen-icon" class="h-4 w-4 text-cyan-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                </svg>
-                <span id="fullscreen-label" class="hidden sm:inline">Fullscreen</span>
             </button>
         </div>
     </div>
@@ -588,12 +593,12 @@
     {% if user.is_authenticated %}
     <!-- Bookmark Scene Modal -->
     <div id="bookmark-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md transition-opacity">
-        <div class="bg-gray-950 border border-gray-800 rounded-3xl p-5 sm:p-7 max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl space-y-5 relative animate-in fade-in zoom-in-95 duration-200">
+        <div class="bg-[#09090b]/95 border border-white/[0.1] rounded-3xl p-5 sm:p-7 max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl space-y-5 relative animate-in fade-in zoom-in-95 duration-200 backdrop-blur-2xl">
             {% csrf_token %}
             <input type="hidden" id="bookmark-csrf-token" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+            <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    <div class="p-2 rounded-xl bg-white/[0.08] text-white border border-white/[0.1]">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                         </svg>
@@ -614,7 +619,7 @@
             <div class="p-3.5 rounded-2xl bg-gray-900/90 border border-gray-800/90 flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Captured Timestamp</span>
-                    <div id="bookmark-display-time" class="text-2xl font-black text-amber-400 font-mono tracking-tight mt-0.5">00:00:00</div>
+                    <div id="bookmark-display-time" class="text-2xl font-bold text-white font-mono tabular-nums tracking-tight mt-0.5">00:00:00</div>
                 </div>
                 <button type="button" onclick="syncCurrentTimestamp()" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded-xl border border-gray-700 transition flex items-center gap-1.5 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -632,8 +637,8 @@
 
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onclick="closeBookmarkModal()" class="px-4 py-2 text-xs font-bold text-gray-400 hover:text-white transition">Cancel</button>
-                <button type="button" onclick="saveSceneBookmark()" id="save-bookmark-btn" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-black text-xs rounded-xl shadow-lg shadow-amber-500/25 transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
-                    <svg class="w-4 h-4 fill-black" viewBox="0 0 24 24">
+                <button type="button" onclick="saveSceneBookmark()" id="save-bookmark-btn" class="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-full transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4 fill-zinc-950" viewBox="0 0 24 24">
                         <path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
                     </svg>
                     <span>Save Bookmark</span>
@@ -672,17 +677,17 @@
 
     <!-- Sleep Timer Sweet Dreams Overlay -->
     <div id="sleep-timer-overlay" class="hidden fixed inset-0 z-[120] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center text-center p-6 space-y-5 animate-in fade-in duration-500">
-        <div class="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        <div class="w-16 h-16 rounded-full bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-white">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
         </div>
         <div class="space-y-1">
-            <h3 class="text-2xl font-black text-white tracking-tight">Sleep Timer Triggered</h3>
-            <p class="text-xs text-gray-400 max-w-sm">Playback was gently paused so you can rest. Sweet dreams!</p>
+            <h3 class="text-2xl font-bold text-white tracking-tight">Sleep Timer Triggered</h3>
+            <p class="text-xs text-zinc-400 max-w-sm">Playback was gently paused so you can rest.</p>
         </div>
-        <button type="button" onclick="dismissSleepOverlay()" class="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-600 text-black font-black text-xs rounded-xl shadow-lg shadow-cyan-500/25 transition active:scale-95 flex items-center gap-2 cursor-pointer">
-            <svg class="w-4 h-4 fill-black" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <button type="button" onclick="dismissSleepOverlay()" class="px-6 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-full transition active:scale-95 flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 fill-zinc-950" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <span>Resume Watching</span>
         </button>
     </div>
@@ -872,18 +877,18 @@
 
     <!-- Autoplay Next Episode Countdown Overlay (Cinematic Up Next Hub) -->
     {% if next_episode %}
-    <div id="autoplay-modal" class="hidden fixed bottom-10 right-6 z-[2147483647] bg-gray-950/95 border border-brand-500/50 rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-2xl max-w-sm w-[92%] sm:w-full transition-all duration-300 transform scale-100 select-none">
+    <div id="autoplay-modal" class="hidden fixed bottom-10 right-6 z-[2147483647] bg-[#09090b]/95 border border-white/[0.12] rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-2xl max-w-sm w-[92%] sm:w-full transition-all duration-300 transform scale-100 select-none">
         <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
-                <span class="text-xs font-black uppercase text-brand-500 tracking-wider">Up Next</span>
+            <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                <span class="text-[11px] font-mono uppercase text-white/75 tracking-wider">Up Next</span>
             </div>
-            <span id="autoplay-countdown" class="text-xs font-bold font-mono text-gray-300 bg-gray-900 border border-gray-700/80 px-2 py-0.5 rounded-full">Playing in 8s</span>
+            <span id="autoplay-countdown" class="text-[11px] font-mono text-zinc-300 bg-white/[0.06] border border-white/[0.1] px-2 py-0.5 rounded-full">Playing in 8s</span>
         </div>
 
         <div class="flex items-center gap-3.5">
             {% if next_episode.still_path %}
-            <div class="w-24 h-14 rounded-xl overflow-hidden bg-gray-900 border border-gray-800 shrink-0 relative">
+            <div class="w-24 h-14 rounded-xl overflow-hidden bg-zinc-900 border border-white/10 shrink-0 relative">
                 <img src="https://image.tmdb.org/t/p/w300{{ next_episode.still_path }}" alt="Next Episode" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
                     <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -891,25 +896,25 @@
             </div>
             {% endif %}
             <div class="overflow-hidden">
-                <h4 class="text-sm font-bold text-white truncate drop-shadow">{{ next_episode.title }}</h4>
-                <p class="text-xs text-brand-500 font-semibold mt-0.5">S{{ next_episode.season }} : E{{ next_episode.episode }}</p>
-                <p class="text-[11px] text-gray-400 truncate">{{ next_episode.series_name }}</p>
+                <h4 class="text-sm font-semibold text-white truncate drop-shadow">{{ next_episode.title }}</h4>
+                <p class="text-[11px] font-mono text-white/60 mt-0.5">S{{ next_episode.season }} : E{{ next_episode.episode }}</p>
+                <p class="text-[11px] text-zinc-400 truncate">{{ next_episode.series_name }}</p>
             </div>
         </div>
 
         <!-- Animated Progress Bar -->
-        <div class="w-full bg-gray-900 h-1 rounded-full overflow-hidden mt-3.5 border border-gray-800">
-            <div id="autoplay-progress-bar" class="bg-brand-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+        <div class="w-full bg-white/[0.08] h-1 rounded-full overflow-hidden mt-3.5">
+            <div id="autoplay-progress-bar" class="bg-white h-full w-full transition-all duration-1000 ease-linear"></div>
         </div>
 
         <div class="flex items-center gap-2.5 mt-3.5">
             <a id="autoplay-play-now" href="{{ next_episode.url }}{% if current_server %}?server={{ current_server }}{% endif %}" 
-               class="flex-1 bg-brand-500 hover:bg-red-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs text-center transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-1.5 active:scale-95">
-                <svg class="w-3.5 h-3.5 fill-white translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+               class="flex-1 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold py-2.5 px-4 rounded-full text-xs text-center transition flex items-center justify-center gap-1.5 active:scale-95">
+                <svg class="w-3.5 h-3.5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 <span>Play Now</span>
             </a>
             <button onclick="cancelAutoplay()" 
-                    class="px-4 py-2.5 bg-gray-900 hover:bg-gray-800 text-gray-300 hover:text-white font-bold rounded-xl text-xs transition border border-gray-700/80 active:scale-95">
+                    class="px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 hover:text-white font-medium rounded-full text-xs transition border border-white/[0.1] active:scale-95">
                 Cancel
             </button>
         </div>
@@ -934,7 +939,7 @@
         <div class="px-4 sm:px-5 pb-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_8px_#e50914]"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
                     <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Episode Switcher</span>
                 </div>
                 <h2 class="text-sm sm:text-base font-black text-white truncate mt-0.5">{{ media.name|default:title }}</h2>
@@ -959,7 +964,7 @@
                     hx-swap="innerHTML"
                     hx-indicator="#drawer-episodes-skeleton"
                     onclick="setDrawerSeasonTab(this)"
-                    class="drawer-season-pill flex-none px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer {% if ds.season_number == drawer_active_season %}bg-brand-500 border-brand-500 text-white shadow-md shadow-brand-500/20{% else %}bg-zinc-900/90 border-white/[0.08] text-zinc-400 hover:text-white hover:bg-zinc-800{% endif %}">
+                    class="drawer-season-pill flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer {% if ds.season_number == drawer_active_season %}bg-white border-white text-zinc-950{% else %}bg-white/[0.04] border-white/[0.08] text-zinc-400 hover:text-white hover:bg-white/[0.08]{% endif %}">
                 Season {{ ds.season_number }}
             </button>
             {% endfor %}
@@ -999,7 +1004,7 @@
                 <span class="truncate max-w-[150px] sm:max-w-[220px]">{{ title }}</span>
             </div>
             <div class="flex items-center gap-1.5">
-                <button type="button" onclick="togglePictureInPicture()" title="Restore Full Player (P)" class="p-1.5 bg-black/80 hover:bg-brand-500 text-white rounded-lg transition backdrop-blur-md cursor-pointer border border-white/10 shadow-lg active:scale-95" aria-label="Restore Full Player">
+                <button type="button" onclick="togglePictureInPicture()" title="Restore Full Player (P)" class="p-1.5 bg-black/80 hover:bg-white hover:text-zinc-950 text-white rounded-full transition backdrop-blur-md cursor-pointer border border-white/15 shadow-lg active:scale-95" aria-label="Restore Full Player">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                     </svg>
@@ -1061,9 +1066,9 @@
         <span class="text-[11px] font-black mt-1">+10s</span>
     </div>
 
-    <!-- Floating Cinema Keyboard HUD (Phase 3: 2-Second Dwell Indicator) -->
+    <!-- Floating Cinema Keyboard HUD (Minimalist frosted pill) -->
     <div id="player-keyboard-hud" 
-         class="fixed bottom-6 right-6 z-[2147483646] hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-950/92 border border-white/[0.08] text-zinc-300 text-[11px] font-mono shadow-2xl backdrop-blur-2xl pointer-events-none transition-all duration-300 transform opacity-0 translate-y-2 select-none">
+         class="fixed bottom-6 right-6 z-[2147483646] hidden sm:flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#09090b]/85 border border-white/[0.1] text-zinc-400 text-[11px] font-mono shadow-2xl backdrop-blur-2xl pointer-events-none transition-all duration-300 transform opacity-0 translate-y-2 select-none">
         <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-bold font-mono text-[10px] border border-white/10">Space</kbd> <span>Play</span></span>
         <span class="text-zinc-600 font-sans">•</span>
         <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-bold font-mono text-[10px] border border-white/10">F</kbd> <span>Cinema</span></span>
@@ -1095,14 +1100,14 @@
                     <span id="auto-switch-timer-badge" class="font-mono text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full shrink-0">3s</span>
                 </div>
                 <p class="text-xs text-gray-300 mt-1 leading-snug">
-                    <span id="auto-switch-current-name" class="font-bold text-white">Server {{ current_server|upper }}</span> is unresponsive. Switching to <span id="auto-switch-target-name" class="font-bold text-brand-400">{% if next_provider %}{{ next_provider.name }}{% else %}next server{% endif %}</span>...
+                    <span id="auto-switch-current-name" class="font-bold text-white">Server {{ current_server|upper }}</span> is unresponsive. Switching to <span id="auto-switch-target-name" class="font-bold text-white">{% if next_provider %}{{ next_provider.name }}{% else %}next server{% endif %}</span>...
                 </p>
                 <!-- Animated Progress Bar for 3-second countdown -->
-                <div class="w-full bg-gray-900 h-1 rounded-full overflow-hidden mt-2.5 border border-gray-800">
-                    <div id="auto-switch-progress-bar" class="bg-gradient-to-r from-amber-500 to-brand-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+                <div class="w-full bg-white/[0.08] h-1 rounded-full overflow-hidden mt-2.5">
+                    <div id="auto-switch-progress-bar" class="bg-white h-full w-full transition-all duration-1000 ease-linear"></div>
                 </div>
                 <div class="flex items-center gap-2 mt-3">
-                    <button id="auto-switch-now-btn" type="button" onclick="executeAutoSwitchNow()" class="flex-1 bg-brand-500 hover:bg-red-600 text-white font-bold py-1.5 px-3 rounded-xl text-xs transition shadow-lg shadow-brand-500/25 active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button id="auto-switch-now-btn" type="button" onclick="executeAutoSwitchNow()" class="flex-1 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold py-1.5 px-3 rounded-full text-xs transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
                         <svg class="w-3.5 h-3.5 fill-none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
                         </svg>
@@ -1131,7 +1136,7 @@
             <div class="flex items-center gap-3 mt-6" id="fallback-modal-actions">
                 {% if next_provider %}
                 <button id="fallback-switch-btn" onclick="switchServer('{{ next_provider.id }}', false)" 
-                        class="flex-1 bg-brand-500 hover:bg-red-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-brand-500/30">
+                        class="flex-1 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold py-2.5 px-4 rounded-full text-xs transition">
                     Switch to {{ next_provider.name }}
                 </button>
                 {% endif %}
@@ -1443,6 +1448,7 @@
                     if (!isAutoFailoverEnabled || autoSwitchPending || autoSwitchCancelled) return;
 
                     // Directly check native HTML5 Video.js player if active
+                    const videoEl = document.getElementById('filvora-player');
                     if (videoEl && typeof videojs !== 'undefined') {
                         try {
                             const p = videojs('filvora-player');
@@ -2085,12 +2091,12 @@
 
         function setDrawerSeasonTab(activeBtn) {
             document.querySelectorAll('.drawer-season-pill').forEach((btn) => {
-                btn.classList.remove('bg-brand-500', 'border-brand-500', 'text-white', 'shadow-md', 'shadow-brand-500/20');
-                btn.classList.add('bg-zinc-900/90', 'border-white/[0.08]', 'text-zinc-400', 'hover:text-white', 'hover:bg-zinc-800');
+                btn.classList.remove('bg-white', 'border-white', 'text-zinc-950', 'bg-brand-500', 'border-brand-500', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                btn.classList.add('bg-white/[0.04]', 'border-white/[0.08]', 'text-zinc-400', 'hover:text-white', 'hover:bg-white/[0.08]');
             });
             if (activeBtn) {
-                activeBtn.classList.remove('bg-zinc-900/90', 'border-white/[0.08]', 'text-zinc-400', 'hover:text-white', 'hover:bg-zinc-800');
-                activeBtn.classList.add('bg-brand-500', 'border-brand-500', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                activeBtn.classList.remove('bg-white/[0.04]', 'border-white/[0.08]', 'text-zinc-400', 'hover:text-white', 'hover:bg-white/[0.08]');
+                activeBtn.classList.add('bg-white', 'border-white', 'text-zinc-950');
             }
         }
 
@@ -2260,13 +2266,13 @@
 
             if (isTheaterMode) {
                 body.classList.add('theater-mode-active');
-                if (btn) btn.classList.add('bg-purple-900/60', 'border-purple-500/50');
-                if (icon) icon.classList.add('text-purple-300');
+                if (btn) btn.classList.add('bg-white/20', 'text-white');
+                if (icon) icon.classList.add('text-white');
                 if (typeof showToast === 'function') showToast('Theater Mode enabled (Press T or Esc to exit)');
             } else {
                 body.classList.remove('theater-mode-active');
-                if (btn) btn.classList.remove('bg-purple-900/60', 'border-purple-500/50');
-                if (icon) icon.classList.remove('text-purple-300');
+                if (btn) btn.classList.remove('bg-white/20', 'text-white');
+                if (icon) icon.classList.remove('text-white');
             }
         }
 
@@ -2356,7 +2362,7 @@
                             <p class="text-xs text-gray-400 leading-relaxed">Video is playing continuously in your floating mini-player in the bottom-right corner.</p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="togglePictureInPicture()" class="px-5 py-2.5 bg-brand-500 hover:bg-red-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-brand-500/25 transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+                            <button type="button" onclick="togglePictureInPicture()" class="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-full transition-all flex items-center gap-2 cursor-pointer active:scale-95">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                                 </svg>
