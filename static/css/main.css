@@ -550,6 +550,27 @@ main button.season-btn.bg-brand-500 span[class*="rounded-full"] {
     border-color: rgba(9, 9, 11, 0.1) !important;
 }
 
+/* Universal Theatrical Detail Backdrop Stage:
+   Full-bleed blurred ambient backdrop fills behind the floating navbar and
+   ultrawide edges, while sharp 16:9 key art feathers smoothly below the navbar
+   so top-edge heads (e.g. ensemble posters) are never chopped off. */
+.detail-backdrop-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 76%, transparent 100%);
+}
+@media (min-width: 768px) {
+    .detail-backdrop-mask {
+        -webkit-mask-image:
+            linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%),
+            linear-gradient(to bottom, transparent 0%, black 10%, black 76%, transparent 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+            linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%),
+            linear-gradient(to bottom, transparent 0%, black 10%, black 76%, transparent 100%);
+        mask-composite: intersect;
+    }
+}
+
 /* Calm Library Underline Tabs (Mockup Page 5 Parity) */
 .lib-tab-btn {
     background: transparent !important;
