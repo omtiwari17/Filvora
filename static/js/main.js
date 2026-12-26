@@ -163,7 +163,7 @@ function renderRecentSearches() {
     list.innerHTML = recents.map(term => `
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 hover:text-white hover:border-white/20 transition cursor-pointer group" onclick="selectRecentSearch('${term.replace(/'/g, "\\'")}')">
             <span>${term}</span>
-            <button type="button" onclick="removeRecentSearch('${term.replace(/'/g, "\\'")}', event)" class="text-zinc-500 hover:text-red-400 font-bold ml-0.5" title="Remove">&times;</button>
+            <button type="button" onclick="removeRecentSearch('${term.replace(/'/g, "\\'")}', event)" class="text-zinc-500 hover:text-white font-bold ml-0.5" title="Remove">&times;</button>
         </div>
     `).join('');
 }
@@ -174,7 +174,7 @@ function resetSpotlightPreview() {
     pane.innerHTML = `
         <div class="h-full flex flex-col justify-between p-3 text-center rounded-xl bg-zinc-900/40 border border-white/[0.04]">
             <div class="space-y-3 pt-6">
-                <div class="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mx-auto text-brand-500 shadow-lg shadow-brand-500/20">
+                <div class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center mx-auto text-zinc-200">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
@@ -552,10 +552,10 @@ function updateSpotlightPreview(itemEl) {
             <!-- Primary & Quick-Access Actions -->
             <div class="pt-2.5 border-t border-white/[0.06] space-y-2">
                 ${watchUrl ? `
-                    <a href="${escapeHtmlAttr(watchUrl)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs shadow-lg shadow-brand-500/25 transition active:scale-[0.98]">
-                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <a href="${escapeHtmlAttr(watchUrl)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs shadow-lg shadow-black/40 transition active:scale-[0.98]">
+                        <svg class="w-3.5 h-3.5 fill-zinc-950" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         <span>Stream Now</span>
-                        <kbd class="text-[9px] bg-red-800/60 text-white px-1 py-0.2 rounded font-sans ml-1">↵</kbd>
+                        <kbd class="text-[9px] bg-black/10 text-zinc-950 px-1 py-0.2 rounded font-sans ml-1">↵</kbd>
                     </a>
                 ` : ''}
 
@@ -587,7 +587,7 @@ function updateSpotlightPreview(itemEl) {
                             id="spotlight-trailer-btn"
                             onclick="openSpotlightTrailer('${normType}', '${escapeHtmlAttr(id)}', '${escapeHtmlAttr(title).replace(/'/g, "\\'")}');"
                             class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer">
-                        <svg class="w-3.5 h-3.5 text-brand-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-3.5 h-3.5 text-zinc-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span class="truncate">Trailer</span>
                     </button>
                 </div>
@@ -2208,9 +2208,9 @@ function setCatalogView(mode) {
     if (gridBtn && listBtn) {
         gridBtn.className = isList
             ? 'p-1.5 rounded-lg text-zinc-400 hover:text-white transition'
-            : 'p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm';
+            : 'p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm';
         listBtn.className = isList
-            ? 'p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm'
+            ? 'p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm'
             : 'p-1.5 rounded-lg text-zinc-400 hover:text-white transition';
     }
     try {
@@ -2401,14 +2401,14 @@ function initGuestWatchlist() {
         const icon = btn.querySelector('.guest-wl-icon');
         const label = btn.querySelector('.guest-wl-label');
         if (savedIds.has(String(id))) {
-            btn.classList.add('bg-brand-500', 'text-white', 'border-transparent', 'shadow-brand-500/20');
-            btn.classList.remove('bg-gray-900/90', 'border-gray-700');
+            btn.classList.add('bg-white', 'text-zinc-950', 'border-white');
+            btn.classList.remove('bg-gray-900/90', 'border-gray-700', 'text-white');
             if (icon) {
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />';
             }
             if (label) label.textContent = 'Saved In List';
         } else {
-            btn.classList.remove('bg-brand-500', 'border-transparent', 'shadow-brand-500/20');
+            btn.classList.remove('bg-white', 'text-zinc-950', 'border-white', 'bg-brand-500', 'border-transparent', 'shadow-brand-500/20');
             btn.classList.add('bg-gray-900/90', 'border-gray-700', 'text-white');
             if (icon) {
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />';

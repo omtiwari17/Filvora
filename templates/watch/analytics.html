@@ -80,20 +80,19 @@
     </div>
 
     <!-- Filvora Wrapped Interactive Banner -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-gray-900 to-black border border-brand-500/40 p-6 sm:p-10 mb-12 shadow-2xl">
-        <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-brand-500/10 blur-3xl pointer-events-none"></div>
+    <div class="relative overflow-hidden rounded-3xl bg-white/[0.04] border border-white/[0.08] p-6 sm:p-10 mb-12">
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div class="space-y-4 max-w-xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-500/40 text-brand-400 text-xs font-black uppercase tracking-wider">
-                    <svg class="w-3.5 h-3.5 text-brand-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.09 6.26L20.18 9.27l-5.09 3.9L16.18 20 12 16.27 7.82 20l1.09-6.83L3.82 9.27l6.09-1.01L12 2z" /></svg>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/[0.12] text-zinc-200 text-[11px] font-mono font-semibold uppercase tracking-wider">
+                    <svg class="w-3.5 h-3.5 text-zinc-200" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.09 6.26L20.18 9.27l-5.09 3.9L16.18 20 12 16.27 7.82 20l1.09-6.83L3.82 9.27l6.09-1.01L12 2z" /></svg>
                     <span>Filvora Wrapped 2026</span>
                 </div>
-                <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
                     Your Streaming Identity: <br>
                     <span class="text-white">{{ favorite_genre }} Aficionado</span>
                 </h2>
-                <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                    You've dedicated over <strong class="text-white">{{ total_hours }} hours</strong> exploring new cinematic worlds, with <strong class="text-brand-400">{{ most_watched_title }}</strong> leading your viewing record.
+                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                    You've dedicated over <strong class="text-white">{{ total_hours }} hours</strong> exploring new cinematic worlds, with <strong class="text-white">{{ most_watched_title }}</strong> leading your viewing record.
                 </p>
             </div>
 
@@ -116,7 +115,7 @@
         <div class="flex items-center justify-between mb-6">
             <div>
                 <h3 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
-                    <svg class="w-5 h-5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-5 h-5 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>Series & Season Playtime Breakdown</span>
@@ -137,13 +136,13 @@
                         <div class="w-12 h-16 rounded-xl bg-gray-800 border border-gray-700/80 flex items-center justify-center text-gray-500 font-bold text-base flex-none">TV</div>
                         {% endif %}
                         <div class="min-w-0">
-                            <a href="/series/{{ s.id }}/" class="text-base font-black text-white hover:text-brand-500 transition truncate block">{{ s.title }}</a>
+                            <a href="/series/{{ s.id }}/" class="text-base font-semibold text-white hover:text-zinc-300 transition truncate block">{{ s.title }}</a>
                             <p class="text-xs text-gray-400 mt-0.5">{{ s.total_episodes }} chapters watched</p>
                         </div>
                     </div>
                     <div class="text-right flex-none">
                         <span class="text-xs font-bold text-gray-400 block uppercase tracking-wider">Total Streamed</span>
-                        <span class="text-base sm:text-lg font-black text-brand-400 mt-0.5 block">{{ s.total_hours_formatted }}</span>
+                        <span class="text-base sm:text-lg font-mono font-bold tabular-nums text-white mt-0.5 block">{{ s.total_hours_formatted }}</span>
                     </div>
                 </div>
 

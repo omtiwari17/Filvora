@@ -395,7 +395,7 @@ button:focus-visible,
 [role="button"]:focus-visible,
 [onclick]:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.7), 0 0 0 4px rgba(3, 7, 18, 0.9);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 0 0 4px rgba(9, 9, 11, 0.9);
 }
 
 /* Theatrical Redesign (C + A Hybrid): Soft-Elevation Card Surface */
@@ -629,7 +629,7 @@ img.poster-fade.is-loaded {
 
 #watchlist-grid.is-list-view .watchlist-card:hover {
     transform: translateY(-2px) !important;
-    border-color: rgba(229, 9, 20, 0.5) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 #watchlist-grid.is-list-view .watchlist-poster-frame {
@@ -676,14 +676,16 @@ img.poster-fade.is-loaded {
     gap: 1rem !important;
     padding: 0.75rem !important;
     border-radius: 1rem !important;
-    background-color: rgba(24, 24, 27, 0.75) !important;
+    overflow: hidden !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 8px 20px -8px rgba(0, 0, 0, 0.6) !important;
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5) !important;
 }
 
 #catalog-grid.is-list-view .group\/card:hover {
     transform: translateY(-2px) !important;
-    border-color: rgba(229, 9, 20, 0.5) !important;
+    background-color: rgba(255, 255, 255, 0.065) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 #catalog-grid.is-list-view .aspect-\[2\/3\] {
@@ -693,12 +695,17 @@ img.poster-fade.is-loaded {
     flex-shrink: 0 !important;
 }
 
+#catalog-grid.is-list-view .aspect-\[2\/3\] > .opacity-0 {
+    display: none !important;
+}
+
 #catalog-grid.is-list-view .catalog-card-body {
     margin-top: 0 !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
     flex: 1 1 0% !important;
     min-width: 0 !important;
+    overflow: hidden !important;
 }
 
 #catalog-grid.is-list-view .catalog-list-rating {
@@ -718,6 +725,8 @@ img.poster-fade.is-loaded {
 
 #catalog-grid.is-list-view .catalog-list-actions {
     display: flex !important;
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
 }
 
 /* Phase 6: Shimmer Skeleton Placeholders */
@@ -755,8 +764,8 @@ img.poster-fade.is-loaded {
 /* Phase 2 & Revamp: Command-K Spotlight Active Item Highlight & Slim Scrollbars */
 .spotlight-item.spotlight-active {
     background-color: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
-    border-left: 3px solid #e50914 !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    border-left: 2px solid #ffffff !important;
     box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 .spotlight-item.spotlight-active .spotlight-action-hint {

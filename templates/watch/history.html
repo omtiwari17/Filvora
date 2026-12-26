@@ -81,7 +81,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {% for item in items %}
-                    <div class="history-item-card bg-gray-900/80 hover:bg-gray-900/95 border border-gray-800/80 hover:border-brand-500/50 rounded-2xl p-3.5 flex flex-col justify-between transition-all duration-200 shadow-md group relative gap-3">
+                    <div class="history-item-card bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-white/25 rounded-2xl p-3.5 flex flex-col justify-between transition-all duration-200 group relative gap-3">
                         <!-- Top Row: Thumbnail + Info -->
                         <div class="flex items-start gap-3">
                             <!-- Poster / Backdrop Thumbnail -->
@@ -97,7 +97,7 @@
                                 {% endif %}
                                 <!-- Play Overlay -->
                                 <a href="{{ item.watch_url }}" class="absolute inset-0 bg-black/40 hover:bg-black/20 flex items-center justify-center transition">
-                                    <div class="w-7 h-7 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-md transform group-hover:scale-110 transition-transform">
+                                    <div class="w-7 h-7 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-md transform group-hover:scale-105 transition-transform">
                                         <svg class="w-3.5 h-3.5 fill-white translate-x-0.5" viewBox="0 0 24 24">
                                             <path d="M8 5v14l11-7z"/>
                                         </svg>
@@ -108,7 +108,7 @@
                             <!-- Title & Sub label -->
                             <div class="flex-grow min-w-0">
                                 <div class="flex items-start justify-between gap-1">
-                                    <h4 class="text-xs sm:text-sm font-bold text-white truncate group-hover:text-brand-500 transition" title="{{ item.display_title }}">{{ item.display_title }}</h4>
+                                    <h4 class="text-xs sm:text-sm font-semibold text-zinc-100 truncate group-hover:text-white transition" title="{{ item.display_title }}">{{ item.display_title }}</h4>
                                     <!-- Remove Single Item -->
                                     <button hx-post="/progress/remove/" 
                                             hx-vals='{"progress_id": "{{ item.progress_id }}", "tmdb_id": "{{ item.id }}", "media_type": "{{ item.media_type }}", "season": "{{ item.season|default:'' }}", "episode": "{{ item.episode|default:'' }}"}'
@@ -195,14 +195,14 @@
                     <!-- Hover Play Overlay -->
                     <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/60 to-black/30 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5">
                         <div class="flex items-center justify-end z-20">
-                            <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded shadow {% if item.media_type == 'movie' %}bg-blue-500/30 text-blue-400 border border-blue-500/40{% else %}bg-purple-500/30 text-purple-400 border border-purple-500/40{% endif %}">
+                            <span class="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-black/75 text-zinc-200 border border-white/15">
                                 {{ item.sub_label }}
                             </span>
                         </div>
 
                         <!-- Center Play Button -->
                         <div class="flex items-center justify-center z-20 my-auto">
-                            <a href="{{ item.watch_url }}" class="w-12 h-12 rounded-full bg-brand-500 hover:bg-red-600 text-white flex items-center justify-center shadow-2xl shadow-brand-500/50 hover:scale-110 active:scale-95 transition-transform" title="Play">
+                            <a href="{{ item.watch_url }}" class="w-12 h-12 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shadow-2xl shadow-black/50 hover:scale-105 active:scale-95 transition-transform" title="Play">
                                 <svg class="w-5 h-5 fill-white translate-x-0.5" viewBox="0 0 24 24">
                                     <path d="M8 5v14l11-7z"/>
                                 </svg>
@@ -222,7 +222,7 @@
 
                 <!-- Meta & Star Control Below Card -->
                 <div class="mt-2.5 px-0.5 space-y-1">
-                    <a href="{{ item.detail_url }}" class="text-xs sm:text-sm font-bold text-white truncate block hover:text-brand-500 transition">{{ item.display_title }}</a>
+                    <a href="{{ item.detail_url }}" class="text-xs sm:text-sm font-semibold text-zinc-100 truncate block hover:text-white transition">{{ item.display_title }}</a>
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] uppercase font-bold text-gray-400">{{ item.sub_label }}</span>
                     </div>

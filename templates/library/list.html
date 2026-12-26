@@ -92,13 +92,13 @@
                    id="watchlist-search" 
                    oninput="applyWatchlistFilters()" 
                    placeholder="Filter saved titles..." 
-                   class="w-full bg-gray-950/90 border border-gray-700/80 focus:border-brand-500 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-500/50 transition">
+                   class="w-full bg-gray-950/90 border border-gray-700/80 focus:border-white/30 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/30 transition">
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
             <!-- Media Type Filter Pills -->
             <div class="flex items-center gap-1 bg-gray-950/90 p-1 rounded-xl border border-gray-800">
-                <button onclick="setWatchlistType('all')" class="type-filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-500 transition shadow-sm" data-type="all">All</button>
+                <button onclick="setWatchlistType('all')" class="type-filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-950 bg-white transition shadow-sm" data-type="all">All</button>
                 <button onclick="setWatchlistType('movie')" class="type-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition" data-type="movie">Movies</button>
                 <button onclick="setWatchlistType('tv')" class="type-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition" data-type="tv">Series</button>
             </div>
@@ -106,7 +106,7 @@
             <!-- Star Rating Filter Dropdown -->
             <select id="watchlist-rating-filter" 
                     onchange="applyWatchlistFilters()" 
-                    class="bg-gray-950/90 border border-gray-700/80 text-gray-300 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500 cursor-pointer">
+                    class="bg-gray-950/90 border border-gray-700/80 text-gray-300 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-white/30 cursor-pointer">
                 <option value="all">All Ratings</option>
                 <option value="rated">Any Rated (1-5)</option>
                 <option value="5">5 Stars</option>
@@ -118,7 +118,7 @@
             <!-- Sort By Dropdown -->
             <select id="watchlist-sort" 
                     onchange="applyWatchlistFilters()" 
-                    class="bg-gray-950/90 border border-gray-700/80 text-gray-300 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500 cursor-pointer">
+                    class="bg-gray-950/90 border border-gray-700/80 text-gray-300 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-white/30 cursor-pointer">
                 <option value="default">Recently Added</option>
                 <option value="release_desc">Release Date (Newest)</option>
                 <option value="release_asc">Release Date (Oldest)</option>
@@ -135,7 +135,7 @@
                         onclick="setWatchlistView('grid')"
                         title="Poster Grid View"
                         aria-label="Poster Grid View"
-                        class="p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm">
+                        class="p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                     </svg>
@@ -221,7 +221,7 @@
                         hx-swap="outerHTML swap:300ms"
                         onclick="event.preventDefault(); event.stopPropagation();"
                         title="Remove from My List"
-                        class="sm:hidden absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-black/80 hover:bg-brand-500 text-gray-300 hover:text-white border border-gray-700/80 flex items-center justify-center shadow-lg active:scale-90 transition">
+                        class="sm:hidden absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-black/80 hover:bg-white text-zinc-300 hover:text-zinc-950 border border-white/15 flex items-center justify-center shadow-lg active:scale-90 transition">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -231,7 +231,7 @@
                 <div class="watchlist-hover-overlay absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/75 to-black/40 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5">
                     <div class="flex items-center justify-between z-20">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded shadow {% if item.media_type == 'movie' %}bg-blue-500/30 text-blue-400 border border-blue-500/40{% else %}bg-purple-500/30 text-purple-400 border border-purple-500/40{% endif %}">
+                            <span class="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-black/75 text-zinc-200 border border-white/15">
                                 {{ item.media_type|default:'movie' }}
                             </span>
                             <span class="border border-gray-600/80 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-bold text-gray-200">
@@ -246,7 +246,7 @@
                                 hx-swap="outerHTML swap:300ms"
                                 onclick="event.preventDefault(); event.stopPropagation();"
                                 title="Remove from My List"
-                                class="w-7 h-7 rounded-full bg-black/80 hover:bg-brand-500 text-gray-300 hover:text-white border border-gray-700 hover:border-brand-500 transition-all flex items-center justify-center shadow-lg">
+                                class="w-7 h-7 rounded-full bg-black/80 hover:bg-white text-zinc-300 hover:text-zinc-950 border border-white/15 hover:border-white transition-all flex items-center justify-center shadow-lg">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -257,7 +257,7 @@
                     <a href="{% if item.media_type == 'movie' %}/watch/movie/{{ item.id }}/{% else %}/watch/tv/{{ item.id }}/1/1/{% endif %}" 
                        onclick="event.stopPropagation();"
                        class="flex-grow flex items-center justify-center my-auto group/centerplay" title="Play">
-                        <div class="w-12 h-12 rounded-full bg-brand-500 text-white shadow-2xl shadow-brand-500/50 flex items-center justify-center transform group-hover/centerplay:scale-110 hover:bg-red-600 transition duration-200">
+                        <div class="w-12 h-12 rounded-full bg-white text-zinc-950 shadow-2xl shadow-black/50 flex items-center justify-center transform group-hover/centerplay:scale-105 hover:bg-zinc-200 transition duration-200">
                             <svg class="w-6 h-6 fill-white translate-x-0.5" viewBox="0 0 24 24">
                                 <path d="M8 5v14l11-7z"/>
                             </svg>
@@ -288,7 +288,7 @@
                 </div>
             </div>
             <div class="watchlist-card-body mt-2 px-1 space-y-1">
-                <a href="{% if item.media_type == 'movie' %}/movies/{{ item.id }}/{% else %}/series/{{ item.id }}/{% endif %}" class="text-xs sm:text-sm font-bold text-white truncate block hover:text-brand-500 transition">{{ item.display_title }}</a>
+                <a href="{% if item.media_type == 'movie' %}/movies/{{ item.id }}/{% else %}/series/{{ item.id }}/{% endif %}" class="text-xs sm:text-sm font-semibold text-zinc-100 truncate block hover:text-white transition">{{ item.display_title }}</a>
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="text-[10px] uppercase font-bold text-gray-400">{{ item.media_type|default:'movie' }}</span>
@@ -313,7 +313,7 @@
                 <a href="{% if item.media_type == 'movie' %}/watch/movie/{{ item.id }}/{% else %}/watch/tv/{{ item.id }}/1/1/{% endif %}"
                    onclick="event.stopPropagation();"
                    title="Play Now"
-                   class="w-9 h-9 rounded-xl bg-brand-500 hover:bg-red-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/20 active:scale-95 transition">
+                   class="w-9 h-9 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shadow-lg active:scale-95 transition">
                     <svg class="w-4 h-4 fill-white translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 </a>
                 <button type="button"
@@ -434,7 +434,7 @@
             <div class="rounded-2xl bg-gray-900/90 border border-gray-800/90 p-5 shadow-xl flex flex-col justify-between space-y-4">
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-[10px] font-bold border border-purple-500/30">Playlist</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 text-[10px] font-mono border border-white/[0.1]">Playlist</span>
                         <span class="text-xs text-gray-400 font-bold">{{ col.items.count }} items</span>
                     </div>
                     <h3 class="text-base font-bold text-white">{{ col.name }}</h3>
@@ -454,7 +454,7 @@
         </div>
         {% else %}
         <div class="text-center py-20 bg-gray-900/40 rounded-3xl border border-gray-800/80 p-8 max-w-xl mx-auto">
-            <div class="w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto mb-4 text-purple-400">
+            <div class="w-16 h-16 rounded-full bg-white/[0.06] border border-white/[0.1] flex items-center justify-center mx-auto mb-4 text-zinc-300">
                 <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
@@ -475,7 +475,7 @@
         {% if favorite_people %}
         <div id="favorite-actors-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4 md:gap-6">
             {% for fav in favorite_people %}
-            <div id="fav-actor-card-{{ fav.person_id }}" class="group relative bg-gray-900/70 border border-gray-800/80 hover:border-gray-700 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/10 hover:-translate-y-1 flex flex-col">
+            <div id="fav-actor-card-{{ fav.person_id }}" class="group relative bg-white/[0.04] border border-white/[0.08] hover:border-white/25 rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 flex flex-col">
                 <!-- Portrait Image Container with link -->
                 <a href="/person/{{ fav.person_id }}/" class="relative block w-full aspect-[2/3] overflow-hidden bg-gray-950">
                     {% if fav.profile_path %}
@@ -496,7 +496,7 @@
 
                     <!-- Department Pill Top Left -->
                     <div class="absolute top-2 left-2">
-                        <span class="bg-gray-950/80 backdrop-blur-md text-brand-400 border border-brand-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+                        <span class="bg-black/80 backdrop-blur-md text-zinc-200 border border-white/15 text-[10px] font-mono font-medium px-2 py-0.5 rounded-md shadow-sm">
                             {{ fav.known_for_department|default:"Acting" }}
                         </span>
                     </div>
@@ -515,7 +515,7 @@
                 <!-- Actor Info Card Footer -->
                 <div class="p-3 flex flex-col flex-grow justify-between gap-2">
                     <div>
-                        <a href="/person/{{ fav.person_id }}/" class="text-sm font-black text-white hover:text-brand-400 transition-colors line-clamp-1">
+                        <a href="/person/{{ fav.person_id }}/" class="text-sm font-semibold text-white hover:text-zinc-300 transition-colors line-clamp-1">
                             {{ fav.name }}
                         </a>
                         <p class="text-[11px] text-gray-400 mt-0.5">
@@ -523,7 +523,7 @@
                         </p>
                     </div>
 
-                    <a href="/person/{{ fav.person_id }}/" class="w-full py-1.5 px-2.5 rounded-xl bg-gray-800/80 hover:bg-brand-500 text-gray-300 hover:text-white text-xs font-bold text-center transition flex items-center justify-center gap-1.5 border border-gray-700/60 hover:border-transparent">
+                    <a href="/person/{{ fav.person_id }}/" class="w-full py-1.5 px-2.5 rounded-xl bg-white/[0.06] hover:bg-white text-zinc-200 hover:text-zinc-950 text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 border border-white/[0.08] hover:border-white">
                         <span>Filmography</span>
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -568,11 +568,11 @@
             {% csrf_token %}
             <div>
                 <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Collection Name</label>
-                <input type="text" name="name" required placeholder="e.g. Weekend Sci-Fi Marathon" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500">
+                <input type="text" name="name" required placeholder="e.g. Weekend Sci-Fi Marathon" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
             </div>
             <div>
                 <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Description (Optional)</label>
-                <textarea name="description" rows="2" placeholder="e.g. Best mind-bending films to binge" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500"></textarea>
+                <textarea name="description" rows="2" placeholder="e.g. Best mind-bending films to binge" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30"></textarea>
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('new-collection-modal').classList.add('hidden')" class="px-5 py-2.5 text-xs font-bold text-gray-400 hover:text-white">Cancel</button>
@@ -589,10 +589,10 @@ function setWatchlistType(type) {
     currentWatchlistType = type;
     document.querySelectorAll('.type-filter-btn').forEach(btn => {
         if (btn.getAttribute('data-type') === type) {
-            btn.classList.add('bg-brand-500', 'text-white');
+            btn.classList.add('bg-white', 'text-zinc-950');
             btn.classList.remove('text-gray-400');
         } else {
-            btn.classList.remove('bg-brand-500', 'text-white');
+            btn.classList.remove('bg-white', 'text-zinc-950', 'bg-brand-500', 'text-white');
             btn.classList.add('text-gray-400');
         }
     });
@@ -691,9 +691,9 @@ function setWatchlistView(mode) {
     if (gridBtn && listBtn) {
         gridBtn.className = isList
             ? 'p-1.5 rounded-lg text-gray-400 hover:text-white transition'
-            : 'p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm';
+            : 'p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm';
         listBtn.className = isList
-            ? 'p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm'
+            ? 'p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm'
             : 'p-1.5 rounded-lg text-gray-400 hover:text-white transition';
     }
     try { localStorage.setItem('filvora_watchlist_view', isList ? 'list' : 'grid'); } catch (e) {}
