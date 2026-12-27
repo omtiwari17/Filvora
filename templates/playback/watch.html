@@ -2755,13 +2755,16 @@
                 if (now - lastBeaconTime < 8000) return;
                 lastBeaconTime = now;
 
+                const parsedTmdbId = parseInt(tmdbId, 10);
+                if (!parsedTmdbId || Number.isNaN(parsedTmdbId)) return;
+
                 const payload = JSON.stringify({
-                    tmdb_id: tmdbId,
+                    tmdb_id: parsedTmdbId,
                     media_type: mediaType,
                     position: Math.round(currentSecs),
                     duration: Math.round(totalSecs || 7200),
-                    season: seasonNum,
-                    episode: episodeNum
+                    season: seasonNum !== '' && seasonNum != null ? parseInt(seasonNum, 10) : null,
+                    episode: episodeNum !== '' && episodeNum != null ? parseInt(episodeNum, 10) : null
                 });
 
                 if (navigator.sendBeacon) {

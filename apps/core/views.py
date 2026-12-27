@@ -1,6 +1,9 @@
 import concurrent.futures
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
+from django.utils.html import escape
+from django.utils.decorators import method_decorator
+from django.contrib.admin.views.decorators import staff_member_required
 from django.views.generic import TemplateView
 from django.middleware.csrf import rotate_token
 from apps.tmdb.client import TMDBClient
@@ -330,6 +333,7 @@ def _read_latest_filvora_log(lines=60):
     return "Server is actively running. (filvora.log is clean or running in direct console mode)."
 
 
+@method_decorator(staff_member_required(login_url='/accounts/login/'), name='dispatch')
 class ServerHubView(TemplateView):
     """Secret Phone Server Access and Monitoring Hub."""
     template_name = 'core/server_hub.html'
@@ -351,12 +355,14 @@ class ServerHubView(TemplateView):
         return context
 
 
+@staff_member_required(login_url='/accounts/login/')
 def server_hub_log(request):
     """HTMX real-time polling endpoint for live server log streaming."""
-    log_text = _read_latest_filvora_log(50)
-    return HttpResponse(f"<pre class='font-mono text-xs text-emerald-400 whitespace-pre-wrap leading-relaxed select-text'>{log_text}</pre>")
+    log_text = escape(_read_latest_filvora_log(50))
+    return HttpResponse(f"<pre class='font-mono text-xs text-zinc-300 whitespace-pre-wrap leading-relaxed select-text'>{log_text}</pre>")
 
 
+@staff_member_required(login_url='/accounts/login/')
 def phone_server_access_view(request):
     """Direct secret view serving Phone Server Access.html from project root."""
     from pathlib import Path

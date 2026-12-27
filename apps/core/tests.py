@@ -656,9 +656,16 @@ class AdminDashboardTestCase(TestCase):
         res = self.client.get('/')
         self.assertEqual(res.status_code, 200)
         html = res.content.decode('utf-8')
-        self.assertIn('hover:-translate-y-1.5', html)
+        self.assertIn('group-hover/card:scale-105', html)
         self.assertIn('card-surface-specular', html)
         self.assertIn('poster-fade', html)
+
+    def test_server_management_routes_require_staff(self):
+        """Ensures /server-hub/, /server-hub/log/, and /server-access/ are never exposed to unauthenticated guests."""
+        for route in ('/server-hub/', '/server-hub/log/', '/server-access/', '/phone-server/'):
+            res = self.client.get(route)
+            self.assertEqual(res.status_code, 302, f'{route} should redirect unauthenticated guests')
+            self.assertIn('/accounts/login/', res.url)
 
     def test_phase3_mobile_card_quick_sheet(self):
         """Verifies Phase 3 UI polish: shared mobile quick-action bottom sheet and card triggers."""

@@ -295,9 +295,10 @@
     <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 border-b border-white/[0.06]">
         <div class="flex items-center gap-2">
             <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">
-                {% if selected_category == 'top_rated' %}Top Rated Movies
+                {% if active_genres_info %}{% for g in active_genres_info %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %} {% endif %}{% if selected_category == 'top_rated' %}Top Rated Movies
                 {% elif selected_category == 'upcoming' %}Upcoming Theatrical Releases
                 {% elif selected_category == 'now_playing' %}In Theaters &amp; Fresh OTT
+                {% elif active_genres_info %}Movies
                 {% else %}Popular Movies{% endif %}
             </h2>
             <span class="text-[11px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/[0.08] px-2 py-0.5 rounded-full font-semibold">Page {{ pagination.current_page }}</span>
@@ -336,10 +337,10 @@
     </div>
 
     <!-- Pagination Controls -->
-    <div class="flex items-center justify-center gap-2 pt-6 border-t border-gray-800/80">
+    <div class="flex items-center justify-center gap-2 pt-6 border-t border-white/[0.06]">
         {% if pagination.has_prev %}
         <a href="?page={{ pagination.prev_page }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_duration %}&duration={{ selected_duration }}{% endif %}{% if selected_decade %}&decade={{ selected_decade }}{% endif %}{% if selected_audience and selected_audience != 'all' %}&audience={{ selected_audience }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
-           class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-bold text-gray-300 hover:text-white border border-gray-800 transition">
+           class="px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-xs font-mono font-medium text-zinc-300 hover:text-white border border-white/[0.08] transition">
             &larr; Previous
         </a>
         {% endif %}
@@ -353,7 +354,7 @@
 
         {% if pagination.has_next %}
         <a href="?page={{ pagination.next_page }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_duration %}&duration={{ selected_duration }}{% endif %}{% if selected_decade %}&decade={{ selected_decade }}{% endif %}{% if selected_audience and selected_audience != 'all' %}&audience={{ selected_audience }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
-           class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-bold text-gray-300 hover:text-white border border-gray-800 transition">
+           class="px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-xs font-mono font-medium text-zinc-300 hover:text-white border border-white/[0.08] transition">
             Next &rarr;
         </a>
         {% endif %}
