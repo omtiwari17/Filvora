@@ -494,7 +494,7 @@ class UserRatingTestCase(TestCase):
         content = res.content.decode('utf-8')
         self.assertIn('card-watch-btn-movie-550', content)
         self.assertIn('Watched (Click to unmark)', content)
-        self.assertIn('bg-emerald-600', content)
+        self.assertIn('bg-white text-zinc-950', content)
 
     def test_toggle_watched_htmx_detail_variant(self):
         """Verifies HTMX detail variant returns detail_watch_button with text badge."""
@@ -508,7 +508,7 @@ class UserRatingTestCase(TestCase):
         content = res.content.decode('utf-8')
         self.assertIn('detail-watch-btn-550', content)
         self.assertIn('Watched', content)
-        self.assertIn('bg-emerald-600', content)
+        self.assertIn('bg-white text-zinc-950', content)
 
     def test_rate_content_card_variant_htmx(self):
         """Verifies rating content with variant='card' returns card_rating_button with score badge."""
@@ -522,7 +522,7 @@ class UserRatingTestCase(TestCase):
         content = res.content.decode('utf-8')
         self.assertIn('card-rate-movie-550', content)
         self.assertIn('Your rating: 5/5', content)
-        self.assertIn('text-yellow-400', content)
+        self.assertIn('text-amber-300', content)
 
     def test_remove_rating_card_variant_htmx(self):
         """Verifies removing rating with variant='card' returns unrated card_rating_button."""

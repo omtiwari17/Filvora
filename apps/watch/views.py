@@ -15,17 +15,23 @@ def save_progress(request):
         return HttpResponseBadRequest("POST required")
 
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
+        if request.content_type and 'application/json' in request.content_type:
+            raw_body = request.body.decode('utf-8', errors='ignore').strip()
+            data = json.loads(raw_body) if raw_body else {}
         else:
             data = request.POST
 
+        if not isinstance(data, dict) or data.get('tmdb_id') in (None, '', 'null', 'undefined'):
+            return JsonResponse({'status': 'ignored', 'message': 'Missing tmdb_id'})
+
         tmdb_id = int(data.get('tmdb_id'))
         media_type = data.get('media_type', 'movie')
-        position_seconds = float(data.get('position', 0))
-        duration_seconds = float(data.get('duration', 0))
-        season = int(data.get('season')) if data.get('season') else None
-        episode = int(data.get('episode')) if data.get('episode') else None
+        position_seconds = float(data.get('position') or 0)
+        duration_seconds = float(data.get('duration') or 0)
+        raw_season = data.get('season')
+        raw_episode = data.get('episode')
+        season = int(raw_season) if raw_season not in (None, '', 'null', 'undefined') else None
+        episode = int(raw_episode) if raw_episode not in (None, '', 'null', 'undefined') else None
 
         # Determine if video is completed (e.g. >90% watched or <=30s remaining)
         completed = False

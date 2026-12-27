@@ -45,11 +45,11 @@
                         <span class="text-[11px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
                             {{ parts|length }} Chapters • {{ release_span }}
                         </span>
-                        <span class="text-[11px] font-mono text-amber-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full flex items-center gap-1">
-                            <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20">
+                        <span class="text-[11px] font-mono text-zinc-100 bg-white/[0.06] border border-white/[0.1] px-2.5 py-1 rounded-full flex items-center gap-1 tabular-nums">
+                            <svg class="w-3 h-3 fill-amber-300/90" viewBox="0 0 20 20">
                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                             </svg>
-                            ★ {{ avg_vote }} TMDB
+                            {{ avg_vote }} TMDB
                         </span>
                     </div>
 
@@ -85,7 +85,7 @@
                         </div>
                         <div class="flex items-center gap-1.5">
                             {% for p in parts %}
-                            <div class="h-2 rounded-full flex-1 transition-all duration-300 {% if p.is_watched %}bg-emerald-500 shadow-[0_0_6px_rgba(52,211,153,0.8)]{% else %}bg-zinc-800{% endif %}"
+                            <div class="h-1.5 rounded-full flex-1 transition-all duration-300 {% if p.is_watched %}bg-white{% else %}bg-white/15{% endif %}"
                                  title="Chapter {{ p.franchise_order }}: {{ p.title }}{% if p.is_watched %} (Watched){% endif %}"></div>
                             {% endfor %}
                         </div>
@@ -160,8 +160,19 @@
             <!-- Chapters Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {% for part in parts %}
-                <div class="bg-zinc-900/60 hover:bg-zinc-800/60 border {% if part.is_watched %}border-emerald-500/40{% else %}border-white/[0.08]{% endif %} hover:border-zinc-700/80 rounded-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden transition-all duration-200 group flex flex-col justify-between"
+                <div class="bg-white/[0.02] hover:bg-white/[0.05] border {% if part.is_watched %}border-white/25{% else %}border-white/[0.08]{% endif %} hover:border-white/20 rounded-2xl overflow-hidden transition-all duration-200 group flex flex-col justify-between"
                      data-card-url="/movies/{{ part.id }}/"
+                     data-tmdb-id="{{ part.id }}"
+                     data-media-type="movie"
+                     data-title="{{ part.title|escape }}"
+                     data-year="{{ part.release_year }}"
+                     data-rating="{{ part.vote_average|floatformat:1 }}"
+                     data-age-rating="{{ part.age_rating|default:'PG-13' }}"
+                     data-overview="{{ part.overview|default:''|escape }}"
+                     data-poster="{% if part.poster_path %}https://image.tmdb.org/t/p/w500{{ part.poster_path }}{% endif %}"
+                     data-backdrop="{% if part.backdrop_path %}https://image.tmdb.org/t/p/w780{{ part.backdrop_path }}{% endif %}"
+                     data-watch-url="/watch/movie/{{ part.id }}/"
+                     data-detail-url="/movies/{{ part.id }}/"
                      tabindex="0">
 
                     <!-- Poster & Overlay Badges -->
@@ -188,22 +199,25 @@
 
                         <!-- Top-Right Watched Status Badge -->
                         {% if part.is_watched %}
-                        <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 bg-emerald-950/90 backdrop-blur-md text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold shadow-sm">
-                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                        <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 bg-[#09090b]/75 backdrop-blur-md text-zinc-100 border border-white/15 px-2 py-0.5 rounded-full text-[10px] font-medium">
+                            <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                             </svg>
                             <span>Seen</span>
                         </div>
                         {% endif %}
 
                         <!-- Bottom Meta Row on Poster -->
-                        <div class="absolute bottom-2 left-2.5 right-2.5 z-10 flex items-center justify-between text-[11px] font-mono text-zinc-300">
-                            <span class="bg-black/75 px-1.5 py-0.5 rounded border border-white/10">{{ part.release_year }}</span>
+                        <div class="absolute bottom-2 left-2.5 right-2.5 z-10 flex items-center justify-between text-[10px] font-mono text-zinc-200">
+                            <span class="bg-[#09090b]/65 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/10 tabular-nums">{{ part.release_year }}</span>
                             {% if part.age_rating %}
-                            <span class="bg-black/75 px-1.5 py-0.5 rounded border border-white/10">{{ part.age_rating }}</span>
+                            <span class="bg-[#09090b]/65 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/10">{{ part.age_rating }}</span>
                             {% endif %}
-                            <span class="bg-black/75 text-amber-400 px-1.5 py-0.5 rounded border border-white/10 flex items-center gap-1 font-bold">
-                                ★ {{ part.vote_average|floatformat:1 }}
+                            <span class="bg-[#09090b]/65 backdrop-blur-md text-zinc-100 px-1.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1 font-medium tabular-nums">
+                                <svg class="w-2.5 h-2.5 fill-amber-300/90" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                                {{ part.vote_average|floatformat:1 }}
                             </span>
                         </div>
                     </div>
@@ -230,9 +244,9 @@
                                 <span>Stream</span>
                             </a>
                             <button type="button" 
-                                    onclick="openQuickPeekModal({{ part.id }}, 'movie');" 
+                                    onclick="event.preventDefault(); event.stopPropagation(); openQuickPeek(this.closest('[data-tmdb-id]'));" 
                                     title="Quick Preview (Space)" 
-                                    class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold border border-white/10 transition-colors">
+                                    class="px-2.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 hover:text-white text-xs font-medium border border-white/[0.1] transition-colors">
                                 Peek
                             </button>
                             <a href="/movies/{{ part.id }}/" 
