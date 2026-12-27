@@ -1,4 +1,4 @@
-# 🎬 Filvora v2.4 — Next-Gen Cinema & Series Streaming Engine
+# Filvora v3.0 — Theatrical Cinema & Series Streaming Engine
 
 [![Django](https://img.shields.io/badge/Django-5.2+-092e20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4+-38bdf8?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
@@ -7,7 +7,19 @@
 [![Video.js](https://img.shields.io/badge/Video.js-Player-ff0000?style=for-the-badge&logo=video.js&logoColor=white)](https://videojs.com/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-purple?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 
-**Filvora v2.4** is a complete, production-grade cinematic movie and TV series streaming application. Built on **Django 5.2**, **Tailwind CSS**, and **HTMX**, Filvora delivers real-time TMDB metadata, custom timestamp scene bookmarks with personal notes, player sleep timer & theater mode ambient dimming, Picture-in-Picture (PiP), official franchise saga universe rails, official 4K/HD trailer modals, director/creator filmographies, official age certifications, user ratings & affinity personalization engine, multi-server online playback (VidLink, VidFast 4K, AutoEmbed, VidSrc, 2Embed, NontonGo), multi-tab watch history, multi-profile user switching with Kids safety mode, season-wise viewing insights (Filvora Wrapped), and Progressive Web App (PWA) installation.
+**Filvora v3.0** is a production-grade cinematic movie and TV series streaming application built on **Django 5.2**, **Tailwind CSS**, and **HTMX**. Version 3.0 introduces a complete theatrical monochrome redesign (deep graphite `#09090b`, `Instrument Serif` Trending Programme numerals, full-screen `100svh` Home hero carousel, edge-to-edge `16:9` Movie/Series detail heroes, a minimal frosted cinema video player, unified monochrome mobile bottom navigation, and a redesigned monochrome favicon/PWA icon suite) on top of real-time TMDB metadata, Franchise & Collections Hub, Cast & Crew filmography rails, Command-K Spotlight Omnibar, multi-server online playback, multi-profile user switching with Kids safety mode, viewing analytics (Filvora Wrapped), and PWA installation.
+
+---
+
+## What's New in v3.0 (Theatrical Redesign)
+
+- **Theatrical Monochrome Design System**: Deep graphite `#09090b` canvas, airy floating text-only navbar, borderless translucent surfaces, crisp white pill primary CTAs, and site-wide removal of legacy red/purple/cyan hover accents across 35+ templates.
+- **Full-Screen Home Hero (`100svh`) & Trending Programme**: `object-cover object-top` hero framing with bottom-right `<` / `>` arrows paired with progress dots, adaptive long-title scaling (`>26` chars, no truncation), and outlined `Instrument Serif` numerals on the **Trending Programme** rail.
+- **Edge-to-Edge Detail Heroes & Editorial Layout**: Full-screen `16:9`-proportioned Movie and Series detail heroes with clean viewport capping (`pb-12 sm:pb-16`) and a dedicated 12-column **Storyline (8 cols) + Details aside (4 cols)** section below the fold.
+- **Minimal Cinema Video Player**: Replaces cluttered colored pills with calm frosted controls (`VIDLINK` dropdown, compact quick-swap, white `Next` pill, `Episodes` pill) plus a single unified frosted glass utility capsule (`My List`, `Bookmark`, `Sleep`, `Glow`, `Theater`, `PiP`, `Fullscreen`), refreshed Episode Drawer, and a `videoEl` watchdog bug fix.
+- **Unified Mobile Experience (`390×844`)**: Single monochrome glassmorphic bottom navigation dock (`base.html`), responsive poster framing below the mobile navbar, wrapped Compact Detail List View actions, and mobile-safe player controls.
+- **Monochrome Favicon & PWA Icon Suite**: Rewritten geometric `F` mark in deep graphite across `favicon.svg`, `safari-pinned-tab.svg`, `favicon.ico`, Apple touch icons, maskable PWA icons, Windows tiles, and `manifest.json` (`theme-color: #09090b`, `?v=2`).
+- **Additional v2.5–v3.0 Features Included**: **Command-K Spotlight Omnibar**, **Spacebar Quick Peek Modal**, **Grid/List Catalog Switcher**, **Runtime Duration & Release Decade Filter Chips**, **Franchise & Collections Hub (`/collections/`)** (with repaired TMDB IDs for *Dune*, *Planet of the Apes*, *Captain America*, and *Hunger Games*), **Cast & Crew Filmography Quick-Filter Rails (`/person/<id>/`)**, **Guest-to-Account Watch History & Library Bridge**, and **Distraction-Free Auth Header**.
 
 ---
 
@@ -183,9 +195,9 @@ Once setup is complete, you never need to activate the venv manually again:
 
 ### 4. Running Automated Tests
 
-Run the full automated test suite (**122 tests** across all 7 active production apps, 100% passing):
+Run the full automated test suite (**246 tests** across all 7 active production apps — 245/246 passing, 99.6%; 1 pre-existing live-TMDB drift in `test_tmkoc_series_detail_and_season_episodes` where live TMDB returns 50 chunked seasons instead of 49):
 ```powershell
-.\venv\Scripts\python.exe run_all_tests.py
+.\venv\Scripts\python.exe run_all_tests.py --fast
 
 # Or via Django test runner
 .\venv\Scripts\python.exe manage.py test apps.core apps.catalog apps.playback apps.library apps.watch apps.tmdb apps.accounts
@@ -219,7 +231,9 @@ Run the full automated test suite (**122 tests** across all 7 active production 
 | `/movies/<id>/`| `movie_detail` | `apps.catalog` | Movie synopsis, cast, age rating, recommendations, ratings & one-click streaming |
 | `/series/` | `series_browse` | `apps.catalog` | TV Series catalog grid (24 titles per page) |
 | `/series/<id>/`| `series_detail` | `apps.catalog` | Series synopsis, season playtime badges, episode list & star ratings |
-| `/person/<id>/`| `person_detail` | `apps.catalog` | Actor biography & combined filmography |
+| `/collections/`| `collections_hub` | `apps.catalog` | Curated Franchise & Collections Hub with watch progress, filters & sorting |
+| `/collections/<id>/`| `collection_detail` | `apps.catalog` | Franchise timeline, batch actions (mark saga watched/rate/add), Up Next |
+| `/person/<id>/`| `person_detail` | `apps.catalog` | Actor biography, role-aware quick-filter rails & combined filmography |
 | `/watch/movie/<id>/` | `watch_movie` | `apps.playback` | Movie streaming player with 6-server switcher & beacon tracking |
 | `/watch/tv/<id>/<s_num>/<ep_num>/` | `watch_episode` | `apps.playback` | TV episode streaming player with auto Next Episode |
 | `/search/` | `search_results` | `apps.catalog` | Full search results grid |
