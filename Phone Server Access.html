@@ -7,18 +7,18 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <style>
     :root {
-      --bg: #030712;
-      --card-bg: #111827;
-      --card-bg-subtle: rgba(17, 24, 39, 0.7);
-      --border: #1f2937;
+      --bg: #09090b;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-bg-subtle: rgba(255, 255, 255, 0.03);
+      --border: rgba(255, 255, 255, 0.08);
       --border-light: rgba(255, 255, 255, 0.08);
-      --primary: #e50914;
-      --primary-hover: #f40612;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #10b981;
-      --sky: #38bdf8;
-      --code-bg: #000000;
+      --primary: #ffffff;
+      --primary-hover: #e4e4e7;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #34d399;
+      --sky: #e4e4e7;
+      --code-bg: #09090b;
     }
     * {
       box-sizing: border-box;
@@ -100,9 +100,9 @@
       -webkit-text-fill-color: transparent;
     }
     .badge {
-      background: rgba(229, 9, 20, 0.15);
-      border: 1px solid rgba(229, 9, 20, 0.4);
-      color: #f87171;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e4e4e7;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 10px;
@@ -347,9 +347,10 @@
     }
     .btn-primary {
       background: var(--primary);
-      color: #fff;
+      color: #09090b;
       border: none;
-      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.3);
+      border-radius: 9999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     }
     .btn-primary:hover {
       background: var(--primary-hover);
@@ -366,8 +367,8 @@
 
     /* All in One Banner */
     .aio-banner {
-      background: rgba(229, 9, 20, 0.07);
-      border: 1px solid rgba(229, 9, 20, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       padding: clamp(12px, 3.5vw, 16px);
       margin-bottom: 16px;
@@ -382,8 +383,8 @@
     }
     .aio-title {
       font-size: 12px;
-      font-weight: 800;
-      color: #f87171;
+      font-weight: 700;
+      color: #f4f4f5;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -397,7 +398,7 @@
       border-radius: 8px;
       word-break: break-all;
       overflow-wrap: anywhere;
-      border: 1px solid rgba(229, 9, 20, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       user-select: all;
     }
     .aio-desc {
@@ -700,8 +701,8 @@
       <!-- 1-CLICK ALL IN ONE -->
       <div class="aio-banner">
         <div class="aio-header">
-          <span class="aio-title">⚡ 1-Click All-in-One Instant Update</span>
-          <button class="copy-btn" style="background:#e50914; color:#fff; border:none; padding:6px 12px; font-weight:700;" onclick="copyText('update', this)">Copy 'update'</button>
+          <span class="aio-title">1-Click All-in-One Instant Update</span>
+          <button class="copy-btn" style="background:#ffffff; color:#09090b; border:none; border-radius:9999px; padding:6px 14px; font-weight:700;" onclick="copyText('update', this)">Copy 'update'</button>
         </div>
         <div class="aio-code">
           update

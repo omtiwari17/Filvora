@@ -440,12 +440,12 @@ class CatalogViewsTestCase(TestCase):
         self.assertIn('data-card-url="/series/', html_tv)
 
     def test_detail_hero_viewport_fit_and_framing(self):
-        """Verifies movie and series detail views render responsive, viewport-bounded hero framing without cutoffs."""
+        """Verifies movie and series detail views render responsive full-bleed hero framing without cutoffs or overlaps."""
         # Test movie detail hero
         res_movie = self.client.get('/movies/299534/')
         self.assertEqual(res_movie.status_code, 200)
         html_movie = res_movie.content.decode('utf-8')
-        self.assertIn('max-h-[500px]', html_movie)
+        self.assertIn('max-h-[820px]', html_movie)
         self.assertIn('min-h-[300px]', html_movie)
         self.assertIn('object-top', html_movie)
         self.assertIn('aspect-[2/3]', html_movie)
@@ -458,7 +458,7 @@ class CatalogViewsTestCase(TestCase):
         res_tv = self.client.get('/series/1399/')
         self.assertEqual(res_tv.status_code, 200)
         html_tv = res_tv.content.decode('utf-8')
-        self.assertIn('max-h-[500px]', html_tv)
+        self.assertIn('max-h-[820px]', html_tv)
         self.assertIn('min-h-[300px]', html_tv)
         self.assertIn('object-top', html_tv)
         self.assertIn('aspect-[2/3]', html_tv)

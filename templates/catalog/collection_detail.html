@@ -33,7 +33,7 @@
                 <div class="max-w-3xl space-y-3.5">
                     <!-- Overline Badges -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] font-mono uppercase tracking-wider font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.08] border border-white/[0.12] text-zinc-200 text-[11px] font-mono uppercase tracking-wider font-semibold">
                             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                                 <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
                             </svg>
@@ -81,7 +81,7 @@
                     <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 shadow-xl backdrop-blur-md min-w-[280px]">
                         <div class="flex items-center justify-between text-xs font-mono text-zinc-300 mb-2">
                             <span>Saga Completion</span>
-                            <span class="text-brand-400 font-bold tabular-nums">{{ collection.watched_count }}/{{ collection.total_count }} ({{ collection.completion_percent }}%)</span>
+                            <span class="text-white font-semibold tabular-nums">{{ collection.watched_count }}/{{ collection.total_count }} ({{ collection.completion_percent }}%)</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             {% for p in parts %}
@@ -108,7 +108,7 @@
             </div>
             <div class="flex-1 space-y-2 text-center md:text-left">
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                    <span class="text-[11px] font-mono uppercase tracking-wider text-brand-400 bg-brand-500/10 border border-brand-500/20 px-2.5 py-0.5 rounded-full font-semibold">
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-200 bg-white/[0.08] border border-white/[0.12] px-2.5 py-0.5 rounded-full font-semibold">
                         Up Next in Saga
                     </span>
                     <span class="text-[11px] font-mono text-zinc-400">
@@ -124,14 +124,14 @@
             </div>
             <div class="shrink-0 flex items-center gap-3">
                 <a href="/watch/movie/{{ next_up_movie.id }}/" 
-                   class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm transition-all duration-150 ease-out shadow-lg shadow-brand-600/30 active:scale-[0.98]">
+                   class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-sm transition-all duration-150 ease-out active:scale-[0.98]">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
                     <span>Stream Chapter {{ next_up_movie.franchise_order }}</span>
                 </a>
                 <a href="/movies/{{ next_up_movie.id }}/" 
-                   class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white font-semibold text-xs border border-white/10 transition-colors">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white font-medium text-xs border border-white/[0.1] transition-colors">
                     <span>Details</span>
                 </a>
             </div>
@@ -143,7 +143,7 @@
             <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
-                        <svg class="w-5 h-5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-5 h-5 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         Chronological Release Order
@@ -181,7 +181,7 @@
 
                         <!-- Top-Left Chapter Order Badge -->
                         <div class="absolute top-2.5 left-2.5 z-10">
-                            <span class="text-[10px] font-mono uppercase tracking-wider bg-black/80 backdrop-blur-md text-brand-400 border border-brand-500/30 px-2 py-0.5 rounded-md font-bold shadow-sm">
+                            <span class="text-[10px] font-mono uppercase tracking-wider bg-black/80 backdrop-blur-md text-zinc-100 border border-white/15 px-2 py-0.5 rounded-md font-semibold shadow-sm">
                                 Chapter {{ part.franchise_order }}
                             </span>
                         </div>
@@ -211,7 +211,7 @@
                     <!-- Card Body -->
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                         <div>
-                            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-brand-400 transition-colors line-clamp-1 cursor-pointer"
+                            <h3 class="text-sm font-semibold text-zinc-100 group-hover:text-white transition-colors line-clamp-1 cursor-pointer"
                                 onclick="window.location.href='/movies/{{ part.id }}/';">
                                 {{ part.title }}
                             </h3>
@@ -223,7 +223,7 @@
                         <!-- Action Buttons -->
                         <div class="flex items-center gap-2 pt-2 border-t border-white/[0.06]">
                             <a href="/watch/movie/{{ part.id }}/" 
-                               class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs transition-colors shadow-sm active:scale-[0.98]">
+                               class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-colors active:scale-[0.98]">
                                 <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                                     <path d="M8 5v14l11-7z"/>
                                 </svg>

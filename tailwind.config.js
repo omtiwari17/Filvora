@@ -13,8 +13,14 @@ module.exports = {
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        editorial: ['"Instrument Serif"', 'Georgia', '"Times New Roman"', 'serif'],
       },
       colors: {
+        surface: {
+          canvas: '#09090b',
+          elevated: '#111113',
+          subtle: '#16161a',
+        },
         brand: {
           50: '#fff1f2',
           100: '#ffe4e6',

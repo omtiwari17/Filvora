@@ -5,82 +5,55 @@
 {% block content %}
 <div class="pt-24 px-4 sm:px-8 md:px-12 pb-24 min-h-screen">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
-            <div class="flex items-center gap-2.5">
-                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">Discover</h1>
-                <span class="bg-zinc-900 text-zinc-400 border border-white/[0.08] text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full">TMDB Engine</span>
-            </div>
-            <p class="text-xs sm:text-sm text-gray-400 mt-1">Explore titles by mood, genre, release era, and star ratings.</p>
+            <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-1">Exploration</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Discover</h1>
+            <p class="text-xs sm:text-sm text-white/55 mt-1">Explore titles by mood, genre, release era, and star ratings.</p>
         </div>
 
-        <!-- Surprise Me Quick Button -->
+        <!-- Surprise Me Quick Button (Option C White Pill) -->
         <a href="/surprise-me/?type={{ media_type }}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}" 
-           class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white font-black text-xs sm:text-sm px-5 py-3 rounded-full transition shadow-xl shadow-brand-500/25 hover:scale-105 active:scale-95 self-start md:self-auto">
-            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+           class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition active:scale-[0.98] self-start md:self-auto">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
             </svg>
             <span>Surprise Me</span>
         </a>
     </div>
 
-    <!-- Mood Discovery Carousel Chips -->
-    <div class="mb-8 flex flex-wrap items-center gap-2.5">
+    <!-- Mood Discovery Pills -->
+    <div class="mb-7 pb-5 border-b border-white/[0.08] flex flex-wrap items-center gap-2">
         <a href="/discover/?type={{ media_type }}" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if not selected_mood %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" viewBox="0 0 24 24">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if not selected_mood %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>All Moods</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=adrenaline" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'adrenaline' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'adrenaline' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Adrenaline Rush</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=mind_bending" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'mind_bending' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'mind_bending' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Mind-Bending</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=relax" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'relax' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'relax' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Relax & Chill</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=funny" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'funny' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'funny' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Laugh Out Loud</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=emotional" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'emotional' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'emotional' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Deep & Emotional</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=scary" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'scary' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'scary' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Dark & Scary</span>
         </a>
         <a href="/discover/?type={{ media_type }}&mood=escape_reality" 
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition flex-none {% if selected_mood == 'escape_reality' %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900/90 text-gray-300 hover:text-white border border-gray-800{% endif %}">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
-            </svg>
+           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition flex-none {% if selected_mood == 'escape_reality' %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.06] text-white/75 hover:text-white hover:bg-white/[0.1]{% endif %}">
             <span>Escape Reality</span>
         </a>
     </div>
@@ -94,7 +67,7 @@
                 <span>Active Mood: <strong class="text-white capitalize">{{ selected_mood|cut:"_" }}</strong></span>
             </span>
             <a href="/discover/?type={{ media_type }}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
-               class="text-xs font-bold text-gray-400 hover:text-brand-400 flex items-center gap-1 transition">
+               class="text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-1 transition">
                 <span>Reset to All Moods</span>
                 <span aria-hidden="true">&times;</span>
             </a>
@@ -107,7 +80,7 @@
             <div>
                 <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Type</label>
                 <select name="type" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="movie" {% if media_type == 'movie' %}selected{% endif %}>Movies</option>
                     <option value="tv" {% if media_type == 'tv' %}selected{% endif %}>TV Series</option>
                 </select>
@@ -117,7 +90,7 @@
             <div>
                 <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Genre</label>
                 <select name="genre" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">All Genres</option>
                     {% for g in genres %}
                     <option value="{{ g.id }}" {% if selected_genre == g.id|stringformat:"i" %}selected{% endif %}>
@@ -131,7 +104,7 @@
             <div>
                 <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Language</label>
                 <select name="language" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">All Languages</option>
                     <option value="en" {% if selected_language == 'en' %}selected{% endif %}>English</option>
                     <option value="ja" {% if selected_language == 'ja' %}selected{% endif %}>Japanese (Anime)</option>
@@ -147,7 +120,7 @@
             <div>
                 <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Rating / Cert</label>
                 <select name="certification" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">All Ratings</option>
                     <option value="G" {% if selected_certification == 'G' %}selected{% endif %}>G (General)</option>
                     <option value="PG" {% if selected_certification == 'PG' %}selected{% endif %}>PG (Family)</option>
@@ -160,7 +133,7 @@
             <div>
                 <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Minimum Score</label>
                 <select name="rating" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">Any Score</option>
                     <option value="8.0" {% if selected_rating == '8.0' %}selected{% endif %}>8.0+ Masterpiece</option>
                     <option value="7.0" {% if selected_rating == '7.0' %}selected{% endif %}>7.0+ High Quality</option>
@@ -172,13 +145,13 @@
             <div>
                 <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Sort Order</label>
                 <div id="discover-sort-pills" role="group" aria-label="Sort results" class="hidden xl:inline-flex w-full items-center justify-between gap-0.5 p-1 rounded-xl bg-gray-950 border border-white/[0.08]">
-                    <button type="button" onclick="this.form.sort.value='popularity.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if not selected_sort or selected_sort == 'popularity.desc' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-400 hover:text-white hover:bg-white/5{% endif %}">Pop</button>
-                    <button type="button" onclick="this.form.sort.value='vote_average.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'vote_average.desc' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-400 hover:text-white hover:bg-white/5{% endif %}">Top</button>
-                    <button type="button" onclick="this.form.sort.value='primary_release_date.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'primary_release_date.desc' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-400 hover:text-white hover:bg-white/5{% endif %}">New</button>
-                    <button type="button" onclick="this.form.sort.value='primary_release_date.asc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'primary_release_date.asc' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-400 hover:text-white hover:bg-white/5{% endif %}">Old</button>
+                    <button type="button" onclick="this.form.sort.value='popularity.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if not selected_sort or selected_sort == 'popularity.desc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">Pop</button>
+                    <button type="button" onclick="this.form.sort.value='vote_average.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'vote_average.desc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">Top</button>
+                    <button type="button" onclick="this.form.sort.value='primary_release_date.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'primary_release_date.desc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">New</button>
+                    <button type="button" onclick="this.form.sort.value='primary_release_date.asc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'primary_release_date.asc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">Old</button>
                 </div>
                 <select name="sort" onchange="this.form.submit()" 
-                        class="xl:hidden w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                        class="xl:hidden w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="popularity.desc" {% if selected_sort == 'popularity.desc' %}selected{% endif %}>Popularity</option>
                     <option value="vote_average.desc" {% if selected_sort == 'vote_average.desc' %}selected{% endif %}>Top Rated</option>
                     <option value="primary_release_date.desc" {% if selected_sort == 'primary_release_date.desc' %}selected{% endif %}>Release Date (Newest)</option>
@@ -200,7 +173,7 @@
         {% endif %}
         {% if selected_mood %}
         <a href="/discover/?type={{ media_type }}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
-           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-500/15 text-brand-300 border border-brand-500/35 hover:bg-brand-500/25 transition">
+           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/[0.08] text-zinc-100 border border-white/[0.14] hover:bg-white/[0.14] transition">
             <span>Mood: {{ selected_mood|cut:"_"|title }}</span><span class="font-bold">&times;</span>
         </a>
         {% endif %}
@@ -208,7 +181,7 @@
             {% for g in genres %}
                 {% if selected_genre == g.id|stringformat:'i' %}
                 <a href="/discover/?type={{ media_type }}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
-                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-500/15 text-brand-300 border border-brand-500/35 hover:bg-brand-500/25 transition">
+                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/[0.08] text-zinc-100 border border-white/[0.14] hover:bg-white/[0.14] transition">
                     <span>Genre: {{ g.name }}</span><span class="font-bold">&times;</span>
                 </a>
                 {% endif %}
@@ -266,7 +239,7 @@
 
         {% for p_num in pagination.page_numbers %}
         <a href="?page={{ p_num }}{% if media_type %}&type={{ media_type }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
-           class="w-9 h-9 flex items-center justify-center rounded-xl text-xs font-bold transition {% if pagination.current_page == p_num %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white border border-gray-800{% endif %}">
+           class="w-9 h-9 flex items-center justify-center rounded-xl text-xs font-bold transition {% if pagination.current_page == p_num %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.08]{% endif %}">
             {{ p_num }}
         </a>
         {% endfor %}

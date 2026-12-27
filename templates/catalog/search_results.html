@@ -7,11 +7,12 @@
     <!-- Header with Search Input -->
     <div class="max-w-3xl mb-10 space-y-4">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-black text-white">
-                Search Results {% if query %}for <span class="text-brand-500">"{{ query }}"</span>{% endif %}
+            <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-1">Search</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                Results {% if query %}for <span class="text-white/70 font-normal">"{{ query }}"</span>{% endif %}
             </h1>
             {% if results %}
-            <p class="text-xs text-gray-400 mt-1">Found {{ results|length }} matching title{% if results|length > 1 %}s{% endif %}</p>
+            <p class="text-xs font-mono text-white/45 mt-1">{{ results|length }} matching title{% if results|length > 1 %}s{% endif %}</p>
             {% endif %}
         </div>
 
@@ -20,9 +21,9 @@
                    name="q" 
                    value="{{ query }}" 
                    placeholder="Search movies, TV shows, actors, genres..." 
-                   class="w-full bg-gray-900/90 border border-gray-700/80 rounded-2xl px-5 py-3.5 pl-12 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/40 shadow-2xl transition backdrop-blur-md">
-            <svg class="h-5 w-5 text-gray-400 absolute left-4 top-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                   class="w-full bg-white/[0.06] border-0 rounded-full px-5 py-3.5 pl-12 text-sm text-white placeholder-white/45 focus:outline-none focus:ring-1 focus:ring-white/30 transition backdrop-blur-md">
+            <svg class="h-4 w-4 text-white/50 absolute left-4 top-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             {% if selected_rating %}
             <input type="hidden" name="rating" value="{{ selected_rating }}">
@@ -53,7 +54,7 @@
 
         {% for p_num in pagination.page_numbers %}
         <a href="?q={{ query }}&page={{ p_num }}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}" 
-           class="w-9 h-9 flex items-center justify-center rounded-xl text-xs font-bold transition {% if pagination.current_page == p_num %}bg-brand-500 text-white shadow-lg shadow-brand-500/30{% else %}bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white border border-gray-800{% endif %}">
+           class="w-9 h-9 flex items-center justify-center rounded-full text-xs font-mono font-semibold transition {% if pagination.current_page == p_num %}bg-white text-zinc-950{% else %}bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white{% endif %}">
             {{ p_num }}
         </a>
         {% endfor %}

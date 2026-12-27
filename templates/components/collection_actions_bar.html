@@ -90,7 +90,7 @@
                     hx-swap="outerHTML"
                     onclick="event.stopPropagation();"
                     title="Remove saga ratings"
-                    class="w-7 h-7 flex items-center justify-center shrink-0 rounded-lg p-1 text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-colors transform hover:scale-110">
+                    class="w-7 h-7 flex items-center justify-center shrink-0 rounded-lg p-1 text-zinc-500 hover:text-white hover:bg-white/10 transition-colors">
                 <svg width="16" height="16" class="w-4 h-4 shrink-0 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -107,9 +107,9 @@
             hx-swap="outerHTML"
             onclick="event.stopPropagation();"
             title="{% if collection.is_all_saved %}Remove all {{ collection.total_count }} movies from My List{% else %}Add all {{ collection.total_count }} movies to My List{% endif %}"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-lg cursor-pointer transform hover:scale-105 active:scale-95 {% if collection.is_all_saved %}bg-brand-500/20 hover:bg-brand-500/30 text-brand-300 border border-brand-500/50 shadow-brand-500/20{% else %}bg-gray-900/90 hover:bg-gray-800 text-gray-300 hover:text-white border border-gray-700/80 shadow-black/40{% endif %}">
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-lg cursor-pointer transform hover:scale-105 active:scale-95 {% if collection.is_all_saved %}bg-white text-zinc-950 border border-white{% else %}bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white border border-white/[0.1]{% endif %}">
         {% if collection.is_all_saved %}
-        <svg class="w-3.5 h-3.5 text-brand-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-3.5 h-3.5 {% if collection.is_all_saved %}text-zinc-950{% else %}text-zinc-300{% endif %} shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
         </svg>
         <span>In My List</span>

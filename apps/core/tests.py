@@ -486,14 +486,14 @@ class CoreViewsTestCase(TestCase):
         content = response.content.decode('utf-8')
 
         # Favicons
-        self.assertIn('rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg"', content)
-        self.assertIn('rel="icon" type="image/x-icon" href="/static/icons/favicon.ico"', content)
+        self.assertIn('rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg', content)
+        self.assertIn('rel="icon" type="image/x-icon" href="/static/icons/favicon.ico', content)
         self.assertIn('rel="icon" type="image/png" sizes="32x32"', content)
         self.assertIn('rel="icon" type="image/png" sizes="16x16"', content)
 
         # Apple Touch Icons
         self.assertIn('rel="apple-touch-icon" sizes="180x180"', content)
-        self.assertIn('rel="mask-icon" href="/static/icons/safari-pinned-tab.svg"', content)
+        self.assertIn('rel="mask-icon" href="/static/icons/safari-pinned-tab.svg', content)
         self.assertIn('name="apple-mobile-web-app-capable" content="yes"', content)
 
         # Windows Tiles
@@ -526,7 +526,7 @@ class CoreViewsTestCase(TestCase):
         self.assertEqual(manifest.get('name'), 'Filvora — Ultimate Cinematic Streaming')
         self.assertEqual(manifest.get('short_name'), 'Filvora')
         self.assertEqual(manifest.get('display'), 'standalone')
-        self.assertEqual(manifest.get('background_color'), '#030712')
+        self.assertEqual(manifest.get('background_color'), '#09090b')
 
         icons = manifest.get('icons', [])
         self.assertGreaterEqual(len(icons), 4)
@@ -642,14 +642,14 @@ class AdminDashboardTestCase(TestCase):
         self.assertIn(UserRating, admin.site._registry)
 
     def test_phase1_navbar_active_state_and_version_sync(self):
-        """Verifies Phase 1 UI polish: SSR active nav pill, xl badge visibility, and v2.5 footer sync."""
+        """Verifies Phase 1 UI polish: SSR active nav pill, xl badge visibility, and v3.0 footer sync."""
         res = self.client.get('/movies/')
         self.assertEqual(res.status_code, 200)
         html = res.content.decode('utf-8')
         self.assertIn('href="/movies/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 bg-white/10 text-white font-semibold border-white/15"', html)
         self.assertIn('hidden xl:inline-block', html)
-        self.assertIn('Filvora v2.5', html)
-        self.assertNotIn('Filvora v2.4', html)
+        self.assertIn('Filvora v3.0', html)
+        self.assertNotIn('Filvora v2.5', html)
 
     def test_phase2_card_hover_stability_and_poster_fade(self):
         """Verifies Phase 2 UI polish: single-axis hover lift, specular card surface, and poster-fade images."""
@@ -826,7 +826,7 @@ class AdminDashboardTestCase(TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         html = response.content.decode('utf-8')
-        self.assertIn('Mobile Ergonomic Bottom Navigation Dock', html)
+        self.assertIn('Mobile Bottom Navigation Bar', html)
         self.assertIn('href="/"', html)
         self.assertIn('href="/discover/"', html)
         self.assertIn('href="/movies/"', html)

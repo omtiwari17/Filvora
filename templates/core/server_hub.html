@@ -26,7 +26,7 @@
             <a href="{% url 'phone_server_access' %}" class="px-3.5 py-2 sm:py-1.5 bg-gray-900 hover:bg-gray-800 border border-gray-700/80 rounded-lg text-xs font-semibold text-sky-400 transition text-center flex items-center justify-center gap-1 active:scale-95">
                 Quick Access ↗
             </a>
-            <button onclick="copyToClipboard('ssh -p 8022 u0_a256@192.168.1.50', 'SSH Command')" class="col-span-2 sm:col-span-1 px-3.5 py-2 sm:py-1.5 bg-brand-500 hover:bg-brand-600 rounded-lg text-xs font-bold text-white transition shadow-lg shadow-brand-500/20 text-center flex items-center justify-center gap-1 active:scale-95">
+            <button onclick="copyToClipboard('ssh -p 8022 u0_a256@192.168.1.50', 'SSH Command')" class="col-span-2 sm:col-span-1 px-3.5 py-2 sm:py-1.5 bg-white hover:bg-zinc-200 rounded-full text-xs font-semibold text-zinc-950 transition text-center flex items-center justify-center gap-1 active:scale-95">
                 Copy SSH Connect
             </button>
         </div>
@@ -137,10 +137,10 @@
         </div>
 
         <!-- 1-Click All in One -->
-        <div class="bg-brand-500/10 border border-brand-500/30 rounded-xl p-3.5 sm:p-4 mb-4">
+        <div class="bg-white/[0.04] border border-white/[0.08] rounded-xl p-3.5 sm:p-4 mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
                 <span class="text-xs font-bold text-red-300 uppercase tracking-wider">⚡ 1-Click All-in-One Update Command</span>
-                <button onclick="copyToClipboard('cd ~/Filvora && git pull && python manage.py migrate && pkill -f &quot;python manage.py runserver&quot; && nohup python manage.py runserver 0.0.0.0:8000 > ~/filvora.log 2>&1 &', 'All-in-One Command')" class="w-full sm:w-auto px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95">
+                <button onclick="copyToClipboard('cd ~/Filvora && git pull && python manage.py migrate && pkill -f &quot;python manage.py runserver&quot; && nohup python manage.py runserver 0.0.0.0:8000 > ~/filvora.log 2>&1 &', 'All-in-One Command')" class="w-full sm:w-auto px-3 py-1.5 bg-white hover:bg-zinc-200 text-zinc-950 rounded-full text-xs font-semibold transition flex items-center justify-center gap-1 active:scale-95">
                     Copy All-in-One
                 </button>
             </div>

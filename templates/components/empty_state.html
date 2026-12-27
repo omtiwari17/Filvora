@@ -1,11 +1,11 @@
 <div class="py-16 px-4 text-center max-w-md mx-auto flex flex-col items-center justify-center">
     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gray-900/90 border border-gray-800 flex items-center justify-center text-gray-500 mb-4 shadow-xl ring-1 ring-white/5">
         {% if icon == 'watchlist' %}
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
         </svg>
         {% elif icon == 'search' %}
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         {% elif icon == 'offline' or icon == 'wifi_off' %}
@@ -21,19 +21,19 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
         {% elif icon == 'genre' %}
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
         </svg>
         {% elif icon == 'history' %}
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         {% elif icon == 'tv' %}
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
         </svg>
         {% else %}
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
         </svg>
         {% endif %}
@@ -47,7 +47,7 @@
         {% if action_btn_text and action_btn_onclick %}
         <button type="button" 
                 onclick="{{ action_btn_onclick }}" 
-                class="inline-flex items-center gap-2 bg-brand-500 hover:bg-red-600 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-full transition shadow-lg shadow-brand-500/25 hover:scale-105 active:scale-95">
+                class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full transition active:scale-[0.98]">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -56,7 +56,7 @@
         {% endif %}
 
         {% if cta_url %}
-        <a href="{{ cta_url }}" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-red-600 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-full transition shadow-lg shadow-brand-500/25 hover:scale-105 active:scale-95">
+        <a href="{{ cta_url }}" class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full transition active:scale-[0.98]">
             <span>{{ cta_text|default:"Browse Catalog" }}</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />

@@ -1,5 +1,5 @@
 /**
- * Filvora v2.4 - Core Application JavaScript
+ * Filvora v3.0 - Core Application JavaScript
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -163,7 +163,7 @@ function renderRecentSearches() {
     list.innerHTML = recents.map(term => `
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 hover:text-white hover:border-white/20 transition cursor-pointer group" onclick="selectRecentSearch('${term.replace(/'/g, "\\'")}')">
             <span>${term}</span>
-            <button type="button" onclick="removeRecentSearch('${term.replace(/'/g, "\\'")}', event)" class="text-zinc-500 hover:text-red-400 font-bold ml-0.5" title="Remove">&times;</button>
+            <button type="button" onclick="removeRecentSearch('${term.replace(/'/g, "\\'")}', event)" class="text-zinc-500 hover:text-white font-bold ml-0.5" title="Remove">&times;</button>
         </div>
     `).join('');
 }
@@ -174,7 +174,7 @@ function resetSpotlightPreview() {
     pane.innerHTML = `
         <div class="h-full flex flex-col justify-between p-3 text-center rounded-xl bg-zinc-900/40 border border-white/[0.04]">
             <div class="space-y-3 pt-6">
-                <div class="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mx-auto text-brand-500 shadow-lg shadow-brand-500/20">
+                <div class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center mx-auto text-zinc-200">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
@@ -552,10 +552,10 @@ function updateSpotlightPreview(itemEl) {
             <!-- Primary & Quick-Access Actions -->
             <div class="pt-2.5 border-t border-white/[0.06] space-y-2">
                 ${watchUrl ? `
-                    <a href="${escapeHtmlAttr(watchUrl)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs shadow-lg shadow-brand-500/25 transition active:scale-[0.98]">
-                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <a href="${escapeHtmlAttr(watchUrl)}" onclick="closeSpotlightModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs shadow-lg shadow-black/40 transition active:scale-[0.98]">
+                        <svg class="w-3.5 h-3.5 fill-zinc-950" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         <span>Stream Now</span>
-                        <kbd class="text-[9px] bg-red-800/60 text-white px-1 py-0.2 rounded font-sans ml-1">↵</kbd>
+                        <kbd class="text-[9px] bg-black/10 text-zinc-950 px-1 py-0.2 rounded font-sans ml-1">↵</kbd>
                     </a>
                 ` : ''}
 
@@ -587,7 +587,7 @@ function updateSpotlightPreview(itemEl) {
                             id="spotlight-trailer-btn"
                             onclick="openSpotlightTrailer('${normType}', '${escapeHtmlAttr(id)}', '${escapeHtmlAttr(title).replace(/'/g, "\\'")}');"
                             class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-white/10 text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer">
-                        <svg class="w-3.5 h-3.5 text-brand-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-3.5 h-3.5 text-zinc-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span class="truncate">Trailer</span>
                     </button>
                 </div>
@@ -841,66 +841,66 @@ function toggleShortcutsModal() {
         modal.id = 'shortcuts-modal';
         modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity';
         modal.innerHTML = `
-            <div class="bg-gray-900 border border-gray-700/80 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5">
-                <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-brand-500 text-white text-xs font-black px-2 py-0.5 rounded">v2.4</span>
-                        <h3 class="text-lg font-bold text-white">Keyboard Shortcuts</h3>
+            <div class="bg-[#0e0e11]/95 backdrop-blur-2xl border border-white/[0.1] rounded-3xl p-6 max-w-lg w-full shadow-2xl shadow-black/85 space-y-5">
+                <div class="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <h3 class="text-base font-semibold text-white tracking-tight">Keyboard Shortcuts</h3>
+                        <span class="text-[10px] font-mono text-white/45 px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08]">v3.0</span>
                     </div>
-                    <button onclick="document.getElementById('shortcuts-modal').classList.add('hidden');" class="text-gray-400 hover:text-white text-xl font-bold p-1">&times;</button>
+                    <button onclick="document.getElementById('shortcuts-modal').classList.add('hidden');" class="w-7 h-7 rounded-full hover:bg-white/[0.08] text-white/50 hover:text-white flex items-center justify-center transition">&times;</button>
                 </div>
-                <div class="grid grid-cols-2 gap-3 text-sm">
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Spotlight Search</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-brand-400 font-mono font-bold">Ctrl+K / /</kbd>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Spotlight Search</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white font-mono whitespace-nowrap shrink-0">Ctrl+K / /</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Quick Peek Card</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-brand-400 font-mono font-bold">Space</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Quick Peek</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white font-mono whitespace-nowrap shrink-0">Space</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Close Dialogs</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono font-bold">Esc</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Close Dialogs</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">Esc</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Play / Pause</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono font-bold">Space / K</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Play / Pause</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">Space / K</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Fullscreen</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono font-bold">F</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Fullscreen</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">F</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Mute Audio</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono font-bold">M</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Mute Audio</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">M</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Seek 10s</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono font-bold">&larr; / &rarr;</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Seek 10s</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">&larr; / &rarr;</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Bookmark Scene</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-amber-400 font-mono font-bold">B</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Bookmark Scene</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">B</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Sleep Timer</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-cyan-400 font-mono font-bold">Z</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Sleep Timer</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">Z</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Theater Mode</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-purple-400 font-mono font-bold">T</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Theater Mode</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">T</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Picture-in-Pic</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-emerald-400 font-mono font-bold">P</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Picture-in-Pic</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">P</kbd>
                     </div>
-                    <div class="flex items-center justify-between p-2 rounded bg-gray-950/60 border border-gray-800">
-                        <span class="text-gray-300">Next Server</span>
-                        <kbd class="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono font-bold">Alt + S</kbd>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                        <span class="text-white/75">Next Server</span>
+                        <kbd class="px-2 py-0.5 bg-white/[0.08] rounded-md text-[11px] text-white/85 font-mono whitespace-nowrap shrink-0">Alt + S</kbd>
                     </div>
                 </div>
-                <div class="text-center pt-2">
-                    <p class="text-xs text-gray-400">Filvora Next-Gen Cinema Platform</p>
+                <div class="text-center pt-1">
+                    <p class="text-[11px] font-mono text-white/35">Filvora v3.0</p>
                 </div>
             </div>
         `;
@@ -927,8 +927,8 @@ function showToast(message, type = 'success') {
     
     toast.className = `toast-item flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl backdrop-blur-xl border ${
         isSuccess 
-            ? 'bg-gray-900/95 border-emerald-500/40 text-white' 
-            : 'bg-gray-900/95 border-brand-500/40 text-white'
+            ? 'bg-[#0e0e11]/95 border-emerald-500/35 text-white' 
+            : 'bg-[#0e0e11]/95 border-white/[0.12] text-white'
     }`;
     
     toast.innerHTML = `
@@ -2208,9 +2208,9 @@ function setCatalogView(mode) {
     if (gridBtn && listBtn) {
         gridBtn.className = isList
             ? 'p-1.5 rounded-lg text-zinc-400 hover:text-white transition'
-            : 'p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm';
+            : 'p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm';
         listBtn.className = isList
-            ? 'p-1.5 rounded-lg text-white bg-brand-500 transition shadow-sm'
+            ? 'p-1.5 rounded-lg text-zinc-950 bg-white transition shadow-sm'
             : 'p-1.5 rounded-lg text-zinc-400 hover:text-white transition';
     }
     try {
@@ -2401,14 +2401,14 @@ function initGuestWatchlist() {
         const icon = btn.querySelector('.guest-wl-icon');
         const label = btn.querySelector('.guest-wl-label');
         if (savedIds.has(String(id))) {
-            btn.classList.add('bg-brand-500', 'text-white', 'border-transparent', 'shadow-brand-500/20');
-            btn.classList.remove('bg-gray-900/90', 'border-gray-700');
+            btn.classList.add('bg-white', 'text-zinc-950', 'border-white');
+            btn.classList.remove('bg-gray-900/90', 'border-gray-700', 'text-white');
             if (icon) {
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />';
             }
             if (label) label.textContent = 'Saved In List';
         } else {
-            btn.classList.remove('bg-brand-500', 'border-transparent', 'shadow-brand-500/20');
+            btn.classList.remove('bg-white', 'text-zinc-950', 'border-white', 'bg-brand-500', 'border-transparent', 'shadow-brand-500/20');
             btn.classList.add('bg-gray-900/90', 'border-gray-700', 'text-white');
             if (icon) {
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />';

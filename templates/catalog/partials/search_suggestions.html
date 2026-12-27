@@ -5,7 +5,7 @@
         <div class="space-y-1.5 pt-1">
             <div class="flex items-center justify-between px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
                 <span class="flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
                     </svg>
                     <span>Movies</span>
@@ -71,10 +71,10 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <span onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/watch/movie/{{ item.id }}/';" 
                           title="Stream immediately"
-                          class="spotlight-action-hint hidden items-center gap-1 text-[10px] text-brand-300 bg-brand-500/20 hover:bg-brand-500 hover:text-white px-2 py-0.5 rounded-md border border-brand-500/30 font-mono transition-colors cursor-pointer">
+                          class="spotlight-action-hint hidden items-center gap-1 text-[10px] text-zinc-950 bg-white hover:bg-zinc-200 px-2 py-0.5 rounded-full font-semibold transition-colors cursor-pointer">
                         <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         <span>Play</span>
-                        <kbd class="text-[9px] bg-black/40 px-1 py-0.2 rounded font-sans">↵</kbd>
+                        <kbd class="text-[9px] bg-black/10 px-1 py-0.2 rounded font-sans">↵</kbd>
                     </span>
                     <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-zinc-500 bg-zinc-900/80 px-1.5 py-0.5 rounded border border-white/[0.04]">
                         Movie
@@ -91,7 +91,7 @@
         <div class="space-y-1.5 pt-3">
             <div class="flex items-center justify-between px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
                 <span class="flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                     <span>TV Series</span>
@@ -157,12 +157,12 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <span onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/watch/tv/{{ item.id }}/1/1/';" 
                           title="Stream immediately"
-                          class="spotlight-action-hint hidden items-center gap-1 text-[10px] text-brand-300 bg-brand-500/20 hover:bg-brand-500 hover:text-white px-2 py-0.5 rounded-md border border-brand-500/30 font-mono transition-colors cursor-pointer">
+                          class="spotlight-action-hint hidden items-center gap-1 text-[10px] text-zinc-950 bg-white hover:bg-zinc-200 px-2 py-0.5 rounded-full font-semibold transition-colors cursor-pointer">
                         <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         <span>Play</span>
-                        <kbd class="text-[9px] bg-black/40 px-1 py-0.2 rounded font-sans">↵</kbd>
+                        <kbd class="text-[9px] bg-black/10 px-1 py-0.2 rounded font-sans">↵</kbd>
                     </span>
-                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-purple-400/90 bg-purple-950/40 px-1.5 py-0.5 rounded border border-purple-500/20">
+                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-zinc-400 bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.08]">
                         Series
                     </span>
                 </div>
@@ -177,7 +177,7 @@
         <div class="space-y-1.5 pt-3">
             <div class="flex items-center justify-between px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
                 <span class="flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                     <span>People & Cast</span>
@@ -217,7 +217,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-emerald-400/90 bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-zinc-400 bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.08]">
                         Cast
                     </span>
                     <span class="text-zinc-500 group-hover:text-zinc-300 font-mono text-xs">→</span>
