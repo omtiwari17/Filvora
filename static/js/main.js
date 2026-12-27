@@ -1695,19 +1695,16 @@ function setCardWatchedState(id, mediaType, isWatched) {
         }
     }
 
-    // 5. Narrative timeline segments in saga header
+    // 5. Narrative timeline segments in saga header (Monochrome Cinema)
     document.querySelectorAll(`.saga-timeline-${id}`).forEach(seg => {
         const isCurrent = seg.getAttribute('data-is-current') === 'true';
-        if (isWatched) {
-            seg.classList.remove('bg-gray-600', 'bg-gray-800', 'bg-brand-500');
-            seg.classList.add('bg-emerald-500', 'shadow-sm', 'shadow-emerald-500/50');
+        seg.classList.remove('bg-gray-600', 'bg-gray-800', 'bg-brand-500', 'bg-emerald-500', 'shadow-sm', 'shadow-emerald-500/50', 'shadow-brand-500/50', 'bg-zinc-300/80', 'bg-white', 'bg-white/25', 'bg-white/10');
+        if (isCurrent) {
+            seg.classList.add('bg-white');
+        } else if (isWatched) {
+            seg.classList.add('bg-zinc-300/80');
         } else {
-            seg.classList.remove('bg-emerald-500', 'shadow-sm', 'shadow-emerald-500/50');
-            if (isCurrent) {
-                seg.classList.add('bg-brand-500', 'shadow-sm', 'shadow-brand-500/50');
-            } else {
-                seg.classList.add('bg-gray-800');
-            }
+            seg.classList.add('bg-white/10');
         }
     });
 }
