@@ -272,13 +272,19 @@ for i in $(seq 1 15); do
     printf "."
     URL=$(grep -o 'https://[-a-zA-Z0-9]*\.trycloudflare\.com' ~/filvora-tunnel.log 2>/dev/null | tail -n 1)
     if [ -n "$URL" ]; then
+        printf " (waiting for DNS"
+        for d in $(seq 1 8); do
+            sleep 1
+            printf "."
+        done
+        echo ")"
         echo ""
         echo "=================================================="
         echo " 🎬 FILVORA PUBLIC STREAMING LINK IS READY!"
         echo " $URL"
         echo "=================================================="
         echo " Share this link with friends and family to stream!"
-        echo " (No VPN or apps required)"
+        echo " (No VPN or apps required. If DNS says not found, wait 5s & refresh)"
         echo "=================================================="
         exit 0
     fi
