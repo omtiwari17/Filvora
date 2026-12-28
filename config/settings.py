@@ -31,7 +31,9 @@ SECRET_KEY = os.getenv('SECRET_KEY') or os.getenv('DJANGO_SECRET_KEY') or 'djang
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 hosts = os.getenv('ALLOWED_HOSTS', '*')
-ALLOWED_HOSTS = [h.strip() for h in hosts.split(',')] if ',' in hosts else [hosts]
+ALLOWED_HOSTS = [h.strip() for h in hosts.split(',') if h.strip()] if ',' in hosts else [hosts.strip()]
+if '*' not in ALLOWED_HOSTS and '.trycloudflare.com' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('.trycloudflare.com')
 
 csrf_origins = os.getenv('CSRF_TRUSTED_ORIGINS', '')
 if csrf_origins:
