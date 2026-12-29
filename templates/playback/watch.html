@@ -65,6 +65,11 @@
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease !important;
             will-change: transform, opacity;
         }
+        #player-overlay.is-overlay-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(-100%) !important;
+        }
         #top-sensor {
             z-index: 2147483646 !important;
             height: 2.25rem !important;
@@ -88,17 +93,14 @@
             height: 2.25rem !important;
             background: rgba(0, 0, 0, 0.001) !important;
         }
+        #embed-fullscreen-hotspot,
         .is-fullscreen #embed-fullscreen-hotspot,
         :fullscreen #embed-fullscreen-hotspot,
         :-webkit-full-screen #embed-fullscreen-hotspot,
         :-moz-full-screen #embed-fullscreen-hotspot,
         :-ms-fullscreen #embed-fullscreen-hotspot {
-            z-index: 2147483645 !important;
-            position: fixed !important;
-            bottom: 0 !important;
-            right: 0 !important;
-            width: 5.5rem !important;
-            height: 5rem !important;
+            display: none !important;
+            pointer-events: none !important;
         }
         /* Up Next Autoplay Countdown Modal Fullscreen & High-Z-Index Guarantee */
         #autoplay-modal {
@@ -1042,12 +1044,10 @@
             onerror="if (typeof triggerAutoSwitch === 'function') triggerAutoSwitch('Connection Failed');"
         ></iframe>
 
-        <!-- Embed Player Fullscreen Button Hotspot (Routes clicks on the embed's bottom-right ⛶ button to Filvora's cinema fullscreen) -->
+        <!-- Embed Player Fullscreen Button Hotspot (Disabled so native embed Quality / Captions / Settings / Fullscreen controls remain unobstructed) -->
         <div id="embed-fullscreen-hotspot" 
-             onclick="toggleFullscreen()" 
-             title="Toggle Fullscreen (F)" 
-             class="fixed bottom-0 right-0 w-20 h-20 sm:w-24 sm:h-20 z-30 cursor-pointer pointer-events-auto"
-             style="background: rgba(0, 0, 0, 0.001) !important;"></div>
+             aria-hidden="true"
+             class="hidden pointer-events-none"></div>
         {% endif %}
     </div>
 
@@ -1966,6 +1966,9 @@
             closeSleepTimerMenu();
             const globalBackdrop = document.getElementById('player-dropdown-backdrop');
             if (globalBackdrop) globalBackdrop.classList.add('hidden');
+            if (typeof scheduleHide === 'function' && !isInteractiveMenuOpen()) {
+                scheduleHide(1200);
+            }
         }
 
         function toggleOverlayServerMenu(e) {
@@ -2074,7 +2077,7 @@
             const btn = document.getElementById('episode-drawer-btn');
             if (btn) btn.setAttribute('aria-expanded', 'false');
             const hotspot = document.getElementById('embed-fullscreen-hotspot');
-            if (hotspot && !isAutoplayActive) hotspot.style.pointerEvents = 'auto';
+            if (hotspot) hotspot.style.pointerEvents = 'none';
             scheduleHide(1500);
             focusPlayerIframe();
         }
@@ -2443,7 +2446,7 @@
             if (modal) modal.classList.add('hidden');
 
             const hotspot = document.getElementById('embed-fullscreen-hotspot');
-            if (hotspot) hotspot.style.pointerEvents = 'auto';
+            if (hotspot) hotspot.style.pointerEvents = 'none';
         }
 
         function toggleFullscreen() {
@@ -2501,6 +2504,27 @@
         }
 
         let hideTimeout = null;
+        let isCursorOverOverlay = false;
+
+        function isAnyFullscreen() {
+            const fsEl = document.fullscreenElement ||
+                         document.webkitFullscreenElement ||
+                         document.mozFullScreenElement ||
+                         document.msFullscreenElement;
+            if (fsEl) return true;
+            try {
+                if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) {
+                    return true;
+                }
+            } catch (e) {}
+            // Detect browser F11 / macOS native fullscreen where Fullscreen API element is null
+            if (window.screen && window.screen.height > 0 && window.screen.width > 0) {
+                const heightMatch = window.innerHeight >= (window.screen.height - 2);
+                const widthMatch = window.innerWidth >= (window.screen.width - 2);
+                if (heightMatch && widthMatch) return true;
+            }
+            return false;
+        }
 
         function isInteractiveMenuOpen() {
             const bm = document.getElementById('bookmark-modal');
@@ -2537,6 +2561,7 @@
             const overlay = document.getElementById('player-overlay');
             const wrapper = document.getElementById('player-wrapper');
             if (overlay) {
+                overlay.classList.remove('is-overlay-hidden');
                 overlay.style.opacity = '1';
                 overlay.style.pointerEvents = 'auto';
                 overlay.style.transform = 'translateY(0)';
@@ -2547,7 +2572,7 @@
             showKeyboardHud();
             clearTimeout(hideTimeout);
             if (!isInteractiveMenuOpen()) {
-                scheduleHide(2000);
+                scheduleHide(isAnyFullscreen() ? 1600 : 2000);
             }
         }
 
@@ -2556,6 +2581,7 @@
             const overlay = document.getElementById('player-overlay');
             const wrapper = document.getElementById('player-wrapper');
             if (overlay) {
+                overlay.classList.add('is-overlay-hidden');
                 overlay.style.opacity = '0';
                 overlay.style.pointerEvents = 'none';
                 overlay.style.transform = 'translateY(-100%)';
@@ -2570,13 +2596,15 @@
             clearTimeout(hideTimeout);
             if (isInteractiveMenuOpen()) return;
             hideTimeout = setTimeout(() => {
-                hideOverlay();
+                if (!isCursorOverOverlay && !isInteractiveMenuOpen()) {
+                    hideOverlay();
+                }
             }, ms);
         }
 
         function toggleOverlay() {
             const overlay = document.getElementById('player-overlay');
-            if (overlay && overlay.style.opacity === '1' && overlay.style.pointerEvents !== 'none') {
+            if (overlay && !overlay.classList.contains('is-overlay-hidden') && overlay.style.opacity === '1' && overlay.style.pointerEvents !== 'none') {
                 hideOverlay();
             } else {
                 showOverlay();
@@ -2599,12 +2627,15 @@
             // Top sensor hover triggers: smooth reveal when cursor moves to top edge
             if (topSensor) {
                 topSensor.addEventListener('mouseenter', () => {
+                    isCursorOverOverlay = true;
                     showOverlay();
                 });
                 topSensor.addEventListener('mousemove', () => {
+                    isCursorOverOverlay = true;
                     showOverlay();
                 });
                 topSensor.addEventListener('mouseleave', () => {
+                    isCursorOverOverlay = false;
                     scheduleHide(800);
                 });
             }
@@ -2612,18 +2643,27 @@
             // Overlay hover keep-alive
             if (overlay) {
                 overlay.addEventListener('mouseenter', () => {
+                    isCursorOverOverlay = true;
                     showOverlay();
                 });
                 overlay.addEventListener('mousemove', () => {
+                    isCursorOverOverlay = true;
                     clearTimeout(hideTimeout);
                     if (!isInteractiveMenuOpen()) {
                         scheduleHide(2000);
                     }
                 });
                 overlay.addEventListener('mouseleave', () => {
+                    isCursorOverOverlay = false;
                     scheduleHide(800);
                 });
             }
+
+            // Hide quickly when cursor leaves the browser viewport or enters the video iframe
+            document.documentElement.addEventListener('mouseleave', () => {
+                isCursorOverOverlay = false;
+                scheduleHide(800);
+            });
 
             // Global mousemove: restore cursor, show overlay if near top edge, and restore parent focus only when interacting with top controls
             document.addEventListener('mousemove', (e) => {
@@ -2677,11 +2717,15 @@
                 playerWrap.addEventListener('mouseleave', () => { isCursorOverVideo = false; });
             }
 
-            // Automatic menu dismissal when iframe receives focus/click without stealing focus away from embed player
+            // Automatic menu dismissal + reliable overlay hide when iframe receives focus/click
             window.addEventListener('blur', () => {
+                isCursorOverOverlay = false;
                 closeAllPlayerDropdowns();
                 if (isCursorOverVideo || (document.activeElement && document.activeElement.tagName === 'IFRAME')) {
                     lastIframeInteractionTime = Date.now();
+                }
+                if (!isInteractiveMenuOpen()) {
+                    scheduleHide(1000);
                 }
             });
 
@@ -2692,7 +2736,9 @@
                 }
             }, { passive: true });
 
-            function handleFullscreenChange() {
+            let lastKnownFullscreenState = null;
+
+            function handleFullscreenChange(fromResize = false) {
                 const fsEl = document.fullscreenElement || 
                              document.webkitFullscreenElement || 
                              document.mozFullScreenElement || 
@@ -2700,7 +2746,12 @@
                 const iframe = document.getElementById('filvora-embed-frame');
                 const wrapper = document.getElementById('player-wrapper') || document.documentElement;
 
-                const isFull = !!fsEl;
+                const isFull = isAnyFullscreen();
+                if (fromResize && isFull === lastKnownFullscreenState) {
+                    return;
+                }
+                lastKnownFullscreenState = isFull;
+
                 if (isFull) {
                     document.body.classList.add('is-fullscreen');
                     document.documentElement.classList.add('is-fullscreen');
@@ -2730,19 +2781,45 @@
                     } catch(e) {}
                 }
 
-                // In fullscreen, show briefly (1.8s) then auto-hide cleanly into cinema view!
-                showOverlay();
-                scheduleHide(1800);
+                if (isFull) {
+                    // Close dropdown menus and cleanly auto-hide overlay into cinema view
+                    isCursorOverOverlay = false;
+                    closeOverlayServerMenu();
+                    closeSleepTimerMenu();
+                    showOverlay();
+                    scheduleHide(1400);
+                } else {
+                    showOverlay();
+                    scheduleHide(2000);
+                }
             }
 
-            document.addEventListener('fullscreenchange', handleFullscreenChange);
-            document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
-            document.addEventListener('mozfullscreenchange', handleFullscreenChange);
-            document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+            let fsResizeRaf = null;
+            window.addEventListener('resize', () => {
+                if (fsResizeRaf) cancelAnimationFrame(fsResizeRaf);
+                fsResizeRaf = requestAnimationFrame(() => handleFullscreenChange(true));
+            });
 
-            // Initial display on load: show for 2.0s then hide cleanly
+            document.addEventListener('fullscreenchange', () => handleFullscreenChange(false));
+            document.addEventListener('webkitfullscreenchange', () => handleFullscreenChange(false));
+            document.addEventListener('mozfullscreenchange', () => handleFullscreenChange(false));
+            document.addEventListener('MSFullscreenChange', () => handleFullscreenChange(false));
+
+            // Safety watchdog: in fullscreen, never leave overlay stuck visible while video iframe holds focus
+            setInterval(() => {
+                if (!isAnyFullscreen() || isInteractiveMenuOpen() || isCursorOverOverlay) return;
+                const overlayEl = document.getElementById('player-overlay');
+                if (overlayEl && !overlayEl.classList.contains('is-overlay-hidden') && document.activeElement && document.activeElement.tagName === 'IFRAME') {
+                    hideOverlay();
+                }
+            }, 3500);
+
+            // Sync initial fullscreen state (e.g., if user navigated while already in F11 fullscreen)
+            handleFullscreenChange(false);
+
+            // Initial display on load: show briefly then hide cleanly
             showOverlay();
-            scheduleHide(2000);
+            scheduleHide(isAnyFullscreen() ? 1400 : 2000);
             setTimeout(() => focusPlayerIframe(), 500);
 
             // Progress tracking & server recording
@@ -2904,7 +2981,7 @@
                             const modal = document.getElementById('autoplay-modal');
                             if (modal) modal.classList.add('hidden');
                             const hotspot = document.getElementById('embed-fullscreen-hotspot');
-                            if (hotspot) hotspot.style.pointerEvents = 'auto';
+                            if (hotspot) hotspot.style.pointerEvents = 'none';
                         }
                     }
 
