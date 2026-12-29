@@ -906,6 +906,28 @@ class AdminDashboardTestCase(TestCase):
         self.assertIn('Ctrl K', html)
         self.assertIn('ESC', html)
 
+    def test_spotlight_recent_searches_scoped_to_active_profile(self):
+        """Verifies active profile ID is exposed for profile-isolated Spotlight search history."""
+        from django.contrib.auth.models import User
+        from apps.accounts.models import UserProfile
+
+        # Guest user receives 'guest' scope
+        guest_resp = self.client.get('/')
+        self.assertIn("window.__activeProfileId = 'guest';", guest_resp.content.decode('utf-8'))
+
+        user = User.objects.create_user(username='search_scope_user', password='pw')
+        p1 = UserProfile.objects.create(user=user, name='Profile One')
+        p2 = UserProfile.objects.create(user=user, name='Profile Two')
+        self.client.force_login(user)
+
+        resp1 = self.client.get('/')
+        self.assertIn(f"window.__activeProfileId = '{p1.id}';", resp1.content.decode('utf-8'))
+
+        # Switch to second profile and verify scope changes
+        self.client.post(f'/accounts/profiles/{p2.id}/switch/')
+        resp2 = self.client.get('/')
+        self.assertIn(f"window.__activeProfileId = '{p2.id}';", resp2.content.decode('utf-8'))
+
 
 
 
