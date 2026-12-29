@@ -96,9 +96,26 @@ window.triggerHaptic = triggerHaptic;
 let __spotlightSelectedIndex = -1;
 let __spotlightDefaultViewHtml = null;
 
+function getRecentSearchesStorageKey() {
+    const pid = window.__activeProfileId || 'guest';
+    return pid === 'guest'
+        ? 'filvora_recent_searches_guest'
+        : `filvora_recent_searches_profile_${pid}`;
+}
+
 function getRecentSearches() {
+    const key = getRecentSearchesStorageKey();
     try {
-        return JSON.parse(localStorage.getItem('filvora_recent_searches') || '[]');
+        let raw = localStorage.getItem(key);
+        if (raw === null) {
+            const legacy = localStorage.getItem('filvora_recent_searches');
+            if (legacy) {
+                localStorage.setItem(key, legacy);
+                localStorage.removeItem('filvora_recent_searches');
+                raw = legacy;
+            }
+        }
+        return JSON.parse(raw || '[]');
     } catch (e) {
         return [];
     }
@@ -112,7 +129,7 @@ function saveRecentSearch(term) {
         let recents = getRecentSearches().filter(t => t.toLowerCase() !== clean.toLowerCase());
         recents.unshift(clean);
         if (recents.length > 8) recents = recents.slice(0, 8);
-        localStorage.setItem('filvora_recent_searches', JSON.stringify(recents));
+        localStorage.setItem(getRecentSearchesStorageKey(), JSON.stringify(recents));
     } catch (e) {}
 }
 
@@ -120,7 +137,7 @@ function removeRecentSearch(term, event) {
     if (event) event.stopPropagation();
     try {
         let recents = getRecentSearches().filter(t => t.toLowerCase() !== term.toLowerCase());
-        localStorage.setItem('filvora_recent_searches', JSON.stringify(recents));
+        localStorage.setItem(getRecentSearchesStorageKey(), JSON.stringify(recents));
         renderRecentSearches();
     } catch (e) {}
 }
@@ -128,7 +145,7 @@ function removeRecentSearch(term, event) {
 function clearAllRecentSearches(event) {
     if (event) event.stopPropagation();
     try {
-        localStorage.removeItem('filvora_recent_searches');
+        localStorage.removeItem(getRecentSearchesStorageKey());
         renderRecentSearches();
     } catch (e) {}
 }
