@@ -174,13 +174,13 @@ All endpoints enforce authentication (`@login_required`) and resolve the session
 
 ### 5.1 `apps.watch.context_processors.user_watch_context`
 Registered globally in `config/settings.py` `TEMPLATES[0]['OPTIONS']['context_processors']`. For any authenticated user, executes indexed SQLite queries to provide:
-- `user_watched_movie_ids`: `Set[int]` — TMDB IDs of completed movies for active profile.
-- `user_watched_tv_ids`: `Set[int]` — TMDB IDs of completed TV series for active profile.
-- `user_watched_ids`: `Set[int]` — Union of completed movie and TV IDs.
-- `user_movie_ratings`: `Dict[int/str, int]` — Active profile rating map for movies (`{tmdb_id: score}`).
-- `user_tv_ratings`: `Dict[int/str, int]` — Active profile rating map for TV series (`{tmdb_id: score}`).
-- `user_ratings`: `Dict[int/str, int]` — Combined rating map.
-- `user_saved_ids`: `Set[int]` — Universal fallback for library saved items.
+- `user_watched_movie_ids`: `Set[int]` - TMDB IDs of completed movies for active profile.
+- `user_watched_tv_ids`: `Set[int]` - TMDB IDs of completed TV series for active profile.
+- `user_watched_ids`: `Set[int]` - Union of completed movie and TV IDs.
+- `user_movie_ratings`: `Dict[int/str, int]` - Active profile rating map for movies (`{tmdb_id: score}`).
+- `user_tv_ratings`: `Dict[int/str, int]` - Active profile rating map for TV series (`{tmdb_id: score}`).
+- `user_ratings`: `Dict[int/str, int]` - Combined rating map.
+- `user_saved_ids`: `Set[int]` - Universal fallback for library saved items.
 
 ### 5.2 `apps.watch.templatetags.watch_tags.get_item`
 Safe template filter allowing dictionary lookup with automatic integer and string key fallback:

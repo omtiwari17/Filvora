@@ -46,7 +46,7 @@ def process_media(source_filepath: str, output_filepath: str, target_format: str
             if result['success']:
                 return result
 
-        # No FFmpeg available — try direct copy if formats match
+        # No FFmpeg available - try direct copy if formats match
         return _direct_copy(source_filepath, output_filepath)
 
     except Exception as e:
@@ -81,7 +81,7 @@ def _remux_with_ffmpeg(ffmpeg_path: str, source: str, output: str) -> dict:
     """
     Remux (stream copy) without re-encoding.
 
-    This is the preferred processing mode — no quality loss, fast, low CPU.
+    This is the preferred processing mode - no quality loss, fast, low CPU.
     """
     try:
         cmd = [

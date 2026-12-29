@@ -3,7 +3,7 @@ Abstract base class for download providers.
 
 A download provider represents an authorized source that explicitly supports
 downloading content. Playback providers and download providers are separate
-concepts — a playback provider is NOT automatically a download provider.
+concepts - a playback provider is NOT automatically a download provider.
 """
 from abc import ABC, abstractmethod
 

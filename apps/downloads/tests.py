@@ -1,5 +1,5 @@
 # ==============================================================================
-# APPS.DOWNLOADS — TEST SUITE [ON HOLD / DROPPED]
+# APPS.DOWNLOADS - TEST SUITE [ON HOLD / DROPPED]
 # The offline download feature has been dropped/shelved from active Filvora
 # features in favor of direct multi-server online streaming.
 # The tests below are preserved on hold for architectural reference.
@@ -34,7 +34,7 @@
 #         self.assertEqual(fn, 'Interstellar (2014) [1080p].mp4')
 #
 #     def test_episode_filename_spec(self):
-#         """Spec: 'Series Name S01E01 [Quality].extension' — no episode title."""
+#         """Spec: 'Series Name S01E01 [Quality].extension' - no episode title."""
 #         fn = generate_video_filename('tv', 'Breaking Bad', '2008', season=2, episode=3, quality='720p', ext='mp4')
 #         self.assertEqual(fn, 'Breaking Bad S02E03 [720p].mp4')
 #

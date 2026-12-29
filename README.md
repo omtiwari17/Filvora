@@ -1,4 +1,4 @@
-# Filvora v3.0 — Theatrical Cinema & Series Streaming Engine
+# Filvora v3.0 - Theatrical Cinema & Series Streaming Engine
 
 [![Django](https://img.shields.io/badge/Django-5.2+-092e20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4+-38bdf8?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
@@ -43,7 +43,7 @@ After initial setup (cloning & creating the `venv`), you **do not need to use th
 ## ✨ Key Features & Capabilities
 
 ### ⭐ 1. Interactive Star Ratings & Affinity Personalization Engine
-- **Rate Any Title**: Rate movies and TV series (1–5 stars) directly from Movie/Series detail pages, your Watchlist (`/library/`), or Watch History (`/history/`) — even before streaming them.
+- **Rate Any Title**: Rate movies and TV series (1–5 stars) directly from Movie/Series detail pages, your Watchlist (`/library/`), or Watch History (`/history/`) - even before streaming them.
 - **Cascade Hover Animation**: Instant left-to-right gold star fill animation on hover.
 - **Intelligent Recommendations**: 4–5 star ratings heavily boost corresponding genres (+5 weight) and trigger dedicated *"Because You Watched / Loved"* carousels on the homepage, while low ratings (1–2 stars) penalize disliked genres.
 
@@ -195,7 +195,7 @@ Once setup is complete, you never need to activate the venv manually again:
 
 ### 4. Running Automated Tests
 
-Run the full automated test suite (**246 tests** across all 7 active production apps — 245/246 passing, 99.6%; 1 pre-existing live-TMDB drift in `test_tmkoc_series_detail_and_season_episodes` where live TMDB returns 50 chunked seasons instead of 49):
+Run the full automated test suite (**246 tests** across all 7 active production apps - 245/246 passing, 99.6%; 1 pre-existing live-TMDB drift in `test_tmkoc_series_detail_and_season_episodes` where live TMDB returns 50 chunked seasons instead of 49):
 ```powershell
 .\venv\Scripts\python.exe run_all_tests.py --fast
 

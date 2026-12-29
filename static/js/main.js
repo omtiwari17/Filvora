@@ -1567,7 +1567,7 @@ function initNetworkMonitor() {
         } else {
             badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold shadow-2xl backdrop-blur-xl border flex items-center gap-2 bg-red-950/95 border-red-500/50 text-red-300';
             dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping';
-            text.textContent = 'You are offline — Running in local mode';
+            text.textContent = 'You are offline - Running in local mode';
         }
     };
 

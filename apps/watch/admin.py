@@ -23,7 +23,7 @@ class WatchProgressAdmin(admin.ModelAdmin):
     def season_episode_display(self, obj):
         if obj.media_type == 'tv' and obj.season is not None:
             return f"S{obj.season:02d}E{obj.episode or 1:02d}"
-        return "—"
+        return "-"
     season_episode_display.short_description = 'Episode'
 
 

@@ -63,7 +63,7 @@ def download_source(job_id: str, source_info: dict, filename: str, progress_call
             else:
                 return {'success': False, 'filepath': '', 'file_size': 0, 'error': 'Downloaded file is empty (0 bytes).'}
         else:
-            return {'success': False, 'filepath': '', 'file_size': 0, 'error': 'Download failed — stream could not be retrieved.'}
+            return {'success': False, 'filepath': '', 'file_size': 0, 'error': 'Download failed - stream could not be retrieved.'}
 
     except Exception as e:
         logger.error(f"Download failed for job {job_id}: {e}")
