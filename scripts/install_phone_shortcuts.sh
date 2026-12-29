@@ -42,6 +42,15 @@ else
     echo " [BILLING (8080)]   : ⚪ NOT RUNNING (Port 8080)"
 fi
 
+# Converza (Port 5000)
+if pgrep -f "waitress.*5000" > /dev/null; then
+    PID=$(pgrep -f "waitress.*5000" | head -n 1)
+    echo " [CONVERZA (5000)]  : ✅ RUNNING (PID: $PID)"
+    echo "   Local URL        : http://$IP:5000/"
+else
+    echo " [CONVERZA (5000)]  : ⚪ NOT RUNNING (Port 5000)"
+fi
+
 # Web Terminal (ttyd on Port 7681)
 if pgrep -x "ttyd" > /dev/null || pgrep -f "ttyd.*7681" > /dev/null; then
     PID=$(pgrep -f "ttyd" | head -n 1)
@@ -188,11 +197,55 @@ update_billing() {
     pkill -9 -f "runserver.*8080" 2>/dev/null
     pkill -9 -f "vishwaguru.*manage.py runserver" 2>/dev/null
     sleep 1
-    nohup python manage.py runserver 0.0.0.0:8080 >> ~/billing.log 2>&1 < /dev/null &
+    nohup python manage.py runserver 0.0.0.0:8080 --noreload >> ~/billing.log 2>&1 < /dev/null &
     sleep 2
     echo "=================================================="
     echo " ✅ Vishwaguru Billing updated and running at Port 8080!"
     echo "    Local URL: http://192.168.1.50:8080/"
+    echo "=================================================="
+}
+
+update_converza() {
+    CONVERZA_DIR=""
+    if [ -d "$HOME/converza" ]; then
+        CONVERZA_DIR="$HOME/converza"
+    elif [ -d "$HOME/Converza" ]; then
+        CONVERZA_DIR="$HOME/Converza"
+    else
+        echo "❌ [CONVERZA] Directory not found in $HOME (checked ~/converza and ~/Converza)"
+        return 1
+    fi
+
+    echo "=================================================="
+    echo " 💬 UPDATING CONVERZA (Port 5000)..."
+    echo "=================================================="
+    cd "$CONVERZA_DIR" || return 1
+    if [ -f .git/index.lock ] && ! pgrep -x git > /dev/null; then
+        rm -f .git/index.lock
+    fi
+    echo "==> 1. Pulling latest code from GitHub..."
+    PULL_SUCCESS=0
+    for attempt in 1 2 3; do
+        GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --ff-only
+        if [ $? -eq 0 ]; then
+            PULL_SUCCESS=1
+            break
+        fi
+        echo "⚠️ Attempt $attempt failed (connection reset or timeout). Retrying in 2s..."
+        sleep 2
+    done
+    if [ $PULL_SUCCESS -eq 0 ]; then
+        echo "⚠️ Pulling with fallback options..."
+        GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --no-edit
+    fi
+    echo "==> 2. Restarting Converza server (Port 5000)..."
+    pkill -9 -f "waitress.*5000" 2>/dev/null
+    sleep 1
+    nohup waitress-serve --host=0.0.0.0 --port=5000 --threads=4 app:app >> ~/converza.log 2>&1 < /dev/null &
+    sleep 2
+    echo "=================================================="
+    echo " ✅ Converza updated and running at Port 5000!"
+    echo "    Local URL: http://192.168.1.50:5000/"
     echo "=================================================="
 }
 
@@ -206,9 +259,10 @@ if [ -z "$TARGET" ]; then
         echo " Which site do you want to update?"
         echo "  [1] Filvora (Port 8000)"
         echo "  [2] Vishwaguru Billing (Port 8080)"
-        echo "  [3] Both Sites"
+        echo "  [3] Converza (Port 5000)"
+        echo "  [4] All 3 Sites"
         echo "=================================================="
-        printf " Select option (1-3, default [1]): "
+        printf " Select option (1-4, default [1]): "
         read -r choice
         TARGET="${choice:-1}"
     else
@@ -223,17 +277,23 @@ case "$TARGET" in
     2|billing|Billing|vishwaguru|Vishwaguru)
         update_billing
         ;;
-    3|all|All|both|Both)
+    3|converza|Converza)
+        update_converza
+        ;;
+    4|all|All|both|Both)
         update_filvora
         echo ""
         update_billing
+        echo ""
+        update_converza
         ;;
     *)
         echo "⚠️ Unknown target: '$TARGET'"
-        echo "Usage: update [1|2|3|filvora|billing|all]"
-        echo "  - update 1 (or update filvora): Updates Filvora (Port 8000)"
-        echo "  - update 2 (or update billing): Updates Vishwaguru Billing (Port 8080)"
-        echo "  - update 3 (or update all):     Updates Both Sites"
+        echo "Usage: update [1|2|3|4|filvora|billing|converza|all]"
+        echo "  - update 1 (or update filvora):  Updates Filvora (Port 8000)"
+        echo "  - update 2 (or update billing):  Updates Vishwaguru Billing (Port 8080)"
+        echo "  - update 3 (or update converza): Updates Converza (Port 5000)"
+        echo "  - update 4 (or update all):      Updates All 3 Sites"
         exit 1
         ;;
 esac
@@ -253,6 +313,20 @@ cat << 'EOF' > "$PREFIX_BIN/update2"
 exec "$PREFIX/bin/update" 2
 EOF
 chmod +x "$PREFIX_BIN/update2"
+
+# 5. Install 'update3' alias (Directly updates Converza)
+cat << 'EOF' > "$PREFIX_BIN/update3"
+#!/data/data/com.termux/files/usr/bin/sh
+exec "$PREFIX/bin/update" 3
+EOF
+chmod +x "$PREFIX_BIN/update3"
+
+# 6. Install 'update4' alias (Directly updates All 3 Sites)
+cat << 'EOF' > "$PREFIX_BIN/update4"
+#!/data/data/com.termux/files/usr/bin/sh
+exec "$PREFIX/bin/update" 4
+EOF
+chmod +x "$PREFIX_BIN/update4"
 
 # 5. Install 'share-filvora' command (Cloudflare Quick Tunnel for Filvora)
 cat << 'EOF' > "$PREFIX_BIN/share-filvora"
@@ -296,4 +370,4 @@ echo "cat ~/filvora-tunnel.log | grep trycloudflare"
 EOF
 chmod +x "$PREFIX_BIN/share-filvora"
 
-echo "✅ Installed 'status', 'update', 'update1', 'update2', and 'share-filvora' commands successfully!"
+echo "✅ Installed 'status', 'update', 'update1', 'update2', 'update3', 'update4', and 'share-filvora' commands successfully!"
