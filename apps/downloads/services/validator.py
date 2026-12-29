@@ -57,7 +57,7 @@ def validate_output(filepath: str) -> dict:
     probe = probe_media_info(filepath)
 
     if probe.get('error'):
-        # ffprobe not available — accept file based on size alone
+        # ffprobe not available - accept file based on size alone
         result['warnings'].append(f"Could not probe media streams (ffprobe unavailable): {probe['error']}")
         result['valid'] = True
         return result

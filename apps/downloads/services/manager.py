@@ -1,5 +1,5 @@
 """
-Download Manager — coordinates the complete download lifecycle.
+Download Manager - coordinates the complete download lifecycle.
 
 Orchestrates:
 1. Job creation with metadata from TMDB

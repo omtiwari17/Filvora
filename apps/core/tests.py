@@ -523,7 +523,7 @@ class CoreViewsTestCase(TestCase):
         with open(manifest_path, 'r', encoding='utf-8') as f:
             manifest = json.load(f)
 
-        self.assertEqual(manifest.get('name'), 'Filvora — Ultimate Cinematic Streaming')
+        self.assertEqual(manifest.get('name'), 'Filvora - Ultimate Cinematic Streaming')
         self.assertEqual(manifest.get('short_name'), 'Filvora')
         self.assertEqual(manifest.get('display'), 'standalone')
         self.assertEqual(manifest.get('background_color'), '#09090b')

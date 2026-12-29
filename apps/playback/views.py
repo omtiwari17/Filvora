@@ -167,7 +167,7 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
     else:
         media = client.get_tv(tmdb_id)
         series_name = media.get('name', 'Unknown Series')
-        title = f"{series_name} — S{s_num}:E{ep_num}"
+        title = f"{series_name} - S{s_num}:E{ep_num}"
         source = provider.get_episode_source(tmdb_id, s_num, ep_num)
         video_url = source.url
         

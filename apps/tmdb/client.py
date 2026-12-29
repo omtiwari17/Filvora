@@ -159,7 +159,7 @@ class TMDBClient:
     CANONICAL_MOVIE_ALIASES = DEPRECATED_STUB_ALIASES
 
     EDITION_REGEX = re.compile(
-        r'[:\-–—]?\s*\b(encore|director\'?s\s*cut|extended(\s*(edition|cut))?|special\s*edition|anniversary\s*edition|re-?release|remastered|unrated(\s*cut)?|the\s+more\s+fun\s+stuff\s+version)\b.*$',
+        r'[:\-–\u2014]?\s*\b(encore|director\'?s\s*cut|extended(\s*(edition|cut))?|special\s*edition|anniversary\s*edition|re-?release|remastered|unrated(\s*cut)?|the\s+more\s+fun\s+stuff\s+version)\b.*$',
         re.IGNORECASE
     )
 

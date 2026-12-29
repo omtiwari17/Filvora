@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
 ================================================================================
-  FILVORA — MASTER AUTOMATED TEST RUNNER & SYSTEM VERIFICATION ENGINE
+  FILVORA - MASTER AUTOMATED TEST RUNNER & SYSTEM VERIFICATION ENGINE
 ================================================================================
 
   PURPOSE:
