@@ -112,7 +112,7 @@ while true; do
         [ ! -d "$BILLING_DIR" ] && [ -d "$HOME/Vishwaguru-Billing" ] && BILLING_DIR="$HOME/Vishwaguru-Billing"
         [ ! -d "$BILLING_DIR" ] && [ -d "$HOME/billing" ] && BILLING_DIR="$HOME/billing"
         if [ -d "$BILLING_DIR" ]; then
-            cd "$BILLING_DIR" && nohup python manage.py runserver 0.0.0.0:8080 >> "$HOME/billing.log" 2>&1 < /dev/null &
+            cd "$BILLING_DIR" && nohup python manage.py runserver 0.0.0.0:8080 --noreload >> "$HOME/billing.log" 2>&1 < /dev/null &
         fi
         sleep 2
     fi
