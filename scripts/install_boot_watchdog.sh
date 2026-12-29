@@ -117,7 +117,18 @@ while true; do
         sleep 2
     fi
 
-    # 4. Web Terminal ttyd (Port 7681)
+    # 4. Converza (Port 5000)
+    if ! pgrep -f "waitress.*5000" > /dev/null; then
+        echo "[$(date)] Converza (5000) down. Restarting..." >> "$HOME/converza.log"
+        pkill -9 -f "waitress.*5000" 2>/dev/null
+        sleep 1
+        if [ -d "$HOME/converza" ]; then
+            cd "$HOME/converza" && nohup waitress-serve --host=0.0.0.0 --port=5000 --threads=4 app:app >> "$HOME/converza.log" 2>&1 < /dev/null &
+        fi
+        sleep 2
+    fi
+
+    # 5. Web Terminal ttyd (Port 7681)
     if ! pgrep -x "ttyd" > /dev/null && ! pgrep -f "ttyd.*7681" > /dev/null; then
         echo "[$(date)] Web Terminal (7681) down. Restarting..." >> "$HOME/services.log"
         nohup ttyd -p 7681 -c "$TTYD_USER:$TTYD_PASS" -W login > /dev/null 2>&1 < /dev/null &
@@ -131,8 +142,8 @@ while true; do
         sleep 2
     fi
 
-    # 6. Rotate logs if larger than 2MB
-    for log in "$HOME/filvora.log" "$HOME/billing.log" "$HOME/terminal.log" "$HOME/services.log"; do
+    # 7. Rotate logs if larger than 2MB
+    for log in "$HOME/filvora.log" "$HOME/billing.log" "$HOME/converza.log" "$HOME/terminal.log" "$HOME/services.log"; do
         if [ -f "$log" ] && [ "$(wc -c < "$log")" -gt 2097152 ]; then
             tail -n 500 "$log" > "${log}.tmp" && mv "${log}.tmp" "$log"
         fi
