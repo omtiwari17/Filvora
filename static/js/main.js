@@ -1724,10 +1724,10 @@ function previewCardStars(starBtn, score) {
     const starBtns = popover.querySelectorAll('.star-opt');
     starBtns.forEach((btn, idx) => {
         if (idx < score) {
-            btn.classList.add('text-amber-300');
+            btn.classList.add('is-preview-lit', 'text-amber-300');
             btn.classList.remove('text-zinc-500', 'text-gray-500');
         } else {
-            btn.classList.remove('text-amber-300', 'text-yellow-400');
+            btn.classList.remove('is-preview-lit', 'text-amber-300', 'text-yellow-400');
             btn.classList.add('text-zinc-500');
         }
     });
@@ -1738,11 +1738,12 @@ function resetCardStars(popover) {
     const currentScore = parseInt(popover.getAttribute('data-score') || '0', 10);
     const starBtns = popover.querySelectorAll('.star-opt');
     starBtns.forEach((btn, idx) => {
+        btn.classList.remove('is-preview-lit');
         if (idx < currentScore) {
-            btn.classList.add('text-amber-300');
+            btn.classList.add('is-lit', 'text-amber-300');
             btn.classList.remove('text-zinc-500', 'text-gray-500');
         } else {
-            btn.classList.remove('text-amber-300', 'text-yellow-400');
+            btn.classList.remove('is-lit', 'text-amber-300', 'text-yellow-400');
             btn.classList.add('text-zinc-500');
         }
     });
