@@ -928,6 +928,36 @@ class AdminDashboardTestCase(TestCase):
         resp2 = self.client.get('/')
         self.assertIn(f"window.__activeProfileId = '{p2.id}';", resp2.content.decode('utf-8'))
 
+    def test_home_rate_what_you_watched_rail(self):
+        """Verifies Home shows unrated completed titles and hides them once rated."""
+        from apps.watch.models import WatchProgress, UserRating
+        user = User.objects.create_user(username='raterailuser', password='password123')
+        profile = user.profiles.first()
+        WatchProgress.objects.create(
+            user=user,
+            profile=profile,
+            tmdb_id=550,
+            media_type='movie',
+            position_seconds=7000,
+            duration_seconds=7200,
+            completed=True,
+        )
+        self.client.login(username='raterailuser', password='password123')
+        resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('Rate What You Watched', resp.content.decode('utf-8'))
+
+        UserRating.objects.create(
+            user=user,
+            profile=profile,
+            tmdb_id=550,
+            media_type='movie',
+            score=5,
+        )
+        resp2 = self.client.get('/')
+        self.assertEqual(resp2.status_code, 200)
+        self.assertNotIn('id="rate-watched-section"', resp2.content.decode('utf-8'))
+
 
 
 

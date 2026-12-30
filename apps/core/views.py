@@ -195,6 +195,67 @@ class HomeView(TemplateView):
         context['continue_watching'] = continue_watching
         context['is_guest_continue_watching'] = bool(continue_watching) and not self.request.user.is_authenticated
 
+        # Rate What You Watched: recently completed titles that have not been rated yet (max 8)
+        unrated_completed = []
+        raw_unrated_entries = []
+        if self.request.user.is_authenticated:
+            from apps.watch.models import UserRating
+            rated_keys = set(
+                UserRating.objects.filter(user=self.request.user, profile=profile)
+                .values_list('media_type', 'tmdb_id')
+            )
+            completed_qs = WatchProgress.objects.filter(
+                user=self.request.user,
+                profile=profile,
+                completed=True,
+            ).order_by('-completed_at', '-updated_at')
+            seen_completed = set()
+            for p in completed_qs:
+                key = (p.media_type, p.tmdb_id)
+                if key in seen_completed or key in rated_keys:
+                    continue
+                seen_completed.add(key)
+                raw_unrated_entries.append({
+                    'tmdb_id': p.tmdb_id,
+                    'media_type': p.media_type,
+                    'watch_date': p.watch_date_display if hasattr(p, 'watch_date_display') else '',
+                })
+                if len(raw_unrated_entries) >= 8:
+                    break
+
+        if raw_unrated_entries and not client.is_offline():
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(raw_unrated_entries), 6)) as ex:
+                def _fetch_unrated_item(entry):
+                    tid = entry['tmdb_id']
+                    mtype = entry['media_type']
+                    summary = client.get_content_summary(tid, mtype)
+                    data = dict(summary) if summary else {}
+                    title = data.get('title') or data.get('name') or f"{mtype.capitalize()} #{tid}"
+                    return {
+                        'tmdb_id': tid,
+                        'media_type': mtype,
+                        'title': title,
+                        'poster_path': data.get('poster_path'),
+                        'detail_url': f"/series/{tid}/" if mtype == 'tv' else f"/movies/{tid}/",
+                        'type_label': 'Series' if mtype == 'tv' else 'Movie',
+                        'watch_date': entry.get('watch_date', ''),
+                    }
+                unrated_completed = list(ex.map(_fetch_unrated_item, raw_unrated_entries))
+        elif raw_unrated_entries and client.is_offline():
+            for entry in raw_unrated_entries:
+                tid = entry['tmdb_id']
+                mtype = entry['media_type']
+                unrated_completed.append({
+                    'tmdb_id': tid,
+                    'media_type': mtype,
+                    'title': f"{mtype.capitalize()} #{tid}",
+                    'poster_path': None,
+                    'detail_url': f"/series/{tid}/" if mtype == 'tv' else f"/movies/{tid}/",
+                    'type_label': 'Series' if mtype == 'tv' else 'Movie',
+                    'watch_date': entry.get('watch_date', ''),
+                })
+        context['unrated_completed'] = unrated_completed
+
         # Personalized recommendations & Dynamic Contextual Rails
         if not client.is_offline():
             context['recommended_for_you'] = engine.get_personalized_recommendations(self.request.user, profile=profile)

@@ -126,8 +126,8 @@
     </script>
 
     <!-- Pre-compiled Tailwind CSS + Custom CSS (Zero-FOUC Render-Blocking Stylesheets) -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=5.7">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=4.3">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=5.8">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=4.4">
 
     <!-- Google Fonts (Optional Web Font with Instant System Fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -331,6 +331,9 @@
     <!-- Universal Auth Required Prompt Modal -->
     {% include 'components/auth_prompt_modal.html' %}
 
+    <!-- Non-blocking Floating Rating Prompt Toast -->
+    {% include 'components/rating_prompt_toast.html' %}
+
     <script>
         window.__isUserAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
         window.__activeProfileId = {% if user.is_authenticated and active_profile %}'{{ active_profile.id }}'{% else %}'guest'{% endif %};
@@ -339,7 +342,7 @@
         {% endif %}
     </script>
     <!-- Custom JS -->
-    <script src="{% static 'js/main.js' %}?v=3.8"></script>
+    <script src="{% static 'js/main.js' %}?v=3.9"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
