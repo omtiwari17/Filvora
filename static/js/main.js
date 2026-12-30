@@ -820,6 +820,7 @@ function initKeyboardShortcuts() {
         // Press 'Escape' to dismiss search dropdown, navbar dropdowns, mobile overlay, or modal
         if (e.key === 'Escape') {
             closeSpotlightModal();
+            closeAllQuickRatePopovers();
             closeAllNavbarDropdowns();
             closeMobileSearch();
             closeCardQuickSheet();
@@ -1609,25 +1610,113 @@ function initNetworkMonitor() {
 }
 
 // --- In-Card Quick Rating Popover & Star Hover Engine ---
-function toggleCardRate(wrapperId) {
-    const wrapper = document.getElementById(wrapperId);
+function closeAllQuickRatePopovers(exceptPopover = null) {
+    document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => {
+        if (p === exceptPopover) return;
+        p.classList.add('hidden');
+        if (p.__isPortaled && p.__originWrapper && p.__originWrapper.isConnected) {
+            p.style.position = '';
+            p.style.top = '';
+            p.style.left = '';
+            p.style.right = '';
+            p.style.bottom = '';
+            p.style.zIndex = '';
+            p.__isPortaled = false;
+            p.__originWrapper.appendChild(p);
+        } else if (p.__isPortaled) {
+            p.remove();
+        }
+    });
+}
+
+function toggleCardRate(wrapperId, triggerEl) {
+    const wrapper = (triggerEl && triggerEl.closest && triggerEl.closest('.quick-rate-wrapper')) || document.getElementById(wrapperId);
     if (!wrapper) return;
-    const popover = wrapper.querySelector('.quick-rate-popover');
+
+    // Look for popover either inside wrapper or currently portaled for this wrapper
+    let popover = wrapper.querySelector('.quick-rate-popover');
+    if (!popover) {
+        popover = Array.from(document.querySelectorAll('.quick-rate-popover')).find(p => p.__originWrapper === wrapper);
+    }
     if (!popover) return;
 
     const isHidden = popover.classList.contains('hidden');
+    closeAllQuickRatePopovers(isHidden ? null : popover);
 
-    // Dismiss any other open quick rating popovers first
-    document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => {
-        if (p !== popover) p.classList.add('hidden');
-    });
+    if (!isHidden) {
+        closeAllQuickRatePopovers();
+        return;
+    }
 
-    if (isHidden) {
+    // For card rating popovers inside overflow-hidden / backdrop-blur containers, portal to body and clamp to viewport
+    const isCardPopover = !!(wrapper.closest('[data-tmdb-id]') || wrapper.closest('[data-card-url]'));
+    if (isCardPopover) {
+        const anchorBtn = triggerEl || wrapper.querySelector('button');
+        const rect = anchorBtn ? anchorBtn.getBoundingClientRect() : wrapper.getBoundingClientRect();
+        popover.__originWrapper = wrapper;
+        popover.__isPortaled = true;
+        popover.style.position = 'fixed';
+        popover.style.bottom = 'auto';
+        popover.style.right = 'auto';
+        popover.style.zIndex = '2147483640';
+        document.body.appendChild(popover);
         popover.classList.remove('hidden');
+
+        // Measure and clamp cleanly above the clicked star button
+        const popRect = popover.getBoundingClientRect();
+        const pad = 8;
+        let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+        left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, left));
+        let top = rect.top - popRect.height - 10;
+        if (top < pad) {
+            top = rect.bottom + 10;
+        }
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
     } else {
-        popover.classList.add('hidden');
+        popover.classList.remove('hidden');
     }
 }
+
+function handleCardRateAction(btn, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+    const popover = btn.closest('.quick-rate-popover');
+    if (popover && popover.__isPortaled && popover.__originWrapper) {
+        if (event) event.preventDefault();
+        const targetWrapper = popover.__originWrapper;
+        const postUrl = btn.getAttribute('hx-post');
+        let vals = {};
+        try {
+            vals = JSON.parse(btn.getAttribute('hx-vals') || '{}');
+        } catch (e) {}
+        const targetId = targetWrapper.id;
+        closeAllQuickRatePopovers();
+
+        if (window.htmx && postUrl) {
+            const req = window.htmx.ajax('POST', postUrl, {
+                target: targetWrapper,
+                swap: 'outerHTML',
+                values: vals,
+            });
+            if (req && typeof req.then === 'function') {
+                req.then(() => {
+                    if (targetId && vals.score !== undefined) {
+                        const score = parseInt(vals.score, 10) || 0;
+                        document.querySelectorAll(`[id="${targetId}"] .quick-rate-popover`).forEach(p => {
+                            p.setAttribute('data-score', String(score));
+                            resetCardStars(p);
+                        });
+                    }
+                });
+            }
+        }
+        return false;
+    }
+    return true;
+}
+window.handleCardRateAction = handleCardRateAction;
 
 function previewCardStars(starBtn, score) {
     const popover = starBtn.closest('.quick-rate-popover');
@@ -1635,11 +1724,11 @@ function previewCardStars(starBtn, score) {
     const starBtns = popover.querySelectorAll('.star-opt');
     starBtns.forEach((btn, idx) => {
         if (idx < score) {
-            btn.classList.add('text-yellow-400');
-            btn.classList.remove('text-gray-500');
+            btn.classList.add('text-amber-300');
+            btn.classList.remove('text-zinc-500', 'text-gray-500');
         } else {
-            btn.classList.remove('text-yellow-400');
-            btn.classList.add('text-gray-500');
+            btn.classList.remove('text-amber-300', 'text-yellow-400');
+            btn.classList.add('text-zinc-500');
         }
     });
 }
@@ -1650,21 +1739,23 @@ function resetCardStars(popover) {
     const starBtns = popover.querySelectorAll('.star-opt');
     starBtns.forEach((btn, idx) => {
         if (idx < currentScore) {
-            btn.classList.add('text-yellow-400');
-            btn.classList.remove('text-gray-500');
+            btn.classList.add('text-amber-300');
+            btn.classList.remove('text-zinc-500', 'text-gray-500');
         } else {
-            btn.classList.remove('text-yellow-400');
-            btn.classList.add('text-gray-500');
+            btn.classList.remove('text-amber-300', 'text-yellow-400');
+            btn.classList.add('text-zinc-500');
         }
     });
 }
 
-// Global outside click / tap listener to close quick rating popovers
+// Global outside click / tap / scroll listener to close quick rating popovers
 document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.quick-rate-wrapper')) {
-        document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => p.classList.add('hidden'));
+    if (!e.target.closest('.quick-rate-wrapper') && !e.target.closest('.quick-rate-popover')) {
+        closeAllQuickRatePopovers();
     }
 }, true);
+window.addEventListener('scroll', () => closeAllQuickRatePopovers(), { passive: true, capture: true });
+window.addEventListener('resize', () => closeAllQuickRatePopovers());
 
 // --- Card Watch & Rating State Synchronization Engine ---
 function setCardWatchButtonState(btn, isWatched) {

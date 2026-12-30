@@ -2,7 +2,7 @@
     {% if current_rating and current_rating > 0 %}
     <!-- Rated Trigger Button -->
     <button type="button"
-            onclick="event.preventDefault(); event.stopPropagation(); toggleCardRate('card-rate-{{ media_type }}-{{ tmdb_id }}');"
+            onclick="event.preventDefault(); event.stopPropagation(); toggleCardRate('card-rate-{{ media_type }}-{{ tmdb_id }}', this);"
             title="Your rating: {{ current_rating }}/5 (Click to change)"
             class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-amber-300 flex items-center justify-center gap-0.5 transition active:scale-95">
         <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20">
@@ -13,7 +13,7 @@
     {% else %}
     <!-- Unrated Trigger Button -->
     <button type="button"
-            onclick="event.preventDefault(); event.stopPropagation(); toggleCardRate('card-rate-{{ media_type }}-{{ tmdb_id }}');"
+            onclick="event.preventDefault(); event.stopPropagation(); toggleCardRate('card-rate-{{ media_type }}-{{ tmdb_id }}', this);"
             title="Rate with stars"
             class="w-7 h-7 sm:w-8 sm:h-8 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95">
         <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
@@ -22,18 +22,19 @@
     </button>
     {% endif %}
 
-    <!-- Micro Star Popover Capsule -->
+    <!-- Micro Star Popover Capsule (Portaled to body on open so overflow-hidden/backdrop-blur never clip it) -->
     <div class="quick-rate-popover hidden absolute bottom-9 sm:bottom-10 -right-10 sm:-right-8 z-50 bg-zinc-950/95 backdrop-blur-xl border border-white/[0.12] rounded-full px-1.5 py-1 shadow-2xl flex items-center gap-0.5 shrink-0 whitespace-nowrap min-w-max"
          data-score="{{ current_rating|default:0 }}"
+         data-rate-target-id="card-rate-{{ media_type }}-{{ tmdb_id }}"
          onmouseleave="resetCardStars(this);"
          onclick="event.stopPropagation();">
         {% for star in "12345" %}
         <button type="button"
                 hx-post="/progress/rate/"
                 hx-vals='{"tmdb_id": "{{ tmdb_id }}", "media_type": "{{ media_type }}", "score": "{{ star }}", "variant": "card"}'
-                hx-target="#card-rate-{{ media_type }}-{{ tmdb_id }}"
+                hx-target="closest .quick-rate-wrapper"
                 hx-swap="outerHTML"
-                onclick="event.stopPropagation();"
+                onclick="return handleCardRateAction(this, event);"
                 onmouseenter="previewCardStars(this, {{ star }});"
                 title="Rate {{ star }} star{% if star != '1' %}s{% endif %}"
                 class="star-opt w-6 h-6 flex items-center justify-center shrink-0 rounded-full p-0.5 transition-colors duration-150 transform hover:scale-110 active:scale-95 {% if current_rating >= star|add:'0' %}text-amber-300{% else %}text-zinc-500 hover:text-amber-300{% endif %}">
@@ -47,9 +48,9 @@
         <button type="button"
                 hx-post="/progress/rate/remove/"
                 hx-vals='{"tmdb_id": "{{ tmdb_id }}", "media_type": "{{ media_type }}", "variant": "card"}'
-                hx-target="#card-rate-{{ media_type }}-{{ tmdb_id }}"
+                hx-target="closest .quick-rate-wrapper"
                 hx-swap="outerHTML"
-                onclick="event.stopPropagation();"
+                onclick="return handleCardRateAction(this, event);"
                 title="Remove rating"
                 class="w-6 h-6 flex items-center justify-center shrink-0 rounded-full p-0.5 text-zinc-500 hover:text-zinc-100 hover:bg-white/10 transition-colors">
             <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
