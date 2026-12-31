@@ -301,10 +301,13 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
         except (ValueError, TypeError):
             pass
 
-    # Fetch existing saved scene bookmarks for authenticated user profile only
+    # Fetch existing saved scene bookmarks & user rating for authenticated user profile only
     saved_bookmarks = []
+    user_rating = 0
+    end_suggestions = []
     if request.user.is_authenticated:
         from apps.library.models import SceneBookmark
+        from apps.watch.models import UserRating
         saved_bookmarks = SceneBookmark.objects.filter(
             user=request.user,
             profile=profile,
@@ -313,6 +316,33 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
             season=s_num if media_type == 'tv' else None,
             episode=ep_num if media_type == 'tv' else None
         ).order_by('position_seconds')
+        existing_rating = UserRating.objects.filter(
+            user=request.user,
+            profile=profile,
+            tmdb_id=tmdb_id,
+            media_type=media_type,
+        ).values_list('score', flat=True).first()
+        user_rating = int(existing_rating or 0)
+
+    # Prepare 2 quick "Watch Next" suggestions for movie / final-episode end-screen card
+    if media_type == 'movie' or not next_episode:
+        recs_raw = (media or {}).get('recommendations', {}).get('results') or []
+        for rec in recs_raw:
+            rec_id = rec.get('id')
+            if not rec_id or int(rec_id) == int(tmdb_id):
+                continue
+            rec_title = rec.get('title') or rec.get('name') or ''
+            if not rec_title:
+                continue
+            end_suggestions.append({
+                'id': rec_id,
+                'title': rec_title,
+                'poster_path': rec.get('poster_path') or '',
+                'year': (rec.get('release_date') or rec.get('first_air_date') or '')[:4],
+                'watch_url': f"/watch/tv/{rec_id}/1/1/" if media_type == 'tv' else f"/watch/movie/{rec_id}/",
+            })
+            if len(end_suggestions) >= 2:
+                break
 
     return render(request, 'playback/watch.html', {
         'media': media,
@@ -328,6 +358,8 @@ def watch(request, media_type, tmdb_id, season=None, episode=None):
         'resume_formatted': resume_formatted,
         'is_direct_jump': is_direct_jump,
         'saved_bookmarks': saved_bookmarks,
+        'user_rating': user_rating,
+        'end_suggestions': end_suggestions,
         'providers': ordered_providers,
         'current_server': provider.id,
         'current_provider': provider,

@@ -479,12 +479,19 @@ def toggle_watched(request):
                 'media_type': media_type,
                 'is_watched': is_watched,
             })
+            has_rating = UserRating.objects.filter(
+                user=request.user,
+                profile=profile,
+                tmdb_id=tmdb_id,
+                media_type=media_type,
+            ).exists()
             resp = HttpResponse(html)
             resp['HX-Trigger'] = json.dumps({
                 'watchChanged': {
                     'tmdb_id': tmdb_id,
                     'media_type': media_type,
-                    'is_watched': is_watched
+                    'is_watched': is_watched,
+                    'has_rating': has_rating,
                 }
             })
             return resp
@@ -524,6 +531,10 @@ def rate_content(request):
             media_type=media_type,
             defaults={'score': score}
         )
+
+        # Invalidate recommendation affinity cache immediately so suggestions reflect this rating
+        from django.core.cache import cache
+        cache.delete(f"user_affinity_genres_{request.user.id}_{profile.id if profile else 'default'}")
 
         # Return HTMX partial: re-render the star widget with the new score
         if request.headers.get('HX-Request'):
@@ -585,6 +596,10 @@ def remove_rating(request):
             tmdb_id=tmdb_id,
             media_type=media_type
         ).delete()
+
+        # Invalidate recommendation affinity cache immediately
+        from django.core.cache import cache
+        cache.delete(f"user_affinity_genres_{request.user.id}_{profile.id if profile else 'default'}")
 
         if request.headers.get('HX-Request'):
             from django.template.loader import render_to_string
@@ -736,7 +751,8 @@ def toggle_collection_watched(request):
                 'sagaWatchedChanged': {
                     'collection_id': collection_id,
                     'is_all_watched': is_all_watched,
-                    'movie_ids': movie_ids
+                    'movie_ids': movie_ids,
+                    'has_rating': avg_score > 0,
                 }
             })
             return resp

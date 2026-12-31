@@ -128,6 +128,76 @@ class RecommendationEngine:
 
         return "Because You Liked"
 
+    @staticmethod
+    def _extract_title_root(title):
+        """
+        Normalizes a movie/series title to a franchise root key without any API calls.
+        Examples:
+          'Spider-Man: Into the Spider-Verse' -> 'spider-man'
+          'Spider-Man 2' -> 'spider-man'
+          'The Amazing Spider-Man 2' -> 'spider-man'
+          'Harry Potter and the Chamber of Secrets' -> 'harry potter'
+        """
+        raw = (title or '').strip().lower()
+        if not raw:
+            return ''
+        # Strip subtitle separators
+        root = re.split(r'[:\-–—]|\band the\b|\bpart\b|\bchapter\b|\bvol\.?\b', raw, maxsplit=1)[0]
+        # Preserve hyphenated IP names like spider-man / x-men before splitting on spaced dash
+        if re.match(r'^(the\s+)?(amazing\s+|ultimate\s+|spectacular\s+)?spider-man\b', raw):
+            return 'spider-man'
+        if re.match(r'^(the\s+)?dark knight\b', raw):
+            return 'dark knight'
+        if re.match(r'^x-men\b', raw):
+            return 'x-men'
+        root = raw.split(':')[0].split(' - ')[0].split(' – ')[0]
+        root = re.split(r'\band the\b|\bpart\b|\bchapter\b|\bvol\.?\b', root, maxsplit=1)[0]
+        root = re.sub(r'^(the|a|an)\s+', '', root.strip())
+        root = re.sub(r'[\s]+([ivxlcdm]+|\d+)\s*$', '', root.strip())
+        root = re.sub(r'[\d\W]+$', '', root).strip()
+        if len(root) >= 4 and root not in {'the', 'a', 'an', 'movie', 'film'}:
+            return root
+        return ''
+
+    def _get_item_franchise_keys(self, item, fallback_mtype='movie'):
+        """Lightweight franchise key extractor for candidate recommendation dicts (zero API calls)."""
+        keys = set()
+        mtype = item.get('media_type') or fallback_mtype
+        if item.get('belongs_to_collection') and isinstance(item['belongs_to_collection'], dict):
+            cid = item['belongs_to_collection'].get('id')
+            if cid:
+                keys.add(f"coll_{cid}")
+        title = item.get('title') or item.get('name') or ''
+        root = self._extract_title_root(title)
+        if root:
+            keys.add(f"root_{root}")
+        elif item.get('id'):
+            keys.add(f"{mtype}_{item.get('id')}")
+        return keys
+
+    def _get_disliked_signals(self, user, profile=None):
+        """Returns (disliked_keys, disliked_franchise_keys) for titles rated <= 2 stars."""
+        disliked_keys = set()
+        disliked_franchise_keys = set()
+        if not user or not user.is_authenticated:
+            return disliked_keys, disliked_franchise_keys
+
+        qs = UserRating.objects.filter(user=user, score__lte=2)
+        if profile:
+            qs = qs.filter(profile=profile)
+        rows = list(qs.order_by('-updated_at')[:10])
+        for r in rows:
+            disliked_keys.add((r.media_type, r.tmdb_id))
+            disliked_keys.add(('movie', r.tmdb_id))
+            disliked_keys.add(('tv', r.tmdb_id))
+        for r in rows[:5]:
+            try:
+                summary = self.client.get_content_summary(r.tmdb_id, r.media_type) or {}
+                disliked_franchise_keys.update(self._get_item_franchise_keys(summary, r.media_type))
+            except Exception:
+                pass
+        return disliked_keys, disliked_franchise_keys
+
     def _get_franchise_identifiers(self, tmdb_id, media_type, details=None):
         """
         Extracts collection ID and normalized franchise title prefixes.
@@ -149,24 +219,21 @@ class RecommendationEngine:
         if coll and isinstance(coll, dict) and coll.get('id'):
             keys.add(f"coll_{coll.get('id')}")
 
-        # 2. Check title prefix (e.g., 'Spider-Man: Across the Spider-Verse' -> 'root_spider-man')
-        title = (details.get('title') or '').strip()
-        if title:
-            # Strip subtitles following ':', '-', 'Part', 'Chapter', etc.
-            raw_prefix = title.split(':')[0].split(' - ')[0].strip().lower()
-            raw_prefix = re.sub(r'[\d\W]+$', '', raw_prefix).strip()
-            if len(raw_prefix) >= 4 and raw_prefix not in {'the', 'a', 'an', 'movie'}:
-                keys.add(f"root_{raw_prefix}")
+        # 2. Check normalized title root (handles Spider-Man, Amazing Spider-Man, Harry Potter, etc.)
+        root = self._extract_title_root(details.get('title') or '')
+        if root:
+            keys.add(f"root_{root}")
 
         if not keys:
             keys.add(f"item_{tmdb_id}")
 
         return keys
 
-    def _get_collection_parts_recs(self, details, tid, exclude_keys, global_seen_ids):
+    def _get_collection_parts_recs(self, details, tid, exclude_keys, global_seen_ids, max_parts=1):
         """
-        If a movie belongs to an official TMDB collection, fetches and returns
-        any unstreamed, unrated sequels/prequels to prioritize at the head of recommendations.
+        If a movie belongs to an official TMDB collection, returns at most `max_parts`
+        next unwatched sequel (or earliest unwatched part) in chronological order so a single
+        franchise never floods the entire recommendation rail.
         """
         parts_recs = []
         coll = details.get('belongs_to_collection')
@@ -174,7 +241,16 @@ class RecommendationEngine:
             try:
                 coll_data = self.client.get_collection(coll.get('id'))
                 if coll_data and 'parts' in coll_data:
-                    for part in coll_data['parts']:
+                    sorted_parts = sorted(
+                        coll_data['parts'],
+                        key=lambda p: p.get('release_date') or '9999-12-31'
+                    )
+                    current_date = details.get('release_date') or ''
+                    upcoming_parts = [p for p in sorted_parts if (p.get('release_date') or '9999-12-31') >= current_date]
+                    earlier_parts = [p for p in sorted_parts if p not in upcoming_parts]
+                    ordered = upcoming_parts + earlier_parts
+
+                    for part in ordered:
                         part_id = part.get('id')
                         if not part_id or part_id == tid:
                             continue
@@ -185,9 +261,71 @@ class RecommendationEngine:
                         part_copy = dict(part)
                         part_copy['media_type'] = 'movie'
                         parts_recs.append(part_copy)
+                        if len(parts_recs) >= max_parts:
+                            break
             except Exception:
                 pass
         return parts_recs
+
+    def _select_diverse_recs(self, candidate_pool, exclude_keys, global_seen_ids, seed_id=None,
+                             default_mtype='movie', limit=10, max_per_franchise=1,
+                             disliked_franchise_keys=None, allowed_seed_keys=None, max_seed_matches=1):
+        """
+        Selects diverse recommendations:
+        - Never repeats already watched/rated/seen titles.
+        - Drops franchises the user disliked (1-2 stars).
+        - Caps titles per franchise root (default 1) so Spider-Man never fills an entire rail.
+        - Caps sequels from the seed's own franchise to `max_seed_matches` (default 1).
+        """
+        disliked_franchise_keys = disliked_franchise_keys or set()
+        allowed_seed_keys = allowed_seed_keys or set()
+
+        selected = []
+        deferred = []
+        franchise_counts = Counter()
+        seed_match_count = 0
+
+        for item in candidate_pool:
+            item_id = item.get('id') or item.get('tmdb_id')
+            item_mtype = item.get('media_type', default_mtype)
+            if not item_id or (seed_id is not None and item_id == seed_id):
+                continue
+            if (item_mtype, item_id) in exclude_keys or item_id in global_seen_ids:
+                continue
+
+            item_fkeys = self._get_item_franchise_keys(item, item_mtype)
+            if disliked_franchise_keys and (item_fkeys & disliked_franchise_keys):
+                continue
+
+            is_seed_franchise = bool(allowed_seed_keys and (item_fkeys & allowed_seed_keys))
+            if is_seed_franchise:
+                if seed_match_count >= max_seed_matches:
+                    deferred.append((item, item_id, item_fkeys))
+                    continue
+                seed_match_count += 1
+            else:
+                if any(franchise_counts[k] >= max_per_franchise for k in item_fkeys):
+                    deferred.append((item, item_id, item_fkeys))
+                    continue
+
+            selected.append(item)
+            global_seen_ids.add(item_id)
+            for k in item_fkeys:
+                franchise_counts[k] += 1
+            if len(selected) >= limit:
+                break
+
+        # Soft backfill only if we have fewer than 4 items (never leave a rail awkwardly empty)
+        if len(selected) < min(4, limit):
+            for item, item_id, _ in deferred:
+                if item_id in global_seen_ids:
+                    continue
+                selected.append(item)
+                global_seen_ids.add(item_id)
+                if len(selected) >= min(4, limit):
+                    break
+
+        return selected
 
     def get_contextual_rails(self, user, profile=None, max_rails=2):
         """
@@ -231,15 +369,19 @@ class RecommendationEngine:
                     'tmdb_id': r.tmdb_id,
                 })
 
-        # Priority B: Streamed watch history
+        # Disliked signals: never use 1-2 star movies as "Because You Watched" seeds or recommend their franchises
+        disliked_keys, disliked_franchise_keys = self._get_disliked_signals(user, profile=profile)
+
+        # Priority B: Streamed watch history (skip titles the user rated <= 2 stars)
         for p in progress_qs.filter(Q(completed=True) | Q(position_seconds__gt=30)).order_by('-updated_at')[:12]:
             key = (p.media_type, p.tmdb_id)
-            if key not in seen_seeds:
-                seen_seeds.add(key)
-                candidate_seeds.append({
-                    'media_type': p.media_type,
-                    'tmdb_id': p.tmdb_id,
-                })
+            if key in seen_seeds or key in disliked_keys:
+                continue
+            seen_seeds.add(key)
+            candidate_seeds.append({
+                'media_type': p.media_type,
+                'tmdb_id': p.tmdb_id,
+            })
 
         # Priority C: Library items fallback
         if not candidate_seeds:
@@ -278,10 +420,10 @@ class RecommendationEngine:
             if seed_franchise_keys & seen_franchise_identifiers:
                 continue
 
-            # Prioritize unstreamed/unrated sequels/prequels from the same collection
+            # Prioritize at most the single next unwatched sequel from the same collection
             collection_parts = []
             if mtype == 'movie':
-                collection_parts = self._get_collection_parts_recs(details, tid, exclude_keys, global_recommended_ids)
+                collection_parts = self._get_collection_parts_recs(details, tid, exclude_keys, global_recommended_ids, max_parts=1)
 
             recs = details.get('recommendations', {}).get('results', [])
             if not recs:
@@ -292,24 +434,19 @@ class RecommendationEngine:
 
             candidate_pool = collection_parts + recs
 
-            # Filter out seed itself, already rated/watched items, and duplicates across rails
-            filtered_recs = []
-            for item in candidate_pool:
-                item_id = item.get('id') or item.get('tmdb_id')
-                item_mtype = item.get('media_type', mtype)
-                if not item_id:
-                    continue
-                if item_id == tid:
-                    continue
-                if (item_mtype, item_id) in exclude_keys:
-                    continue
-                if item_id in global_recommended_ids:
-                    continue
-
-                filtered_recs.append(item)
-                global_recommended_ids.add(item_id)
-                if len(filtered_recs) >= 10:
-                    break
+            # Enforce franchise diversity: max 1 sequel from seed franchise + max 1 per any other franchise
+            filtered_recs = self._select_diverse_recs(
+                candidate_pool,
+                exclude_keys=exclude_keys,
+                global_seen_ids=global_recommended_ids,
+                seed_id=tid,
+                default_mtype=mtype,
+                limit=10,
+                max_per_franchise=1,
+                disliked_franchise_keys=disliked_franchise_keys,
+                allowed_seed_keys=seed_franchise_keys,
+                max_seed_matches=1,
+            )
 
             if filtered_recs:
                 seen_franchise_identifiers.update(seed_franchise_keys)
@@ -358,20 +495,37 @@ class RecommendationEngine:
             exclude_keys.add(('movie', p['tmdb_id']))
             exclude_keys.add(('tv', p['tmdb_id']))
 
+        disliked_keys, disliked_franchise_keys = self._get_disliked_signals(user, profile=profile)
         top_genres = self.get_user_affinity_genres(user, profile=profile)
 
         candidate_pools = []
+        recent_seed_franchise_keys = set()
 
-        # 1. Pull recommendations from user's top 2 rated seeds
-        top_seeds = rating_qs.filter(score__gte=4).order_by('-updated_at')[:2]
-        for s in top_seeds:
+        # 1. Pull recommendations from up to 4 diverse rated/watched seeds (deduplicated by franchise)
+        seed_candidates = list(rating_qs.filter(score__gte=4).order_by('-updated_at')[:6])
+        if len(seed_candidates) < 2:
+            watched_extra = [
+                p for p in progress_qs.filter(Q(completed=True) | Q(position_seconds__gt=30)).order_by('-updated_at')[:6]
+                if (p.media_type, p.tmdb_id) not in disliked_keys
+            ]
+            seed_candidates.extend(watched_extra)
+
+        used_seed_count = 0
+        for s in seed_candidates:
             if s.media_type == 'movie':
-                s_details = self.client.get_movie_details(s.tmdb_id)
+                s_details = self.client.get_movie_details(s.tmdb_id) or {}
             else:
-                s_details = self.client.get_tv_details(s.tmdb_id)
+                s_details = self.client.get_tv_details(s.tmdb_id) or {}
+            s_fkeys = self._get_franchise_identifiers(s.tmdb_id, s.media_type, details=s_details)
+            if s_fkeys & recent_seed_franchise_keys:
+                continue
+            recent_seed_franchise_keys.update(s_fkeys)
             recs = s_details.get('recommendations', {}).get('results', [])
             if recs:
                 candidate_pools.append(recs)
+                used_seed_count += 1
+            if used_seed_count >= 4:
+                break
 
         # 2. Pull discover content across top 2-3 affinity genres
         if top_genres:
@@ -385,9 +539,11 @@ class RecommendationEngine:
                 if genre_movies:
                     candidate_pools.append(genre_movies)
 
-        # 3. Interleave candidate pools in round-robin fashion for balanced diversity
+        # 3. Interleave candidate pools with strict franchise diversity (max 1 per franchise, avoid seed clones)
         blended = []
         seen_ids = set()
+        franchise_counts = Counter()
+        deferred = []
 
         if candidate_pools:
             max_depth = max(len(p) for p in candidate_pools)
@@ -397,11 +553,32 @@ class RecommendationEngine:
                         item = pool[depth]
                         item_id = item.get('id') or item.get('tmdb_id')
                         mtype = item.get('media_type', 'movie')
-                        if item_id and item_id not in seen_ids and (mtype, item_id) not in exclude_keys:
-                            seen_ids.add(item_id)
-                            blended.append(item)
-                            if len(blended) >= limit:
-                                break
+                        if not item_id or item_id in seen_ids or (mtype, item_id) in exclude_keys:
+                            continue
+                        item_fkeys = self._get_item_franchise_keys(item, mtype)
+                        if disliked_franchise_keys and (item_fkeys & disliked_franchise_keys):
+                            continue
+                        # Avoid repeating any title from the seed's own franchise or more than 1 per franchise
+                        if (item_fkeys & recent_seed_franchise_keys) or any(franchise_counts[k] >= 1 for k in item_fkeys):
+                            deferred.append(item)
+                            continue
+                        seen_ids.add(item_id)
+                        for k in item_fkeys:
+                            franchise_counts[k] += 1
+                        blended.append(item)
+                        if len(blended) >= limit:
+                            break
+                if len(blended) >= limit:
+                    break
+
+        # Soft backfill only if strict diversity left fewer than `limit` items
+        if len(blended) < limit and deferred:
+            for item in deferred:
+                item_id = item.get('id') or item.get('tmdb_id')
+                if not item_id or item_id in seen_ids:
+                    continue
+                seen_ids.add(item_id)
+                blended.append(item)
                 if len(blended) >= limit:
                     break
 
@@ -473,6 +650,7 @@ class RecommendationEngine:
             exclude_keys.add(('tv', p['tmdb_id']))
 
         global_seen_ids = set()
+        disliked_keys, disliked_franchise_keys = self._get_disliked_signals(user, profile=profile)
 
         def _matches_filter(item):
             if media_filter == 'all':
@@ -518,21 +696,19 @@ class RecommendationEngine:
                     recs = self.client.discover_content(media_type=r.media_type, genre_id=gid, min_rating=7.0)
 
             candidate_pool = collection_parts + recs
-            filtered = []
-            for item in candidate_pool:
-                item_id = item.get('id') or item.get('tmdb_id')
-                item_mtype = item.get('media_type', r.media_type)
-                if not item_id or item_id == r.tmdb_id:
-                    continue
-                if (item_mtype, item_id) in exclude_keys or item_id in global_seen_ids:
-                    continue
-                if not _matches_filter(item):
-                    continue
-
-                filtered.append(item)
-                global_seen_ids.add(item_id)
-                if len(filtered) >= 10:
-                    break
+            filtered_candidates = [i for i in candidate_pool if _matches_filter(i)]
+            filtered = self._select_diverse_recs(
+                filtered_candidates,
+                exclude_keys=exclude_keys,
+                global_seen_ids=global_seen_ids,
+                seed_id=r.tmdb_id,
+                default_mtype=r.media_type,
+                limit=10,
+                max_per_franchise=1,
+                disliked_franchise_keys=disliked_franchise_keys,
+                allowed_seed_keys=franchise_keys,
+                max_seed_matches=1,
+            )
 
             if filtered:
                 seen_ratings_franchise_keys.update(franchise_keys)
@@ -556,7 +732,7 @@ class RecommendationEngine:
 
         for p in streamed_seeds:
             key = (p.media_type, p.tmdb_id)
-            if key in rated_seed_keys or key in streamed_seed_keys:
+            if key in rated_seed_keys or key in streamed_seed_keys or key in disliked_keys:
                 continue
             streamed_seed_keys.add(key)
 
@@ -583,21 +759,19 @@ class RecommendationEngine:
                     recs = self.client.discover_content(media_type=p.media_type, genre_id=gid, min_rating=7.0)
 
             candidate_pool = collection_parts + recs
-            filtered = []
-            for item in candidate_pool:
-                item_id = item.get('id') or item.get('tmdb_id')
-                item_mtype = item.get('media_type', p.media_type)
-                if not item_id or item_id == p.tmdb_id:
-                    continue
-                if (item_mtype, item_id) in exclude_keys or item_id in global_seen_ids:
-                    continue
-                if not _matches_filter(item):
-                    continue
-
-                filtered.append(item)
-                global_seen_ids.add(item_id)
-                if len(filtered) >= 10:
-                    break
+            filtered_candidates = [i for i in candidate_pool if _matches_filter(i)]
+            filtered = self._select_diverse_recs(
+                filtered_candidates,
+                exclude_keys=exclude_keys,
+                global_seen_ids=global_seen_ids,
+                seed_id=p.tmdb_id,
+                default_mtype=p.media_type,
+                limit=10,
+                max_per_franchise=1,
+                disliked_franchise_keys=disliked_franchise_keys,
+                allowed_seed_keys=franchise_keys,
+                max_seed_matches=1,
+            )
 
             if filtered:
                 seen_history_franchise_keys.update(franchise_keys)

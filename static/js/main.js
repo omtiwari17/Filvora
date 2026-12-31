@@ -820,6 +820,7 @@ function initKeyboardShortcuts() {
         // Press 'Escape' to dismiss search dropdown, navbar dropdowns, mobile overlay, or modal
         if (e.key === 'Escape') {
             closeSpotlightModal();
+            closeAllQuickRatePopovers();
             closeAllNavbarDropdowns();
             closeMobileSearch();
             closeCardQuickSheet();
@@ -1609,25 +1610,113 @@ function initNetworkMonitor() {
 }
 
 // --- In-Card Quick Rating Popover & Star Hover Engine ---
-function toggleCardRate(wrapperId) {
-    const wrapper = document.getElementById(wrapperId);
+function closeAllQuickRatePopovers(exceptPopover = null) {
+    document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => {
+        if (p === exceptPopover) return;
+        p.classList.add('hidden');
+        if (p.__isPortaled && p.__originWrapper && p.__originWrapper.isConnected) {
+            p.style.position = '';
+            p.style.top = '';
+            p.style.left = '';
+            p.style.right = '';
+            p.style.bottom = '';
+            p.style.zIndex = '';
+            p.__isPortaled = false;
+            p.__originWrapper.appendChild(p);
+        } else if (p.__isPortaled) {
+            p.remove();
+        }
+    });
+}
+
+function toggleCardRate(wrapperId, triggerEl) {
+    const wrapper = (triggerEl && triggerEl.closest && triggerEl.closest('.quick-rate-wrapper')) || document.getElementById(wrapperId);
     if (!wrapper) return;
-    const popover = wrapper.querySelector('.quick-rate-popover');
+
+    // Look for popover either inside wrapper or currently portaled for this wrapper
+    let popover = wrapper.querySelector('.quick-rate-popover');
+    if (!popover) {
+        popover = Array.from(document.querySelectorAll('.quick-rate-popover')).find(p => p.__originWrapper === wrapper);
+    }
     if (!popover) return;
 
     const isHidden = popover.classList.contains('hidden');
+    closeAllQuickRatePopovers(isHidden ? null : popover);
 
-    // Dismiss any other open quick rating popovers first
-    document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => {
-        if (p !== popover) p.classList.add('hidden');
-    });
+    if (!isHidden) {
+        closeAllQuickRatePopovers();
+        return;
+    }
 
-    if (isHidden) {
+    // For card rating popovers inside overflow-hidden / backdrop-blur containers, portal to body and clamp to viewport
+    const isCardPopover = !!(wrapper.closest('[data-tmdb-id]') || wrapper.closest('[data-card-url]'));
+    if (isCardPopover) {
+        const anchorBtn = triggerEl || wrapper.querySelector('button');
+        const rect = anchorBtn ? anchorBtn.getBoundingClientRect() : wrapper.getBoundingClientRect();
+        popover.__originWrapper = wrapper;
+        popover.__isPortaled = true;
+        popover.style.position = 'fixed';
+        popover.style.bottom = 'auto';
+        popover.style.right = 'auto';
+        popover.style.zIndex = '2147483640';
+        document.body.appendChild(popover);
         popover.classList.remove('hidden');
+
+        // Measure and clamp cleanly above the clicked star button
+        const popRect = popover.getBoundingClientRect();
+        const pad = 8;
+        let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+        left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, left));
+        let top = rect.top - popRect.height - 10;
+        if (top < pad) {
+            top = rect.bottom + 10;
+        }
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
     } else {
-        popover.classList.add('hidden');
+        popover.classList.remove('hidden');
     }
 }
+
+function handleCardRateAction(btn, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+    const popover = btn.closest('.quick-rate-popover');
+    if (popover && popover.__isPortaled && popover.__originWrapper) {
+        if (event) event.preventDefault();
+        const targetWrapper = popover.__originWrapper;
+        const postUrl = btn.getAttribute('hx-post');
+        let vals = {};
+        try {
+            vals = JSON.parse(btn.getAttribute('hx-vals') || '{}');
+        } catch (e) {}
+        const targetId = targetWrapper.id;
+        closeAllQuickRatePopovers();
+
+        if (window.htmx && postUrl) {
+            const req = window.htmx.ajax('POST', postUrl, {
+                target: targetWrapper,
+                swap: 'outerHTML',
+                values: vals,
+            });
+            if (req && typeof req.then === 'function') {
+                req.then(() => {
+                    if (targetId && vals.score !== undefined) {
+                        const score = parseInt(vals.score, 10) || 0;
+                        document.querySelectorAll(`[id="${targetId}"] .quick-rate-popover`).forEach(p => {
+                            p.setAttribute('data-score', String(score));
+                            resetCardStars(p);
+                        });
+                    }
+                });
+            }
+        }
+        return false;
+    }
+    return true;
+}
+window.handleCardRateAction = handleCardRateAction;
 
 function previewCardStars(starBtn, score) {
     const popover = starBtn.closest('.quick-rate-popover');
@@ -1635,11 +1724,11 @@ function previewCardStars(starBtn, score) {
     const starBtns = popover.querySelectorAll('.star-opt');
     starBtns.forEach((btn, idx) => {
         if (idx < score) {
-            btn.classList.add('text-yellow-400');
-            btn.classList.remove('text-gray-500');
+            btn.classList.add('is-preview-lit', 'text-amber-300');
+            btn.classList.remove('text-zinc-500', 'text-gray-500');
         } else {
-            btn.classList.remove('text-yellow-400');
-            btn.classList.add('text-gray-500');
+            btn.classList.remove('is-preview-lit', 'text-amber-300', 'text-yellow-400');
+            btn.classList.add('text-zinc-500');
         }
     });
 }
@@ -1649,22 +1738,25 @@ function resetCardStars(popover) {
     const currentScore = parseInt(popover.getAttribute('data-score') || '0', 10);
     const starBtns = popover.querySelectorAll('.star-opt');
     starBtns.forEach((btn, idx) => {
+        btn.classList.remove('is-preview-lit');
         if (idx < currentScore) {
-            btn.classList.add('text-yellow-400');
-            btn.classList.remove('text-gray-500');
+            btn.classList.add('is-lit', 'text-amber-300');
+            btn.classList.remove('text-zinc-500', 'text-gray-500');
         } else {
-            btn.classList.remove('text-yellow-400');
-            btn.classList.add('text-gray-500');
+            btn.classList.remove('is-lit', 'text-amber-300', 'text-yellow-400');
+            btn.classList.add('text-zinc-500');
         }
     });
 }
 
-// Global outside click / tap listener to close quick rating popovers
+// Global outside click / tap / scroll listener to close quick rating popovers
 document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.quick-rate-wrapper')) {
-        document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => p.classList.add('hidden'));
+    if (!e.target.closest('.quick-rate-wrapper') && !e.target.closest('.quick-rate-popover')) {
+        closeAllQuickRatePopovers();
     }
 }, true);
+window.addEventListener('scroll', () => closeAllQuickRatePopovers(), { passive: true, capture: true });
+window.addEventListener('resize', () => closeAllQuickRatePopovers());
 
 // --- Card Watch & Rating State Synchronization Engine ---
 function setCardWatchButtonState(btn, isWatched) {
@@ -1737,31 +1829,328 @@ function setCardRatingState(rateContainer, score) {
     const triggerBtn = rateContainer.querySelector('button[onclick*="toggleCardRate"]');
     if (triggerBtn) {
         if (score > 0) {
-            triggerBtn.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 border border-yellow-500/60 shadow-lg shadow-yellow-500/10 ring-1 ring-yellow-400/40 flex items-center justify-center gap-0.5 transition-all duration-200 transform hover:scale-110 active:scale-95';
+            triggerBtn.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-amber-300 flex items-center justify-center gap-0.5 transition active:scale-95';
             triggerBtn.title = `Your rating: ${score}/5 (Click to change)`;
-            triggerBtn.innerHTML = `<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span class="text-[9px] font-black leading-none">${score}</span>`;
+            triggerBtn.innerHTML = `<svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span class="text-[9px] font-mono font-semibold text-zinc-100 leading-none">${score}</span>`;
         } else {
-            triggerBtn.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-900/90 hover:bg-yellow-950/40 hover:border-yellow-500/60 text-gray-400 hover:text-yellow-400 border border-gray-700/80 flex items-center justify-center shadow-lg transition-all duration-200 transform hover:scale-110 active:scale-95';
+            triggerBtn.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95';
             triggerBtn.title = 'Rate with stars';
-            triggerBtn.innerHTML = `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+            triggerBtn.innerHTML = `<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
         }
     }
 }
+
+// --- Post-Watch Rating Prompt & Dismissed Memory Engine ---
+const RATING_DISMISSED_KEY = 'filvora_rating_dismissed';
+let __ratingToastTimer = null;
+let __ratingToastState = null;
+
+function getDismissedRatingKeys() {
+    try {
+        const raw = localStorage.getItem(RATING_DISMISSED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function isRatingPromptDismissed(key) {
+    return getDismissedRatingKeys().includes(key);
+}
+window.isRatingPromptDismissed = isRatingPromptDismissed;
+
+function addDismissedRatingKey(key) {
+    try {
+        const keys = getDismissedRatingKeys();
+        if (!keys.includes(key)) {
+            keys.push(key);
+            localStorage.setItem(RATING_DISMISSED_KEY, JSON.stringify(keys.slice(-200)));
+        }
+    } catch (e) {}
+}
+window.addDismissedRatingKey = addDismissedRatingKey;
+
+function removeRateWatchedCard(cardEl) {
+    if (!cardEl) return;
+    cardEl.style.opacity = '0';
+    cardEl.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        cardEl.remove();
+        const section = document.getElementById('rate-watched-section');
+        const track = document.getElementById('rate-watched-track');
+        if (section && track && track.querySelectorAll('.rate-watched-card').length === 0) {
+            section.style.opacity = '0';
+            setTimeout(() => section.remove(), 260);
+        }
+    }, 240);
+}
+
+function dismissRatePromptCard(btn, mediaType, tmdbId) {
+    addDismissedRatingKey(`${mediaType}:${tmdbId}`);
+    removeRateWatchedCard(btn.closest('.rate-watched-card'));
+}
+window.dismissRatePromptCard = dismissRatePromptCard;
+
+function applyDismissedRateWatchedCards() {
+    const section = document.getElementById('rate-watched-section');
+    const track = document.getElementById('rate-watched-track');
+    if (!section || !track) return;
+    const dismissed = new Set(getDismissedRatingKeys());
+    track.querySelectorAll('.rate-watched-card').forEach(card => {
+        if (dismissed.has(card.getAttribute('data-rate-card-key'))) {
+            card.remove();
+        }
+    });
+    if (track.querySelectorAll('.rate-watched-card').length === 0) {
+        section.remove();
+    }
+}
+document.addEventListener('DOMContentLoaded', applyDismissedRateWatchedCards);
+
+function _getCsrfToken() {
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+function submitInlineRating(btn, mediaType, tmdbId, score, title) {
+    const card = btn.closest('.rate-watched-card');
+    const starsWrap = btn.closest('.quick-rate-popover');
+    if (starsWrap) {
+        starsWrap.setAttribute('data-score', String(score));
+        resetCardStars(starsWrap);
+        starsWrap.style.pointerEvents = 'none';
+    }
+    fetch('/progress/rate/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': _getCsrfToken(),
+        },
+        body: JSON.stringify({ tmdb_id: parseInt(tmdbId, 10), media_type: mediaType, score: parseInt(score, 10) }),
+    })
+        .then(res => res.ok ? res.json() : Promise.reject(res))
+        .then(() => {
+            if (card) {
+                const body = card.querySelector('.min-w-0.flex-1');
+                if (body) {
+                    const note = document.createElement('p');
+                    note.className = 'text-[11px] font-medium text-amber-300';
+                    note.textContent = `Saved ${score}/5 — Suggestions updated`;
+                    if (starsWrap) starsWrap.replaceWith(note);
+                }
+                setTimeout(() => removeRateWatchedCard(card), 1200);
+            }
+            document.querySelectorAll(`#card-rate-${mediaType}-${tmdbId}`).forEach(c => setCardRatingState(c, score));
+            if (typeof showToast === 'function') {
+                showToast(`Rated ${title} ${score}/5`, 'success');
+            }
+        })
+        .catch(() => {
+            if (starsWrap) starsWrap.style.pointerEvents = '';
+            if (typeof showToast === 'function') showToast('Could not save rating. Please try again.', 'error');
+        });
+}
+window.submitInlineRating = submitInlineRating;
+
+function _findTitleMetaForPrompt(tmdbId, mediaType) {
+    const card = document.querySelector(`[data-tmdb-id="${tmdbId}"][data-media-type="${mediaType}"], [data-tmdb-id="${tmdbId}"]`);
+    if (card) {
+        return {
+            title: card.getAttribute('data-title') || (mediaType === 'tv' ? 'this series' : 'this movie'),
+            poster: card.getAttribute('data-poster') || '',
+        };
+    }
+    const h1 = document.querySelector('h1');
+    const detailPoster = document.querySelector('section img[src*="image.tmdb.org/t/p/w500"]');
+    return {
+        title: h1 ? h1.textContent.trim() : (mediaType === 'tv' ? 'this series' : 'this movie'),
+        poster: detailPoster ? detailPoster.getAttribute('src') : '',
+    };
+}
+
+function showRatingPromptToast(opts) {
+    const toast = document.getElementById('rating-prompt-toast');
+    if (!toast || !opts) return;
+    const key = opts.isSaga ? `saga:${opts.collectionId}` : `${opts.mediaType}:${opts.tmdbId}`;
+    if (isRatingPromptDismissed(key)) return;
+
+    __ratingToastState = { ...opts, key };
+    const labelEl = document.getElementById('rating-toast-label');
+    const titleEl = document.getElementById('rating-toast-title');
+    const posterWrap = document.getElementById('rating-toast-poster-wrap');
+    const posterEl = document.getElementById('rating-toast-poster');
+    const starsEl = document.getElementById('rating-toast-stars');
+    const confirmEl = document.getElementById('rating-toast-confirm');
+    const progressEl = document.getElementById('rating-toast-progress');
+
+    if (labelEl) labelEl.textContent = opts.label || 'Marked as watched';
+    if (titleEl) titleEl.textContent = opts.title ? `Rate ${opts.title}` : 'How was it?';
+    if (posterWrap && posterEl) {
+        if (opts.poster) {
+            posterEl.src = opts.poster;
+            posterEl.alt = opts.title || '';
+            posterWrap.classList.remove('hidden');
+        } else {
+            posterWrap.classList.add('hidden');
+        }
+    }
+    if (starsEl) {
+        starsEl.classList.remove('hidden');
+        starsEl.style.pointerEvents = '';
+        starsEl.setAttribute('data-score', '0');
+        resetCardStars(starsEl);
+    }
+    if (confirmEl) {
+        confirmEl.classList.add('hidden');
+        confirmEl.textContent = '';
+    }
+
+    toast.classList.remove('hidden');
+    requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+    });
+
+    if (progressEl) {
+        progressEl.style.transition = 'none';
+        progressEl.style.width = '100%';
+        requestAnimationFrame(() => {
+            progressEl.style.transition = 'width 8000ms linear';
+            progressEl.style.width = '0%';
+        });
+    }
+    clearTimeout(__ratingToastTimer);
+    __ratingToastTimer = setTimeout(() => hideRatingPromptToast(), 8000);
+}
+window.showRatingPromptToast = showRatingPromptToast;
+
+function pauseRatingPromptToast() {
+    clearTimeout(__ratingToastTimer);
+    const progressEl = document.getElementById('rating-toast-progress');
+    if (progressEl) {
+        const currentWidth = getComputedStyle(progressEl).width;
+        progressEl.style.transition = 'none';
+        progressEl.style.width = currentWidth;
+    }
+}
+window.pauseRatingPromptToast = pauseRatingPromptToast;
+
+function resumeRatingPromptToast() {
+    const toast = document.getElementById('rating-prompt-toast');
+    if (!toast || toast.classList.contains('hidden')) return;
+    const confirmEl = document.getElementById('rating-toast-confirm');
+    if (confirmEl && !confirmEl.classList.contains('hidden')) return;
+    const progressEl = document.getElementById('rating-toast-progress');
+    if (progressEl) {
+        progressEl.style.transition = 'width 3500ms linear';
+        progressEl.style.width = '0%';
+    }
+    clearTimeout(__ratingToastTimer);
+    __ratingToastTimer = setTimeout(() => hideRatingPromptToast(), 3500);
+}
+window.resumeRatingPromptToast = resumeRatingPromptToast;
+
+function hideRatingPromptToast() {
+    clearTimeout(__ratingToastTimer);
+    const toast = document.getElementById('rating-prompt-toast');
+    if (!toast) return;
+    toast.classList.remove('translate-y-0', 'opacity-100');
+    toast.classList.add('translate-y-4', 'opacity-0');
+    setTimeout(() => toast.classList.add('hidden'), 280);
+}
+window.hideRatingPromptToast = hideRatingPromptToast;
+
+function dismissRatingPromptToast() {
+    if (__ratingToastState && __ratingToastState.key) {
+        addDismissedRatingKey(__ratingToastState.key);
+    }
+    hideRatingPromptToast();
+}
+window.dismissRatingPromptToast = dismissRatingPromptToast;
+
+function submitRatingPromptToast(score) {
+    if (!__ratingToastState) return;
+    const state = __ratingToastState;
+    const starsEl = document.getElementById('rating-toast-stars');
+    const confirmEl = document.getElementById('rating-toast-confirm');
+    if (starsEl) {
+        starsEl.setAttribute('data-score', String(score));
+        resetCardStars(starsEl);
+        starsEl.style.pointerEvents = 'none';
+    }
+    const url = state.isSaga ? '/progress/collection/rate/' : '/progress/rate/';
+    const body = state.isSaga
+        ? { collection_id: state.collectionId, movie_ids: state.movieIds, score: parseInt(score, 10) }
+        : { tmdb_id: parseInt(state.tmdbId, 10), media_type: state.mediaType || 'movie', score: parseInt(score, 10) };
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': _getCsrfToken(),
+        },
+        body: JSON.stringify(body),
+    })
+        .then(res => res.ok ? res.json() : Promise.reject(res))
+        .then(() => {
+            if (starsEl) starsEl.classList.add('hidden');
+            if (confirmEl) {
+                confirmEl.textContent = state.isSaga
+                    ? `Rated saga ${score}/5 — Suggestions updated`
+                    : `Saved ${score}/5 — Suggestions updated`;
+                confirmEl.classList.remove('hidden');
+            }
+            if (state.isSaga && Array.isArray(state.movieIds)) {
+                state.movieIds.forEach(id => {
+                    document.querySelectorAll(`#card-rate-movie-${id}`).forEach(c => setCardRatingState(c, score));
+                });
+            } else {
+                document.querySelectorAll(`#card-rate-${state.mediaType || 'movie'}-${state.tmdbId}`).forEach(c => setCardRatingState(c, score));
+                const homeCard = document.querySelector(`.rate-watched-card[data-rate-card-key="${state.mediaType || 'movie'}:${state.tmdbId}"]`);
+                if (homeCard) removeRateWatchedCard(homeCard);
+            }
+            clearTimeout(__ratingToastTimer);
+            __ratingToastTimer = setTimeout(() => hideRatingPromptToast(), 1900);
+        })
+        .catch(() => {
+            if (starsEl) starsEl.style.pointerEvents = '';
+            if (typeof showToast === 'function') showToast('Could not save rating. Please try again.', 'error');
+        });
+}
+window.submitRatingPromptToast = submitRatingPromptToast;
 
 // Global HTMX Event Listeners for Live Watch & Rating Synchronization
 document.body.addEventListener('watchChanged', (e) => {
     const data = e.detail;
     if (!data || !data.tmdb_id) return;
-    setCardWatchedState(data.tmdb_id, data.media_type || 'movie', !!data.is_watched);
+    const mtype = data.media_type || 'movie';
+    setCardWatchedState(data.tmdb_id, mtype, !!data.is_watched);
+    if (data.is_watched && !data.has_rating && window.__isUserAuthenticated) {
+        const meta = _findTitleMetaForPrompt(data.tmdb_id, mtype);
+        showRatingPromptToast({
+            tmdbId: data.tmdb_id,
+            mediaType: mtype,
+            title: meta.title,
+            poster: meta.poster,
+            label: 'Marked as watched',
+        });
+    }
 });
 
 document.body.addEventListener('ratingChanged', (e) => {
     const data = e.detail;
     if (!data || !data.tmdb_id) return;
-    const rateContainers = document.querySelectorAll(`#card-rate-${data.media_type || 'movie'}-${data.tmdb_id}`);
+    const mtype = data.media_type || 'movie';
+    const score = parseInt(data.score || 0, 10);
+    const rateContainers = document.querySelectorAll(`#card-rate-${mtype}-${data.tmdb_id}`);
     rateContainers.forEach(container => {
-        setCardRatingState(container, parseInt(data.score || 0, 10));
+        setCardRatingState(container, score);
     });
+    if (score > 0) {
+        const homeCard = document.querySelector(`.rate-watched-card[data-rate-card-key="${mtype}:${data.tmdb_id}"]`);
+        if (homeCard) removeRateWatchedCard(homeCard);
+    }
 });
 
 document.body.addEventListener('sagaWatchedChanged', (e) => {
@@ -1771,6 +2160,15 @@ document.body.addEventListener('sagaWatchedChanged', (e) => {
     data.movie_ids.forEach(id => {
         setCardWatchedState(id, 'movie', isWatched);
     });
+    if (isWatched && !data.has_rating && window.__isUserAuthenticated) {
+        showRatingPromptToast({
+            isSaga: true,
+            collectionId: data.collection_id,
+            movieIds: data.movie_ids,
+            title: 'this entire saga',
+            label: 'Saga marked as watched',
+        });
+    }
 });
 
 document.body.addEventListener('sagaRatingChanged', (e) => {

@@ -968,6 +968,34 @@ class UserRatingTestCase(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json().get('migrated_streams'), 1)
 
+    def test_watch_changed_has_rating_and_cache_invalidation(self):
+        """Verifies toggle_watched includes has_rating and rate_content invalidates affinity cache."""
+        from django.core.cache import cache
+        user = User.objects.create_user(username='promptuser', password='password123')
+        self.client.login(username='promptuser', password='password123')
+
+        res_watch = self.client.post(
+            '/progress/mark-watched/',
+            {'tmdb_id': 550, 'media_type': 'movie', 'variant': 'card'},
+            HTTP_HX_REQUEST='true'
+        )
+        self.assertEqual(res_watch.status_code, 200)
+        hx = json.loads(res_watch['HX-Trigger'])
+        self.assertTrue(hx['watchChanged']['is_watched'])
+        self.assertFalse(hx['watchChanged']['has_rating'])
+
+        profile = user.profiles.first()
+        cache_key = f"user_affinity_genres_{user.id}_{profile.id if profile else 'default'}"
+        cache.set(cache_key, [28, 878], timeout=900)
+
+        res_rate = self.client.post(
+            '/progress/rate/',
+            data=json.dumps({'tmdb_id': 550, 'media_type': 'movie', 'score': 5}),
+            content_type='application/json'
+        )
+        self.assertEqual(res_rate.status_code, 200)
+        self.assertIsNone(cache.get(cache_key))
+
 
 
 
