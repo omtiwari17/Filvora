@@ -19,9 +19,10 @@ class HomeView(TemplateView):
         client = TMDBClient()
         engine = RecommendationEngine()
         
-        # Concurrently fetch all 9 homepage rails in parallel
-        with concurrent.futures.ThreadPoolExecutor(max_workers=9) as executor:
+        # Concurrently fetch all 10 homepage rails in parallel
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
             f_trending = executor.submit(client.get_trending_movies)
+            f_trending_s = executor.submit(client.get_trending_series)
             f_popular_m = executor.submit(client.get_popular_movies)
             f_top_m = executor.submit(client.get_top_rated_movies)
             f_popular_s = executor.submit(client.get_popular_series)
@@ -32,6 +33,7 @@ class HomeView(TemplateView):
             f_upcoming = executor.submit(client.get_movies_catalog, category='upcoming')
 
             trending_movies = f_trending.result()
+            trending_series = f_trending_s.result()
             popular_movies = f_popular_m.result()
             top_rated_movies = f_top_m.result()
             popular_series = f_popular_s.result()
@@ -44,6 +46,7 @@ class HomeView(TemplateView):
         context['hero_movie'] = hero_pool[0] if hero_pool else None
         context['hero_slides'] = hero_pool[:5]
         context['trending_movies'] = trending_movies
+        context['trending_series'] = trending_series
         context['upcoming_releases'] = upcoming_releases
         context['popular_movies'] = popular_movies
         context['top_rated_movies'] = top_rated_movies
@@ -53,7 +56,7 @@ class HomeView(TemplateView):
         context['scifi_movies'] = scifi_movies
         context['animation_movies'] = animation_movies
         
-        has_catalog = bool(trending_movies or popular_movies or popular_series or top_rated_movies or action_movies)
+        has_catalog = bool(trending_movies or trending_series or popular_movies or popular_series or top_rated_movies or action_movies)
         context['is_empty_catalog'] = not has_catalog
         context['is_offline'] = client.is_offline() or not has_catalog
         

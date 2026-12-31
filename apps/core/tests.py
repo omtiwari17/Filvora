@@ -12,6 +12,7 @@ class CoreViewsTestCase(TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         self.assertIn('trending_movies', response.context)
+        self.assertIn('trending_series', response.context)
         self.assertIn('popular_movies', response.context)
         self.assertIn('upcoming_releases', response.context)
         self.assertEqual(len(response.context['continue_watching']), 0)

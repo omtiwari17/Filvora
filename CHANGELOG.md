@@ -25,6 +25,13 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.2.0] - 2026-12-31
+
+### Added
+- **Split Trending Charts on Home**: Replaced the single movies-only `Trending Programme` rail with dedicated **`Trending Movies`** (`/trending/movie/day`) and **`Trending Series`** (`/trending/tv/day`, filtering out news/talk genres) rails, both styled with outlined `Instrument Serif` numerals.
+
+---
+
 ## [3.1.0] - 2026-12-31
 
 ### Added

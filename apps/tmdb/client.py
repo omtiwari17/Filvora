@@ -709,6 +709,12 @@ class TMDBClient:
         results = data.get('results', self._get_mock_movies())
         return [self._attach_age_rating(m, 'movie') for m in results]
 
+    def get_trending_series(self):
+        data = self._fetch("/trending/tv/day")
+        results = data.get('results', self._get_mock_series())
+        clean = [s for s in results if not any(g in [10763, 10767] for g in s.get('genre_ids', []))]
+        return [self._attach_age_rating(s, 'tv') for s in clean]
+
     def get_popular_movies(self, page=1):
         data = self._fetch("/movie/popular", {"page": page})
         results = data.get('results', self._get_mock_movies())
