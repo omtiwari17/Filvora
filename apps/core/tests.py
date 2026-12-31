@@ -648,7 +648,9 @@ class AdminDashboardTestCase(TestCase):
         html = res.content.decode('utf-8')
         self.assertIn('href="/movies/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 bg-white/10 text-white font-semibold border-white/15"', html)
         self.assertIn('hidden xl:inline-block', html)
-        self.assertIn('Filvora v3.0', html)
+        from django.conf import settings
+        self.assertIn(f'Filvora {settings.APP_VERSION_SHORT}', html)
+        self.assertIn(settings.APP_RELEASE_TAG, html)
         self.assertNotIn('Filvora v2.5', html)
 
     def test_phase2_card_hover_stability_and_poster_fade(self):

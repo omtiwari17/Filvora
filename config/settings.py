@@ -20,6 +20,14 @@ dotenv.load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Single Source of Truth for Filvora Versioning (SemVer: MAJOR.MINOR.PATCH)
+_version_file = BASE_DIR / 'VERSION'
+APP_VERSION = _version_file.read_text(encoding='utf-8').strip() if _version_file.exists() else '3.1.0'
+_v_parts = APP_VERSION.split('.')
+APP_VERSION_SHORT = f"v{_v_parts[0]}.{_v_parts[1]}" if len(_v_parts) >= 2 else f"v{APP_VERSION}"
+APP_VERSION_FULL = f"v{APP_VERSION}"
+APP_RELEASE_TAG = f"v{APP_VERSION}-release"
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -126,6 +134,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'apps.accounts.context_processors.active_profile_context',
                 'apps.watch.context_processors.user_watch_context',
+                'apps.core.context_processors.app_version_context',
             ],
         },
     },

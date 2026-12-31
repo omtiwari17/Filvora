@@ -1,0 +1,60 @@
+# Changelog & Versioning Policy
+
+Filvora uses **Semantic Versioning (`MAJOR.MINOR.PATCH`)** with a **single source of truth**: the root [VERSION](VERSION) file.
+
+Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_VERSION_SHORT` (e.g. `v3.1`), `APP_VERSION_FULL` (e.g. `v3.1.0`), and `APP_RELEASE_TAG` (e.g. `v3.1.0-release`) into every template and `window.__appVersion`.
+
+---
+
+## When to Bump vs. When Not to Bump
+
+| Change Type | Bump | Example |
+| :--- | :--- | :--- |
+| Breaking redesign, architecture overhaul, or incompatible DB/API change | **MAJOR** (`3.x.x` -> `4.0.0`) | Full UI overhaul, auth/model rewrite |
+| New user-facing feature or meaningful capability upgrade | **MINOR** (`3.1.0` -> `3.2.0`) | Post-watch rating prompts, franchise diversity engine |
+| Bug fix, security fix, UI tweak, performance tweak | **PATCH** (`3.1.0` -> `3.1.1`) | Card rating popover fix, fullscreen overlay fix |
+| Docs-only (`README.md`, `CHANGELOG.md`), comments, test-only tweaks, minor refactors | **No app version bump** | Updating docs, fixing flaky test assertions |
+
+### Static Asset Cache-Busting (Separate from App Version)
+- Only bump `?v=` on `tailwind.css`, `main.css`, or `main.js` — and `CACHE_NAME` in `static/sw.js` — when those specific static files actually change (so users don't re-download unchanged CSS/JS).
+
+### How to Release a New Version (3 Steps)
+1. Edit [VERSION](VERSION) (single line, e.g. `3.1.1`).
+2. Add a brief entry under the new heading in `CHANGELOG.md`.
+3. Commit and push to `main` (optionally tag `git tag v3.1.1 && git push --tags`).
+
+---
+
+## [3.1.0] - 2026-12-31
+
+### Added
+- **Single-source-of-truth versioning**: Added root `VERSION` file, `apps.core.context_processors.app_version_context`, `window.__appVersion`, and dynamic version checks in `apps/core/tests.py`.
+- **Post-watch rating prompts**:
+  - Home **`Rate What You Watched`** compact inline rail for unrated completed titles (with `×` dismiss memory).
+  - Non-blocking floating **`#rating-prompt-toast`** on Mark as Watched and whole-saga completion (pauses on hover).
+  - Fullscreen-safe **`#end-rating-modal`** in the video player for movies and final episodes (reveals 2 Watch Next picks after 4-5 stars).
+  - Immediate `RecommendationEngine` affinity cache invalidation when saving or removing ratings.
+- **Smarter recommendation diversity**:
+  - Normalized franchise root detection (`_extract_title_root`) and per-rail franchise caps (max 1 sequel/franchise per rail).
+  - Chronological next-only sequel prioritization (`max_parts=1`) instead of dumping whole collections ahead of recommendations.
+  - Excluded 1-2 star disliked titles from `WatchProgress` recommendation seeds and penalized their franchises.
+- **Star cascade hover animations**: Pure-CSS left-to-right amber cascade (`:has(~ .star-opt:hover)`), spring-pop bounce, and popover entrance animation.
+
+### Fixed
+- **Security**: Protected `/server-hub/`, `/server-hub/log/`, `/server-access/`, and `/phone-server/` with `staff_member_required`; HTML-escaped server log output.
+- **Playback**:
+  - Fixed overlay sticking in fullscreen (added F11/macOS native fullscreen detection, iframe `blur` auto-hide, and safety sweep).
+  - Disabled `#embed-fullscreen-hotspot` so native embed Quality / Captions / Settings controls remain unobstructed.
+  - Hardened `/progress/save/` beacon against missing/invalid `tmdb_id` payloads.
+- **Card & detail UI**:
+  - Redesigned movie/series card hover overlays, Official Franchise Saga rail, batch actions bar, and `detail_watch_button` to v3.0 monochrome styling.
+  - Fixed card star rating popover clipping (`overflow-hidden` / `backdrop-blur`) and duplicate DOM ID targeting by portaling to `document.body`.
+  - Made movie and series detail heroes fill `100svh` (up to `1080px`) in F11 fullscreen.
+  - Fixed broken `openQuickPeekModal` call on `collection_detail.html` and cleaned legacy `amber-*`/`emerald-*`/`brand-*` accents.
+  - Fixed Spotlight modal height clipping at `1280x800` and unconditional `Escape` dismissal.
+  - Updated browse pagination pills to monochrome glass and displayed active genre names in browse headings.
+
+---
+
+## [3.0.0] - 2026-12-26
+- Full theatrical monochrome UI redesign (`#09090b`, `Instrument Serif` Trending Programme, `100svh` Home hero, edge-to-edge detail heroes, minimal cinema video player, unified monochrome mobile dock, and monochrome favicon/PWA icon suite).
