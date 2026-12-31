@@ -1400,6 +1400,15 @@ def collections_hub(request):
     if augmented_franchises and not search_query:
         hero_candidate = next((f for f in augmented_franchises if f.get('is_in_progress')), None)
         hero_franchise = hero_candidate or augmented_franchises[0]
+        next_id = hero_franchise['next_movie'].get('id') if hero_franchise.get('next_movie') else None
+        hero_franchise['parts_preview'] = [
+            {
+                **p,
+                'is_watched': p.get('id') in watched_movie_ids,
+                'is_next': bool(next_id and p.get('id') == next_id),
+            }
+            for p in hero_franchise.get('parts', [])[:4]
+        ]
 
     response = render(request, 'catalog/collections_hub.html', {
         'franchises': augmented_franchises,

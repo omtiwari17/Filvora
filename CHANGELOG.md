@@ -25,6 +25,13 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.5.1] - 2027-01-01
+
+### Changed
+- **Collections Spotlight Hero redesign** (`templates/catalog/collections_hub.html`, `apps/catalog/views.py`): Removed blur and stacked metadata pills, brightened backdrop (`opacity-75`, crisp directional scrim), collapsed metadata into a single clean overline + dot-separated line with rating, added compact single-line `Play Next` / `View Saga` CTAs with an `Up next:` cue, and added a mini poster strip highlighting watched films and the next movie to stream.
+
+---
+
 ## [3.5.0] - 2026-12-31
 
 ### Added
