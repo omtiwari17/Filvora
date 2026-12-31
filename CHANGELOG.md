@@ -25,6 +25,14 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.4.1] - 2026-12-31
+
+### Fixed
+- **Curated Collections TMDB ID mappings** (`apps/tmdb/client.py`): Fixed 6 mismatched franchise IDs (and fallback poster/backdrop paths) on `/collections/` — Mission: Impossible Series (`87359`), The Matrix Saga (`2344`), Iron Man Trilogy (`131292`), Captain America Saga (`131295`, renamed from Trilogy for 4 movies), The Hunger Games Saga (`131635`), and The Godfather Trilogy (`230`).
+- Added regression test `test_curated_franchise_ids_unique_and_accurate` in `apps/catalog/tests.py`.
+
+---
+
 ## [3.4.0] - 2026-12-31
 
 ### Changed

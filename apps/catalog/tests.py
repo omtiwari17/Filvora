@@ -856,6 +856,25 @@ class CatalogViewsTestCase(TestCase):
             self.assertEqual(res_invalid.status_code, 302)
             self.assertEqual(res_invalid.url, '/collections/')
 
+    def test_curated_franchise_ids_unique_and_accurate(self):
+        """Verifies curated franchise registry has unique TMDB IDs and corrected saga mappings."""
+        franchises = TMDBClient.CURATED_FRANCHISES
+        ids = [f['id'] for f in franchises]
+        self.assertEqual(len(ids), len(set(ids)), "Duplicate TMDB collection ID found in CURATED_FRANCHISES")
+
+        by_id = {f['id']: f['name'] for f in franchises}
+        expected = {
+            87359: 'Mission: Impossible Series',
+            2344: 'The Matrix Saga',
+            131292: 'Iron Man Trilogy',
+            131295: 'Captain America Saga',
+            131635: 'The Hunger Games Saga',
+            230: 'The Godfather Trilogy',
+        }
+        for col_id, expected_name in expected.items():
+            self.assertIn(col_id, by_id)
+            self.assertEqual(by_id[col_id], expected_name)
+
     def test_spotlight_meta_api_returns_top_cast_and_user_state(self):
         """Verifies /spotlight/meta/<type>/<id>/ returns top cast, genres, runtime, and user library/watched state."""
         from unittest.mock import patch
