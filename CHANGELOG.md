@@ -25,6 +25,15 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.2.1] - 2026-12-31
+
+### Fixed
+- **Saga rating sync & cache invalidation**:
+  - `rate_collection` and `remove_collection_rating` now immediately invalidate the `user_affinity_genres` cache and safely handle `application/json; charset=utf-8` / empty `collection_id` payloads.
+  - Rating a saga from the floating toast now updates the `collection_actions_bar` pill (`X/5 Saga Rated`) and clears matching Home `Rate What You Watched` cards live.
+
+---
+
 ## [3.2.0] - 2026-12-31
 
 ### Added

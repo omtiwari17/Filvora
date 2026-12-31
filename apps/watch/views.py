@@ -775,12 +775,14 @@ def rate_collection(request):
         return HttpResponseBadRequest("POST required")
 
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
+        if request.content_type and 'application/json' in request.content_type:
+            raw_body = request.body.decode('utf-8', errors='ignore').strip()
+            data = json.loads(raw_body) if raw_body else {}
         else:
             data = request.POST
 
-        collection_id = int(data.get('collection_id', 0))
+        raw_cid = data.get('collection_id', 0)
+        collection_id = int(raw_cid) if raw_cid not in (None, '', 'null', 'undefined') else 0
         movie_ids = _parse_movie_ids(data)
         score = int(data.get('score', 0))
 
@@ -805,6 +807,10 @@ def rate_collection(request):
                 media_type='movie',
                 defaults={'score': score}
             )
+
+        # Invalidate recommendation affinity cache immediately
+        from django.core.cache import cache
+        cache.delete(f"user_affinity_genres_{request.user.id}_{profile.id if profile else 'default'}")
 
         if request.headers.get('HX-Request'):
             from django.template.loader import render_to_string
@@ -859,12 +865,14 @@ def remove_collection_rating(request):
         return HttpResponseBadRequest("POST required")
 
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
+        if request.content_type and 'application/json' in request.content_type:
+            raw_body = request.body.decode('utf-8', errors='ignore').strip()
+            data = json.loads(raw_body) if raw_body else {}
         else:
             data = request.POST
 
-        collection_id = int(data.get('collection_id', 0))
+        raw_cid = data.get('collection_id', 0)
+        collection_id = int(raw_cid) if raw_cid not in (None, '', 'null', 'undefined') else 0
         movie_ids = _parse_movie_ids(data)
         profile = get_active_profile(request)
 
@@ -883,6 +891,10 @@ def remove_collection_rating(request):
             tmdb_id__in=movie_ids,
             media_type='movie'
         ).delete()
+
+        # Invalidate recommendation affinity cache immediately
+        from django.core.cache import cache
+        cache.delete(f"user_affinity_genres_{request.user.id}_{profile.id if profile else 'default'}")
 
         if request.headers.get('HX-Request'):
             from django.template.loader import render_to_string
