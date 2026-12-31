@@ -5,6 +5,7 @@ import json
 import hashlib
 import subprocess
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from django.conf import settings
 from django.core.cache import cache
@@ -1344,57 +1345,594 @@ class TMDBClient:
             'poster_path': '/7i8j9k0l1m2n3p4q5r6s7t8u9v.jpg',
             'backdrop_path': '/AmR3JG1DYz52aqfQg3Yaq5Vy3G.jpg',
         },
+        # --- Expanded Hollywood & Blockbuster Franchises ---
+        {
+            'id': 87096,
+            'name': 'Avatar Saga',
+            'universe': '20th Century / James Cameron',
+            'category': 'scifi',
+            'tagline': "Return to the bioluminescent world of Pandora as the Sully family fights to survive.",
+            'featured': False,
+        },
+        {
+            'id': 748,
+            'name': 'X-Men Saga',
+            'universe': 'Marvel / 20th Century Fox',
+            'category': 'superhero',
+            'tagline': "Mutants stand divided between coexistence and survival in a fearful world.",
+            'featured': False,
+        },
+        {
+            'id': 468552,
+            'name': 'Wonder Woman Collection',
+            'universe': 'DC Comics',
+            'category': 'superhero',
+            'tagline': "Diana Prince leaves Themyscira to defend humanity across eras of global conflict.",
+            'featured': False,
+        },
+        {
+            'id': 121938,
+            'name': 'The Hobbit Trilogy',
+            'universe': 'Middle-earth / Peter Jackson',
+            'category': 'fantasy',
+            'tagline': "Bilbo Baggins joins thirteen dwarves to reclaim the Lonely Mountain from Smaug.",
+            'featured': False,
+        },
+        {
+            'id': 84,
+            'name': 'Indiana Jones Saga',
+            'universe': 'Lucasfilm / Steven Spielberg',
+            'category': 'adventure',
+            'tagline': "The whip-cracking archaeologist races rivals to protect history's greatest relics.",
+            'featured': False,
+        },
+        {
+            'id': 645,
+            'name': 'James Bond (007)',
+            'universe': 'Eon Productions / MI6',
+            'category': 'action',
+            'tagline': "Decades of espionage, gadgets, and global threats with a license to kill.",
+            'featured': False,
+        },
+        {
+            'id': 31562,
+            'name': 'The Bourne Saga',
+            'universe': 'Universal / Treadstone',
+            'category': 'action',
+            'tagline': "An amnesiac assassin unravels the black-ops agency that created him.",
+            'featured': False,
+        },
+        {
+            'id': 528,
+            'name': 'The Terminator Saga',
+            'universe': 'Skynet / James Cameron',
+            'category': 'scifi',
+            'tagline': "Humanity battles relentless cybernetic hunters sent back across time.",
+            'featured': False,
+        },
+        {
+            'id': 8945,
+            'name': 'Mad Max Saga',
+            'universe': 'Warner Bros / George Miller',
+            'category': 'action',
+            'tagline': "High-octane survival across a ruthless, sun-bleached post-apocalyptic wasteland.",
+            'featured': False,
+        },
+        {
+            'id': 264,
+            'name': 'Back to the Future Trilogy',
+            'universe': 'Universal / Robert Zemeckis',
+            'category': 'scifi',
+            'tagline': "Marty McFly and Doc Brown bend past, present, and future in a DeLorean.",
+            'featured': False,
+        },
+        {
+            'id': 1570,
+            'name': 'Die Hard Saga',
+            'universe': '20th Century Studios',
+            'category': 'action',
+            'tagline': "John McClane finds himself in the wrong place at the wrong time—every single time.",
+            'featured': False,
+        },
+        {
+            'id': 102322,
+            'name': 'Sherlock Holmes (Guy Ritchie)',
+            'universe': 'Warner Bros / Baker Street',
+            'category': 'adventure',
+            'tagline': "Holmes and Watson match wits against Victorian conspiracies with razor precision.",
+            'featured': False,
+        },
+        {
+            'id': 531330,
+            'name': 'Top Gun Saga',
+            'universe': 'Paramount / Naval Aviation',
+            'category': 'action',
+            'tagline': "Maverick pushes Mach limits and trains the next generation of elite fighter pilots.",
+            'featured': False,
+        },
+        {
+            'id': 618529,
+            'name': 'Doctor Strange Saga',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "The Sorcerer Supreme defends reality across fractured mystical dimensions.",
+            'featured': False,
+        },
+        {
+            'id': 529892,
+            'name': 'Black Panther Saga',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "Wakanda defends its throne, heritage, and technological legacy against global rivals.",
+            'featured': False,
+        },
+        {
+            'id': 422834,
+            'name': 'Ant-Man Trilogy',
+            'universe': 'Marvel Cinematic Universe',
+            'category': 'superhero',
+            'tagline': "Size-shifting heists escalate into a battle inside the Quantum Realm.",
+            'featured': False,
+        },
+        {
+            'id': 558216,
+            'name': 'Venom Trilogy',
+            'universe': 'Sony / Marvel',
+            'category': 'superhero',
+            'tagline': "Eddie Brock and his chaotic alien symbiote become reluctant lethal protectors.",
+            'featured': False,
+        },
+        {
+            'id': 453993,
+            'name': 'The Wolverine Trilogy',
+            'universe': 'Marvel / 20th Century Fox',
+            'category': 'superhero',
+            'tagline': "Logan confronts his violent past from Weapon X to one final stand.",
+            'featured': False,
+        },
+        {
+            'id': 422837,
+            'name': 'Blade Runner Collection',
+            'universe': 'Warner Bros / Neon-Noir',
+            'category': 'scifi',
+            'tagline': "Replicants and detectives question memory, identity, and what makes life human.",
+            'featured': False,
+        },
+        {
+            'id': 399,
+            'name': 'Predator Saga',
+            'universe': '20th Century Studios',
+            'category': 'scifi',
+            'tagline': "An apex extraterrestrial hunter stalks Earth's deadliest warriors across centuries.",
+            'featured': False,
+        },
+        {
+            'id': 1539140,
+            'name': 'Godzilla x Kong (MonsterVerse)',
+            'universe': 'Legendary / MonsterVerse',
+            'category': 'scifi',
+            'tagline': "Ancient Titans collide and unite to defend the surface and Hollow Earth.",
+            'featured': False,
+        },
+        {
+            'id': 391860,
+            'name': 'Kingsman Saga',
+            'universe': '20th Century / Matthew Vaughn',
+            'category': 'action',
+            'tagline': "Impeccably tailored British spies blend razor wit with kinetic action.",
+            'featured': False,
+        },
+        {
+            'id': 523855,
+            'name': 'The Equalizer Trilogy',
+            'universe': 'Sony Pictures',
+            'category': 'action',
+            'tagline': "Robert McCall delivers quiet, calculated justice for the powerless.",
+            'featured': False,
+        },
+        {
+            'id': 14890,
+            'name': 'Bad Boys Saga',
+            'universe': 'Sony Pictures / Miami',
+            'category': 'action',
+            'tagline': "Mike Lowrey and Marcus Burnett bring explosive loyalty to Miami streets.",
+            'featured': False,
+        },
+        {
+            'id': 304,
+            'name': "Ocean's Trilogy",
+            'universe': 'Warner Bros / Steven Soderbergh',
+            'category': 'classics',
+            'tagline': "Danny Ocean's suave crew pulls off impossible, razor-sharp casino heists.",
+            'featured': False,
+        },
+        {
+            'id': 1575,
+            'name': 'Rocky Saga',
+            'universe': 'MGM / Philadelphia',
+            'category': 'classics',
+            'tagline': "The underdog fighter who proves heart and endurance outlast raw strength.",
+            'featured': False,
+        },
+        {
+            'id': 553717,
+            'name': 'Creed Trilogy',
+            'universe': 'MGM / Rocky Universe',
+            'category': 'action',
+            'tagline': "Adonis Creed steps out of Apollo's shadow to forge his own championship legacy.",
+            'featured': False,
+        },
+        # --- Animation & Family ---
+        {
+            'id': 573436,
+            'name': 'Spider-Verse Saga',
+            'universe': 'Sony Pictures Animation',
+            'category': 'animation',
+            'tagline': "Miles Morales leaps across dazzling animated dimensions with the Spider-Society.",
+            'featured': False,
+        },
+        {
+            'id': 77816,
+            'name': 'Kung Fu Panda Saga',
+            'universe': 'DreamWorks Animation',
+            'category': 'animation',
+            'tagline': "Po discovers that becoming the Dragon Warrior starts with believing in yourself.",
+            'featured': False,
+        },
+        {
+            'id': 10194,
+            'name': 'Toy Story Saga',
+            'universe': 'Disney / Pixar',
+            'category': 'animation',
+            'tagline': "Woody, Buzz, and Andy's toys navigate friendship, growing up, and letting go.",
+            'featured': False,
+        },
+        {
+            'id': 2150,
+            'name': 'Shrek Saga',
+            'universe': 'DreamWorks Animation',
+            'category': 'animation',
+            'tagline': "A grumpy swamp ogre flips every classic fairy tale upside down.",
+            'featured': False,
+        },
+        {
+            'id': 89137,
+            'name': 'How to Train Your Dragon',
+            'universe': 'DreamWorks Animation',
+            'category': 'animation',
+            'tagline': "Hiccup and Toothless transform rival Vikings and dragons into lifelong allies.",
+            'featured': False,
+        },
+        {
+            'id': 468222,
+            'name': 'The Incredibles Saga',
+            'universe': 'Disney / Pixar',
+            'category': 'animation',
+            'tagline': "The Parr family balances everyday suburban chaos with saving the world.",
+            'featured': False,
+        },
+        {
+            'id': 386382,
+            'name': 'Frozen Saga',
+            'universe': 'Walt Disney Animation',
+            'category': 'animation',
+            'tagline': "Anna and Elsa uncover the power of sisterhood and Arendelle's hidden magic.",
+            'featured': False,
+        },
+        {
+            'id': 86066,
+            'name': 'Despicable Me Saga',
+            'universe': 'Illumination Entertainment',
+            'category': 'animation',
+            'tagline': "Supervillain Gru trades moon heists for fatherhood alongside mischievous Minions.",
+            'featured': False,
+        },
+        {
+            'id': 87118,
+            'name': 'Cars Trilogy',
+            'universe': 'Disney / Pixar',
+            'category': 'animation',
+            'tagline': "Lightning McQueen learns life off the track matters more than the Piston Cup.",
+            'featured': False,
+        },
+        {
+            'id': 8354,
+            'name': 'Ice Age Saga',
+            'universe': 'Blue Sky Studios',
+            'category': 'animation',
+            'tagline': "A quirky prehistoric herd survives shifting glaciers, dinosaurs, and Scrat.",
+            'featured': False,
+        },
+        # --- Horror & Thriller ---
+        {
+            'id': 521226,
+            'name': 'A Quiet Place Saga',
+            'universe': 'Paramount Pictures',
+            'category': 'horror',
+            'tagline': "In a world hunted by sound, one whisper means certain death.",
+            'featured': False,
+        },
+        {
+            'id': 313086,
+            'name': 'The Conjuring Saga',
+            'universe': 'New Line / Warren Case Files',
+            'category': 'horror',
+            'tagline': "Paranormal investigators Ed and Lorraine Warren confront terrifying real-inspired hauntings.",
+            'featured': False,
+        },
+        {
+            'id': 228446,
+            'name': 'Insidious Saga',
+            'universe': 'Blumhouse Productions',
+            'category': 'horror',
+            'tagline': "Astral projection opens a dark gateway into the haunting realm of The Further.",
+            'featured': False,
+        },
+        {
+            'id': 2602,
+            'name': 'Scream Saga',
+            'universe': 'Woodsboro / Ghostface',
+            'category': 'horror',
+            'tagline': "Ghostface turns slasher movie rules into deadly games across generations.",
+            'featured': False,
+        },
+        {
+            'id': 656,
+            'name': 'Saw Saga',
+            'universe': 'Lionsgate / Jigsaw',
+            'category': 'horror',
+            'tagline': "Jigsaw's twisted moral traps test how far victims will go to survive.",
+            'featured': False,
+        },
+        {
+            'id': 8864,
+            'name': 'Final Destination Saga',
+            'universe': 'New Line Cinema',
+            'category': 'horror',
+            'tagline': "Cheat a deadly premonition once, and Death returns to collect every soul.",
+            'featured': False,
+        },
+        {
+            'id': 477962,
+            'name': 'IT Duology',
+            'universe': 'Warner Bros / Stephen King',
+            'category': 'horror',
+            'tagline': "The Losers' Club faces Derry's shape-shifting nightmare across two decades.",
+            'featured': False,
+        },
+        # --- Indian / Bollywood & South Cinema ---
+        {
+            'id': 350309,
+            'name': 'Baahubali Saga',
+            'universe': 'Tollywood / S. S. Rajamouli',
+            'category': 'indian',
+            'tagline': "A royal epic of betrayal, valor, and legacy across the kingdom of Mahishmati.",
+            'featured': False,
+        },
+        {
+            'id': 657153,
+            'name': 'K.G.F Saga',
+            'universe': 'Kannada Cinema / Prashanth Neel',
+            'category': 'indian',
+            'tagline': "Rocky rises from the streets of Bombay to seize the Kolar Gold Fields.",
+            'featured': False,
+        },
+        {
+            'id': 921781,
+            'name': 'Pushpa Saga',
+            'universe': 'Tollywood / Sukumar',
+            'category': 'indian',
+            'tagline': "A fearless laborer climbs the dangerous red sandalwood smuggling empire.",
+            'featured': False,
+        },
+        {
+            'id': 44976,
+            'name': 'Dhoom Saga',
+            'universe': 'Yash Raj Films',
+            'category': 'indian',
+            'tagline': "High-speed heists pit stylish masterminds against relentless ACP Jai Dixit.",
+            'featured': False,
+        },
+        {
+            'id': 1029834,
+            'name': 'Drishyam Saga (Hindi)',
+            'universe': 'Bollywood Thriller',
+            'category': 'indian',
+            'tagline': "Vijay Salgaonkar builds an airtight alibi to shield his family from the law.",
+            'featured': False,
+        },
+        {
+            'id': 142022,
+            'name': 'Hera Pheri Saga',
+            'universe': 'Bollywood Comedy Classic',
+            'category': 'indian',
+            'tagline': "Raju, Shyam, and Baburao stumble into unforgettable get-rich-quick chaos.",
+            'featured': False,
+        },
+        {
+            'id': 483464,
+            'name': 'Golmaal Saga',
+            'universe': 'Rohit Shetty Universe',
+            'category': 'indian',
+            'tagline': "Madcap mistaken identities and slapstick pranks across five outrageous entries.",
+            'featured': False,
+        },
+        {
+            'id': 1793488,
+            'name': 'Singham Saga',
+            'universe': 'Rohit Shetty Cop Universe',
+            'category': 'indian',
+            'tagline': "Fearless Inspector Bajirao Singham battles systemic corruption head-on.",
+            'featured': False,
+        },
+        {
+            'id': 246091,
+            'name': 'Krrish Saga',
+            'universe': 'Bollywood Superhero',
+            'category': 'indian',
+            'tagline': "From a gentle alien encounter to India's soaring masked superhero.",
+            'featured': False,
+        },
+        {
+            'id': 44724,
+            'name': 'Don Saga',
+            'universe': 'Excel Entertainment',
+            'category': 'indian',
+            'tagline': "The slick criminal mastermind stays one deadly step ahead of Interpol.",
+            'featured': False,
+        },
+        {
+            'id': 44722,
+            'name': 'Munna Bhai Saga',
+            'universe': 'Rajkumar Hirani',
+            'category': 'indian',
+            'tagline': "A big-hearted Mumbai don spreads warmth, laughter, and Gandhigiri.",
+            'featured': False,
+        },
+        {
+            'id': 1639816,
+            'name': 'Stree Saga',
+            'universe': 'Maddock Horror Comedy Universe',
+            'category': 'indian',
+            'tagline': "Small-town friends confront supernatural legends with sharp wit and heart.",
+            'featured': False,
+        },
     ]
 
+    def _build_franchise_item(self, entry, col, is_live_search=False):
+        """Normalize a TMDB collection payload into a collections hub card dictionary."""
+        parts = col.get('parts', []) if col else []
+        if not parts:
+            return None
+
+        # Compute vote average of parts
+        valid_scores = [p.get('vote_average') for p in parts if p.get('vote_average')]
+        avg_vote = round(sum(valid_scores) / len(valid_scores), 1) if valid_scores else 0.0
+
+        # Compute release span
+        years = sorted(p.get('release_year') for p in parts if p.get('release_year'))
+        if len(years) > 1 and years[0] != years[-1]:
+            release_span = f"{years[0]} – {years[-1]}"
+        elif years:
+            release_span = str(years[0])
+        else:
+            release_span = ""
+
+        # Fall back to first movie part's backdrop/poster when collection lacks its own art
+        fallback_backdrop = next((p.get('backdrop_path') for p in parts if p.get('backdrop_path')), None)
+        fallback_poster = next((p.get('poster_path') for p in parts if p.get('poster_path')), None)
+
+        col_id = entry['id']
+        name = entry.get('name') or col.get('name') or f"Collection #{col_id}"
+        overview = col.get('overview') or entry.get('tagline') or ''
+        tagline = entry.get('tagline') or overview
+
+        return {
+            'id': col_id,
+            'name': name,
+            'tmdb_name': col.get('name') or name,
+            'universe': entry.get('universe') or 'TMDB Collection',
+            'category': entry.get('category') or 'other',
+            'tagline': tagline,
+            'overview': overview,
+            'featured': entry.get('featured', False),
+            'is_live_search': is_live_search,
+            'poster_path': col.get('poster_path') or entry.get('poster_path') or fallback_poster,
+            'backdrop_path': col.get('backdrop_path') or entry.get('backdrop_path') or fallback_backdrop,
+            'parts': parts,
+            'total_parts': len(parts),
+            'release_span': release_span,
+            'vote_average': avg_vote,
+            'parts_sample': parts[:4],
+        }
+
     def get_curated_franchises(self, category=None):
-        """Fetch and aggregate curated cinematic franchise collections with cached details."""
-        franchises = []
-        for entry in self.CURATED_FRANCHISES:
-            if category and category != 'all' and entry['category'] != category:
-                continue
+        """Fetch curated franchise collections in parallel with L1/L2 list caching."""
+        entries = [
+            e for e in self.CURATED_FRANCHISES
+            if not (category and category != 'all' and e['category'] != category)
+        ]
+        if not entries:
+            return []
 
-            col_id = entry['id']
-            col = self.get_collection(col_id)
+        sig = hashlib.md5(
+            "|".join(f"{e['id']}:{e['name']}:{e['category']}" for e in entries).encode()
+        ).hexdigest()[:12]
+        list_cache_key = f"filvora_curated_franchises_v2_{category or 'all'}_{sig}"
+
+        # Fast path: L1 in-memory cache
+        if list_cache_key in self._cache:
+            cached_data, cached_time = self._cache[list_cache_key]
+            if time.time() - cached_time < 21600:
+                return [dict(item) for item in cached_data]
+
+        # Second path: L2 persistent cache (survives restarts)
+        try:
+            l2_data = cache.get(list_cache_key)
+            if l2_data:
+                self._cache[list_cache_key] = (l2_data, time.time())
+                return [dict(item) for item in l2_data]
+        except Exception:
+            pass
+
+        def _load_one(entry):
+            col = self.get_collection(entry['id'])
             if not col:
-                continue
+                return None
+            return self._build_franchise_item(entry, col, is_live_search=False)
 
-            parts = col.get('parts', [])
-            if not parts:
-                continue
+        # Parallel fetch to avoid Gunicorn 30s timeouts on cold cache
+        workers = min(10, len(entries))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_load_one, entries))
 
-            # Compute vote average of parts
-            valid_scores = [p.get('vote_average') for p in parts if p.get('vote_average')]
-            avg_vote = round(sum(valid_scores) / len(valid_scores), 1) if valid_scores else 8.0
+        franchises = [item for item in results if item]
 
-            # Compute release span
-            years = [p.get('release_year') for p in parts if p.get('release_year')]
-            if len(years) > 1 and years[0] != years[-1]:
-                release_span = f"{years[0]} – {years[-1]}"
-            elif years:
-                release_span = str(years[0])
-            else:
-                release_span = ""
+        # Only cache non-empty results when TMDB is reachable
+        if franchises and not self.is_offline():
+            self._cache[list_cache_key] = (franchises, time.time())
+            try:
+                cache.set(list_cache_key, franchises, timeout=21600)
+            except Exception:
+                pass
 
-            item = {
-                'id': col_id,
-                'name': entry['name'],
-                'tmdb_name': col.get('name') or entry['name'],
-                'universe': entry['universe'],
-                'category': entry['category'],
-                'tagline': entry['tagline'],
-                'overview': col.get('overview') or entry['tagline'],
-                'featured': entry.get('featured', False),
-                'poster_path': col.get('poster_path') or entry.get('poster_path'),
-                'backdrop_path': col.get('backdrop_path') or entry.get('backdrop_path'),
-                'parts': parts,
-                'total_parts': len(parts),
-                'release_span': release_span,
-                'vote_average': avg_vote,
-                'parts_sample': parts[:4],
+        return [dict(item) for item in franchises]
+
+    def search_collections(self, query, limit=12, exclude_ids=None):
+        """Live search TMDB collections and hydrate matching sagas in parallel."""
+        q = (query or '').strip()
+        if len(q) < 2:
+            return []
+
+        exclude = set(exclude_ids or [])
+        data = self._fetch('/search/collection', {'query': q}) or {}
+        raw_hits = data.get('results') or []
+        hits = [h for h in raw_hits if h.get('id') and h['id'] not in exclude][:limit]
+        if not hits:
+            return []
+
+        def _hydrate(hit):
+            cid = hit['id']
+            col = self.get_collection(cid)
+            if not col or not col.get('parts'):
+                return None
+            entry = {
+                'id': cid,
+                'name': col.get('name') or hit.get('name') or f"Collection #{cid}",
+                'universe': 'TMDB Collection',
+                'category': 'tmdb',
+                'tagline': col.get('overview') or '',
+                'featured': False,
+                'poster_path': hit.get('poster_path'),
+                'backdrop_path': hit.get('backdrop_path'),
             }
-            franchises.append(item)
+            return self._build_franchise_item(entry, col, is_live_search=True)
 
-        return franchises
+        workers = min(6, len(hits))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_hydrate, hits))
+
+        return [item for item in results if item]
 
     def get_collection(self, collection_id):
         """Fetch full franchise collection details with chronologically ordered movie parts."""

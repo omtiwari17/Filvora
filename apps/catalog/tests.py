@@ -861,6 +861,7 @@ class CatalogViewsTestCase(TestCase):
         franchises = TMDBClient.CURATED_FRANCHISES
         ids = [f['id'] for f in franchises]
         self.assertEqual(len(ids), len(set(ids)), "Duplicate TMDB collection ID found in CURATED_FRANCHISES")
+        self.assertGreaterEqual(len(franchises), 70)
 
         by_id = {f['id']: f['name'] for f in franchises}
         expected = {
@@ -870,10 +871,54 @@ class CatalogViewsTestCase(TestCase):
             131295: 'Captain America Saga',
             131635: 'The Hunger Games Saga',
             230: 'The Godfather Trilogy',
+            102322: 'Sherlock Holmes (Guy Ritchie)',
+            1029834: 'Drishyam Saga (Hindi)',
+            573436: 'Spider-Verse Saga',
+            313086: 'The Conjuring Saga',
         }
         for col_id, expected_name in expected.items():
             self.assertIn(col_id, by_id)
             self.assertEqual(by_id[col_id], expected_name)
+
+        categories = {f['category'] for f in franchises}
+        for required_cat in ('superhero', 'scifi', 'action', 'animation', 'horror', 'indian', 'fantasy', 'adventure', 'classics'):
+            self.assertIn(required_cat, categories)
+
+    def test_collections_hub_live_tmdb_search_and_category_counts(self):
+        """Verifies /collections/ exposes category counts and live TMDB search results excluding duplicates."""
+        from unittest.mock import patch
+        mock_live = [{
+            'id': 999888,
+            'name': 'Live Test Saga Collection',
+            'tmdb_name': 'Live Test Saga Collection',
+            'universe': 'TMDB Collection',
+            'category': 'tmdb',
+            'tagline': 'A live TMDB collection outside the curated registry.',
+            'overview': 'A live TMDB collection outside the curated registry.',
+            'featured': False,
+            'is_live_search': True,
+            'poster_path': '/testposter.jpg',
+            'backdrop_path': '/testbackdrop.jpg',
+            'parts': [{'id': 777111, 'title': 'Live Test Part 1', 'release_year': '2020', 'vote_average': 7.5}],
+            'total_parts': 1,
+            'release_span': '2020',
+            'vote_average': 7.5,
+            'parts_sample': [{'id': 777111, 'title': 'Live Test Part 1', 'poster_path': '/testposter.jpg'}],
+        }]
+        with patch.object(TMDBClient, 'search_collections', return_value=mock_live) as mock_search:
+            res = self.client.get('/collections/?q=LiveTest')
+            self.assertEqual(res.status_code, 200)
+            mock_search.assert_called_once()
+            self.assertEqual(len(res.context['tmdb_search_results']), 1)
+            self.assertEqual(res.context['tmdb_search_results'][0]['id'], 999888)
+            content = res.content.decode('utf-8')
+            self.assertIn('More from TMDB', content)
+            self.assertIn('Live Test Saga Collection', content)
+            cat_ids = {c['id'] for c in res.context['categories']}
+            self.assertIn('animation', cat_ids)
+            self.assertIn('horror', cat_ids)
+            self.assertIn('indian', cat_ids)
+            self.assertTrue(all('count' in c for c in res.context['categories']))
 
     def test_spotlight_meta_api_returns_top_cast_and_user_state(self):
         """Verifies /spotlight/meta/<type>/<id>/ returns top cast, genres, runtime, and user library/watched state."""

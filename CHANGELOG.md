@@ -25,6 +25,19 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.5.0] - 2026-12-31
+
+### Added
+- **Expanded Collections Hub to 80 verified sagas** (`apps/tmdb/client.py`): Added 56 live-TMDB-verified collections across Hollywood blockbusters (*Avatar*, *X-Men*, *Wonder Woman*, *The Hobbit*, *Indiana Jones*, *James Bond*, *Bourne*, *Terminator*, *Mad Max*, *Back to the Future*, *Die Hard*, *Sherlock Holmes*, *Top Gun*, *Doctor Strange*, *Black Panther*, *Ant-Man*, *Venom*, *Wolverine*, *Blade Runner*, *Predator*, *MonsterVerse*, *Kingsman*, *The Equalizer*, *Bad Boys*, *Ocean's*, *Rocky*, *Creed*), **Animation** (*Spider-Verse*, *Kung Fu Panda*, *Toy Story*, *Shrek*, *How to Train Your Dragon*, *Incredibles*, *Frozen*, *Despicable Me*, *Cars*, *Ice Age*), **Horror** (*A Quiet Place*, *The Conjuring*, *Insidious*, *Scream*, *Saw*, *Final Destination*, *IT*), and **Indian Cinema** (*Baahubali*, *K.G.F*, *Pushpa*, *Dhoom*, *Drishyam*, *Hera Pheri*, *Golmaal*, *Singham*, *Krrish*, *Don*, *Munna Bhai*, *Stree*).
+- **Live TMDB Collection Search** (`search_collections` in `apps/tmdb/client.py`, `collections_hub` in `apps/catalog/views.py`, `templates/catalog/collections_hub.html`): Searching on `/collections/` now surfaces a **More from TMDB** section hydrated in parallel beyond the curated library, with duplicate exclusion and a search clear button.
+- **Category Count Badges & New Categories**: Added `Animation`, `Horror`, and `Indian Cinema` filter chips with live `tabular-nums` counts on every chip.
+
+### Changed
+- **Parallel Loading & List Caching**: Rewrote `get_curated_franchises()` to fetch collections in parallel (`ThreadPoolExecutor(max_workers=10)`) with a 6-hour L1/L2 assembled cache (`filvora_curated_franchises_v2_*`) and automatic fallback to first movie part artwork when a collection lacks its own backdrop/poster.
+- **Collections Hub Polish**: Added `loading="lazy" decoding="async"` to card artwork, fixed `h-13` -> `h-14` thumbnails, and cleaned leftover neon glow shadows on progress bars to crisp monochrome white.
+
+---
+
 ## [3.4.1] - 2026-12-31
 
 ### Fixed

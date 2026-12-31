@@ -1251,7 +1251,7 @@ def collections_hub(request):
     selected_sort = request.GET.get('sort', 'popular').lower().strip()
     search_query = request.GET.get('q', '').strip()
 
-    franchises = client.get_curated_franchises(category=selected_category if selected_category != 'all' else None)
+    all_franchises = client.get_curated_franchises()
 
     # Calculate user watch progress and saved items
     watched_movie_ids = set()
@@ -1275,32 +1275,17 @@ def collections_hub(request):
                 except (ValueError, TypeError):
                     pass
 
-    total_sagas = len(franchises)
-    completed_sagas = 0
-    in_progress_sagas = 0
-
-    augmented_franchises = []
-    for f in franchises:
+    def _augment_franchise(f):
         parts = f.get('parts', [])
         total_parts = len(parts)
-
-        watched_parts = [p for p in parts if p.get('id') in watched_movie_ids]
-        watched_count = len(watched_parts)
+        watched_count = sum(1 for p in parts if p.get('id') in watched_movie_ids)
         completion_percent = int((watched_count / total_parts) * 100) if total_parts > 0 else 0
         is_all_watched = (watched_count == total_parts and total_parts > 0)
         is_in_progress = (0 < watched_count < total_parts)
         is_unwatched = (watched_count == 0)
-
-        saved_parts = [p for p in parts if p.get('id') in saved_movie_ids]
-        is_all_saved = (len(saved_parts) == total_parts and total_parts > 0)
-
-        # Identify next unwatched movie to continue the saga
+        saved_count = sum(1 for p in parts if p.get('id') in saved_movie_ids)
+        is_all_saved = (saved_count == total_parts and total_parts > 0)
         next_movie = next((p for p in parts if p.get('id') not in watched_movie_ids), None)
-
-        if is_all_watched:
-            completed_sagas += 1
-        elif is_in_progress:
-            in_progress_sagas += 1
 
         f_copy = dict(f)
         f_copy['watched_count'] = watched_count
@@ -1312,10 +1297,31 @@ def collections_hub(request):
         f_copy['is_all_saved'] = is_all_saved
         f_copy['next_movie'] = next_movie
         f_copy['movie_ids_str'] = ','.join(str(p['id']) for p in parts if p.get('id'))
+        return f_copy
+
+    category_counts = {'all': len(all_franchises)}
+    completed_sagas = 0
+    in_progress_sagas = 0
+    augmented_franchises = []
+
+    for f in all_franchises:
+        cat_key = f.get('category', 'other')
+        category_counts[cat_key] = category_counts.get(cat_key, 0) + 1
+
+        f_copy = _augment_franchise(f)
+        if f_copy['is_all_watched']:
+            completed_sagas += 1
+        elif f_copy['is_in_progress']:
+            in_progress_sagas += 1
+
+        # Category filter
+        if selected_category != 'all' and cat_key != selected_category:
+            continue
 
         # Search query filter if provided
         if search_query:
             q_lower = search_query.lower()
+            parts = f_copy.get('parts', [])
             name_match = q_lower in f_copy.get('name', '').lower()
             universe_match = q_lower in f_copy.get('universe', '').lower()
             part_match = any(q_lower in p.get('title', '').lower() for p in parts)
@@ -1323,14 +1329,31 @@ def collections_hub(request):
                 continue
 
         # Status filter
-        if selected_status == 'completed' and not is_all_watched:
+        if selected_status == 'completed' and not f_copy['is_all_watched']:
             continue
-        elif selected_status == 'in_progress' and not is_in_progress:
+        elif selected_status == 'in_progress' and not f_copy['is_in_progress']:
             continue
-        elif selected_status == 'unwatched' and not is_unwatched:
+        elif selected_status == 'unwatched' and not f_copy['is_unwatched']:
             continue
 
         augmented_franchises.append(f_copy)
+
+    total_sagas = len(all_franchises)
+
+    # Live TMDB collection search (supplements curated list when user searches)
+    tmdb_search_results = []
+    if len(search_query) >= 2:
+        shown_ids = {f['id'] for f in augmented_franchises}
+        raw_live = client.search_collections(search_query, limit=12, exclude_ids=shown_ids)
+        for item in raw_live:
+            aug = _augment_franchise(item)
+            if selected_status == 'completed' and not aug['is_all_watched']:
+                continue
+            elif selected_status == 'in_progress' and not aug['is_in_progress']:
+                continue
+            elif selected_status == 'unwatched' and not aug['is_unwatched']:
+                continue
+            tmdb_search_results.append(aug)
 
     # Sorting
     if selected_sort == 'progress':
@@ -1345,13 +1368,16 @@ def collections_hub(request):
         augmented_franchises.sort(key=lambda x: (x.get('featured', False), x.get('vote_average', 0)), reverse=True)
 
     categories = [
-        {'id': 'all', 'label': 'All Sagas'},
-        {'id': 'superhero', 'label': 'Superhero'},
-        {'id': 'scifi', 'label': 'Sci-Fi'},
-        {'id': 'action', 'label': 'Action & Espionage'},
-        {'id': 'fantasy', 'label': 'Fantasy & Magic'},
-        {'id': 'adventure', 'label': 'Adventure'},
-        {'id': 'classics', 'label': 'Classics'},
+        {'id': 'all', 'label': 'All Sagas', 'count': category_counts.get('all', 0)},
+        {'id': 'superhero', 'label': 'Superhero', 'count': category_counts.get('superhero', 0)},
+        {'id': 'scifi', 'label': 'Sci-Fi', 'count': category_counts.get('scifi', 0)},
+        {'id': 'action', 'label': 'Action & Espionage', 'count': category_counts.get('action', 0)},
+        {'id': 'animation', 'label': 'Animation', 'count': category_counts.get('animation', 0)},
+        {'id': 'horror', 'label': 'Horror', 'count': category_counts.get('horror', 0)},
+        {'id': 'indian', 'label': 'Indian Cinema', 'count': category_counts.get('indian', 0)},
+        {'id': 'fantasy', 'label': 'Fantasy & Magic', 'count': category_counts.get('fantasy', 0)},
+        {'id': 'adventure', 'label': 'Adventure', 'count': category_counts.get('adventure', 0)},
+        {'id': 'classics', 'label': 'Classics', 'count': category_counts.get('classics', 0)},
     ]
 
     status_options = [
@@ -1369,14 +1395,15 @@ def collections_hub(request):
         {'id': 'name', 'label': 'Alphabetical (A-Z)'},
     ]
 
-    # Select spotlight hero saga
+    # Select spotlight hero saga (hide spotlight noise while actively searching)
     hero_franchise = None
-    if augmented_franchises:
+    if augmented_franchises and not search_query:
         hero_candidate = next((f for f in augmented_franchises if f.get('is_in_progress')), None)
         hero_franchise = hero_candidate or augmented_franchises[0]
 
     response = render(request, 'catalog/collections_hub.html', {
         'franchises': augmented_franchises,
+        'tmdb_search_results': tmdb_search_results,
         'hero_franchise': hero_franchise,
         'categories': categories,
         'selected_category': selected_category,
