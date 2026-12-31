@@ -25,6 +25,15 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.4.0] - 2026-12-31
+
+### Changed
+- **Complete site-wide monochrome UI sweep (43 templates)**:
+  - Redesigned **Admin Dashboard** (`/admin/dashboard/`), **Django Admin header & index** (`admin/base_site.html`, `admin/index.html` — removed legacy indigo/purple gradients, red `#e50914` button, and emoji), **Watch History** (`/history/`), **Recommendations** (`/recommendations/`), **Analytics** (`/analytics/`), **My Library** (`/library/`), **Profiles** (`/accounts/profiles/`), **Phone Server Hub** (`/server-hub/`), **Playback Diagnostics** (`/watch/diagnostics/`), **Discover**, **Browse**, **Detail**, **Navbar**, **Modals**, and **403/404/500** pages to Filvora's disciplined `#09090b` / `zinc` / hairline `white/[0.08]` / white-pill CTA design system.
+  - Updated `base.html` anti-FOUC inline background from `#030712` to `#09090b`.
+
+---
+
 ## [3.3.0] - 2026-12-31
 
 ### Changed

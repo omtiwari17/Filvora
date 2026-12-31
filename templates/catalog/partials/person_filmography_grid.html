@@ -58,7 +58,7 @@
             <!-- Character / Role Badge Pill -->
             {% if item.role_summary %}
             <div class="mt-1 px-1">
-                <span class="inline-block text-[10px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/[0.08] px-1.5 py-0.5 rounded truncate max-w-full"
+                <span class="inline-block text-[10px] font-mono text-zinc-400 bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.5 rounded truncate max-w-full"
                       title="{{ item.role_summary }}">
                     {{ item.role_summary }}
                 </span>
@@ -69,7 +69,7 @@
     </div>
     {% else %}
     <!-- Empty State -->
-    <div class="text-center py-16 px-4 bg-zinc-900/40 rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+    <div class="text-center py-16 px-4 bg-white/[0.02] rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
         <svg class="w-10 h-10 text-zinc-600 mx-auto mb-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
         </svg>

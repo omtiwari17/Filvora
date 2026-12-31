@@ -39,7 +39,7 @@
             {% if total_items > 0 %}
             <form id="clear-history-form" method="post" action="/history/clear/" onsubmit="return confirm('Clear your entire watch history?');">
                 {% csrf_token %}
-                <button type="submit" class="px-3.5 py-2 bg-gray-900/80 hover:bg-red-600/80 border border-gray-700 hover:border-red-500 text-gray-300 hover:text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-lg">
+                <button type="submit" class="px-4 py-2 bg-white/[0.04] hover:bg-rose-500/15 border border-white/[0.1] hover:border-rose-400/30 text-zinc-300 hover:text-rose-200 text-xs font-medium rounded-full transition flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
@@ -53,17 +53,17 @@
     <!-- Recommendations Discovery Prompt Banner -->
     <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-white/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+            <div class="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-zinc-200" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                 </svg>
             </div>
             <div>
                 <p class="text-xs sm:text-sm font-bold text-white">Looking for what to watch next?</p>
-                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Explore movies & series curated specifically from your ratings and watch history.</p>
+                <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">Explore movies & series curated specifically from your ratings and watch history.</p>
             </div>
         </div>
-        <a href="/recommendations/" class="inline-flex items-center gap-2 px-4 py-2 bg-brand-500 hover:bg-red-600 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-brand-500/20 shrink-0 self-start sm:self-auto hover:scale-105 active:scale-95">
+        <a href="/recommendations/" class="inline-flex items-center gap-2 px-5 py-2 bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold rounded-full transition shrink-0 self-start sm:self-auto active:scale-[0.98]">
             <span>Explore Recommendations</span>
             <span aria-hidden="true">&rarr;</span>
         </a>
@@ -74,9 +74,9 @@
         <div id="streamed-history-container" class="space-y-10 {% if total_items == 0 %}hidden{% endif %}">
             {% for group_title, items in grouped_history.items %}
             <div class="history-group-section">
-                <h2 class="text-lg sm:text-xl font-black text-white mb-4 pb-2 border-b border-gray-800/80 flex items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-black text-white mb-4 pb-2 border-b border-white/[0.08] flex items-center gap-2">
                     <span>{{ group_title }}</span>
-                    <span class="group-count text-xs font-medium text-gray-500">({{ items|length }})</span>
+                    <span class="group-count text-xs font-medium text-zinc-500">({{ items|length }})</span>
                 </h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -85,14 +85,14 @@
                         <!-- Top Row: Thumbnail + Info -->
                         <div class="flex items-start gap-3">
                             <!-- Poster / Backdrop Thumbnail -->
-                            <div class="flex-none w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden bg-gray-950 relative shadow-inner ring-1 ring-gray-800/80">
+                            <div class="flex-none w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden bg-zinc-950 relative shadow-inner ring-1 ring-zinc-800/80">
                                 {% if item.backdrop_path %}
                                 <img src="https://image.tmdb.org/t/p/w300{{ item.backdrop_path }}" alt="{{ item.display_title }}" class="w-full h-full object-cover">
                                 {% elif item.poster_path %}
                                 <img src="https://image.tmdb.org/t/p/w185{{ item.poster_path }}" alt="{{ item.display_title }}" class="w-full h-full object-cover">
                                 {% else %}
-                                <div class="w-full h-full flex items-center justify-center text-gray-600 font-bold">
-                                    <svg class="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" /></svg>
+                                <div class="w-full h-full flex items-center justify-center text-zinc-600 font-bold">
+                                    <svg class="w-4 h-4 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" /></svg>
                                 </div>
                                 {% endif %}
                                 <!-- Play Overlay -->
@@ -116,20 +116,20 @@
                                             hx-swap="outerHTML swap:300ms"
                                             onclick="event.stopPropagation();"
                                             title="Remove from history"
-                                            class="text-gray-500 hover:text-red-400 p-0.5 transition shrink-0">
+                                            class="text-zinc-500 hover:text-rose-300 p-0.5 transition shrink-0">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </button>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                                    <span class="text-[10px] uppercase font-bold text-gray-400 bg-gray-950 px-1.5 py-0.5 rounded border border-gray-800">{{ item.sub_label }}</span>
+                                    <span class="text-[10px] uppercase font-bold text-zinc-400 bg-zinc-950 px-1.5 py-0.5 rounded border border-white/[0.08]">{{ item.sub_label }}</span>
                                     {% if item.completed %}
-                                    <span class="text-[9px] font-black text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded">Watched</span>
+                                    <span class="text-[9px] font-black text-zinc-200 bg-white/[0.08] border border-white/[0.12] px-1.5 py-0.5 rounded">Watched</span>
                                     {% endif %}
                                     {% if item.watch_date_display %}
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium text-gray-400 bg-gray-950/80 px-2 py-0.5 rounded border border-gray-800/80 shadow-sm" title="{{ item.watch_date_tooltip }}">
-                                        <svg class="w-2.5 h-2.5 text-gray-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium text-zinc-400 bg-zinc-950/80 px-2 py-0.5 rounded border border-white/[0.08] shadow-sm" title="{{ item.watch_date_tooltip }}">
+                                        <svg class="w-2.5 h-2.5 text-zinc-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
                                         <span>{{ item.watch_date_display }}</span>
@@ -140,21 +140,21 @@
                         </div>
 
                         <!-- Bottom Row: Progress + Rating -->
-                        <div class="space-y-2 pt-1 border-t border-gray-800/60">
+                        <div class="space-y-2 pt-1 border-t border-white/[0.06]">
                             <!-- Progress Bar & Timings -->
                             <div class="space-y-1">
-                                <div class="flex items-center justify-between text-[10px] text-gray-400 font-mono">
+                                <div class="flex items-center justify-between text-[10px] text-zinc-400 font-mono">
                                     <span>{{ item.position_formatted }} / {{ item.duration_formatted }}</span>
-                                    <span class="font-bold text-gray-300">{{ item.progress_percentage }}%</span>
+                                    <span class="font-bold text-zinc-300">{{ item.progress_percentage }}%</span>
                                 </div>
-                                <div class="h-1 bg-gray-950 rounded-full overflow-hidden border border-gray-800/60">
-                                    <div class="h-full bg-brand-500 rounded-full" style="width: {{ item.progress_percentage }}%;"></div>
+                                <div class="h-1 bg-zinc-950 rounded-full overflow-hidden border border-white/[0.06]">
+                                    <div class="h-full bg-white/[0.12] rounded-full" style="width: {{ item.progress_percentage }}%;"></div>
                                 </div>
                             </div>
 
                             <!-- Inline Rating Bar -->
                             <div class="flex items-center justify-between pt-0.5">
-                                <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Your Rating:</span>
+                                <span class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Your Rating:</span>
                                 {% include 'components/rating_stars.html' with tmdb_id=item.id media_type=item.media_type rating_score=item.rating_score star_range=star_range compact=True %}
                             </div>
                         </div>
@@ -175,17 +175,17 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 sm:gap-6">
             {% for item in rated_titles %}
             <div class="rated-card flex flex-col group/card transform transition-all duration-300 hover:-translate-y-1.5 hover:z-30 cursor-pointer">
-                <div class="aspect-[2/3] block rounded-2xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.08] card-surface-specular relative group-hover/card:ring-2 group-hover/card:ring-yellow-400/80 transition-all duration-300">
+                <div class="aspect-[2/3] block rounded-2xl overflow-hidden bg-zinc-900 ring-1 ring-white/[0.08] card-surface-specular relative group-hover/card:ring-2 group-hover/card:ring-white/20 transition-all duration-300">
                     {% if item.poster_path %}
                     <img src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}" alt="{{ item.display_title }}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')" class="poster-fade w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105">
                     {% else %}
-                    <div class="w-full h-full flex items-center justify-center text-center text-gray-500 p-3 text-xs font-medium">{{ item.display_title }}</div>
+                    <div class="w-full h-full flex items-center justify-center text-center text-zinc-500 p-3 text-xs font-medium">{{ item.display_title }}</div>
                     {% endif %}
 
                     <!-- Rating Badge Overlay (Permanent Top Left) -->
                     <div class="absolute top-2.5 left-2.5 z-20">
-                        <span class="flex items-center gap-1 bg-black/85 backdrop-blur-md px-2 py-0.5 rounded-lg text-xs font-black text-yellow-400 border border-yellow-500/40 shadow-lg">
-                            <svg class="w-3 h-3 fill-yellow-400" viewBox="0 0 20 20">
+                        <span class="flex items-center gap-1 bg-black/85 backdrop-blur-md px-2 py-0.5 rounded-lg text-xs font-black text-amber-300 border border-white/[0.12] shadow-lg">
+                            <svg class="w-3 h-3 fill-amber-300" viewBox="0 0 20 20">
                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                             </svg>
                             <span>{{ item.rating_score }} / 5</span>
@@ -193,7 +193,7 @@
                     </div>
 
                     <!-- Hover Play Overlay -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/60 to-black/30 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5">
+                    <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-black/30 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5">
                         <div class="flex items-center justify-end z-20">
                             <span class="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-black/75 text-zinc-200 border border-white/15">
                                 {{ item.sub_label }}
@@ -211,7 +211,7 @@
 
                         <!-- Details Button -->
                         <div class="flex items-center justify-end z-20">
-                            <a href="{{ item.detail_url }}" title="View Details" class="w-8 h-8 rounded-full bg-black/70 hover:bg-gray-800 text-gray-300 hover:text-white border border-gray-700/80 flex items-center justify-center shadow-lg transition-transform hover:scale-110">
+                            <a href="{{ item.detail_url }}" title="View Details" class="w-8 h-8 rounded-full bg-black/70 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-white/[0.12] flex items-center justify-center shadow-lg transition-transform hover:scale-110">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -224,7 +224,7 @@
                 <div class="mt-2.5 px-0.5 space-y-1">
                     <a href="{{ item.detail_url }}" class="text-xs sm:text-sm font-semibold text-zinc-100 truncate block hover:text-white transition">{{ item.display_title }}</a>
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] uppercase font-bold text-gray-400">{{ item.sub_label }}</span>
+                        <span class="text-[10px] uppercase font-bold text-zinc-400">{{ item.sub_label }}</span>
                     </div>
                     <!-- Live interactive star updater -->
                     <div class="pt-0.5">

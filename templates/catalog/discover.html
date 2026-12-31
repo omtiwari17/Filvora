@@ -59,11 +59,11 @@
     </div>
 
     <!-- Filter Control Bar -->
-    <form method="get" action="/discover/" class="bg-gray-900/80 border border-gray-800/90 rounded-2xl p-4 sm:p-5 mb-10 backdrop-blur-xl shadow-xl">
+    <form method="get" action="/discover/" class="bg-white/[0.04] border border-white/[0.08] rounded-2xl p-4 sm:p-5 mb-10 backdrop-blur-xl shadow-xl">
         {% if selected_mood %}
-        <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-800/80 text-xs text-gray-300">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.08] text-xs text-zinc-300">
             <span class="inline-flex items-center gap-1.5 font-bold">
-                <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full bg-white/[0.12] animate-pulse"></span>
                 <span>Active Mood: <strong class="text-white capitalize">{{ selected_mood|cut:"_" }}</strong></span>
             </span>
             <a href="/discover/?type={{ media_type }}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
@@ -78,9 +78,9 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             <!-- Media Type -->
             <div>
-                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Type</label>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Type</label>
                 <select name="type" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
+                        class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="movie" {% if media_type == 'movie' %}selected{% endif %}>Movies</option>
                     <option value="tv" {% if media_type == 'tv' %}selected{% endif %}>TV Series</option>
                 </select>
@@ -88,9 +88,9 @@
 
             <!-- Genre -->
             <div>
-                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Genre</label>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Genre</label>
                 <select name="genre" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
+                        class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">All Genres</option>
                     {% for g in genres %}
                     <option value="{{ g.id }}" {% if selected_genre == g.id|stringformat:"i" %}selected{% endif %}>
@@ -102,9 +102,9 @@
 
             <!-- Language -->
             <div>
-                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Language</label>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Language</label>
                 <select name="language" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
+                        class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">All Languages</option>
                     <option value="en" {% if selected_language == 'en' %}selected{% endif %}>English</option>
                     <option value="ja" {% if selected_language == 'ja' %}selected{% endif %}>Japanese (Anime)</option>
@@ -118,9 +118,9 @@
 
             <!-- Certification -->
             <div>
-                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Rating / Cert</label>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Rating / Cert</label>
                 <select name="certification" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
+                        class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">All Ratings</option>
                     <option value="G" {% if selected_certification == 'G' %}selected{% endif %}>G (General)</option>
                     <option value="PG" {% if selected_certification == 'PG' %}selected{% endif %}>PG (Family)</option>
@@ -131,9 +131,9 @@
 
             <!-- Minimum Rating -->
             <div>
-                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Minimum Score</label>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Minimum Score</label>
                 <select name="rating" onchange="this.form.submit()" 
-                        class="w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
+                        class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="">Any Score</option>
                     <option value="8.0" {% if selected_rating == '8.0' %}selected{% endif %}>8.0+ Masterpiece</option>
                     <option value="7.0" {% if selected_rating == '7.0' %}selected{% endif %}>7.0+ High Quality</option>
@@ -143,15 +143,15 @@
 
             <!-- Sort -->
             <div>
-                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Sort Order</label>
-                <div id="discover-sort-pills" role="group" aria-label="Sort results" class="hidden xl:inline-flex w-full items-center justify-between gap-0.5 p-1 rounded-xl bg-gray-950 border border-white/[0.08]">
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Sort Order</label>
+                <div id="discover-sort-pills" role="group" aria-label="Sort results" class="hidden xl:inline-flex w-full items-center justify-between gap-0.5 p-1 rounded-xl bg-zinc-950 border border-white/[0.08]">
                     <button type="button" onclick="this.form.sort.value='popularity.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if not selected_sort or selected_sort == 'popularity.desc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">Pop</button>
                     <button type="button" onclick="this.form.sort.value='vote_average.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'vote_average.desc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">Top</button>
                     <button type="button" onclick="this.form.sort.value='primary_release_date.desc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'primary_release_date.desc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">New</button>
                     <button type="button" onclick="this.form.sort.value='primary_release_date.asc'; this.form.submit();" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition {% if selected_sort == 'primary_release_date.asc' %}bg-white text-zinc-950 font-semibold{% else %}text-zinc-400 hover:text-white hover:bg-white/5{% endif %}">Old</button>
                 </div>
                 <select name="sort" onchange="this.form.submit()" 
-                        class="xl:hidden w-full bg-gray-950 border border-gray-700/80 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
+                        class="xl:hidden w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/30">
                     <option value="popularity.desc" {% if selected_sort == 'popularity.desc' %}selected{% endif %}>Popularity</option>
                     <option value="vote_average.desc" {% if selected_sort == 'vote_average.desc' %}selected{% endif %}>Top Rated</option>
                     <option value="primary_release_date.desc" {% if selected_sort == 'primary_release_date.desc' %}selected{% endif %}>Release Date (Newest)</option>
@@ -164,7 +164,7 @@
     <!-- Active Filter Chips Summary -->
     {% if media_type == 'tv' or selected_mood or selected_genre or selected_language or selected_certification or selected_rating or selected_sort and selected_sort != 'popularity.desc' %}
     <div id="discover-active-chips" class="flex flex-wrap items-center gap-2 mb-6 px-4 py-3 rounded-2xl bg-zinc-900/75 border border-white/[0.08]">
-        <span class="text-[11px] font-mono uppercase tracking-wider text-gray-400 mr-1">Active Filters:</span>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Active Filters:</span>
         {% if media_type == 'tv' %}
         <a href="/discover/?type=movie{% if selected_mood %}&mood={{ selected_mood }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition">
@@ -201,7 +201,7 @@
         {% endif %}
         {% if selected_rating %}
         <a href="/discover/?type={{ media_type }}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
-           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-500/15 text-yellow-300 border border-yellow-500/35 hover:bg-yellow-500/25 transition">
+           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/[0.08] text-zinc-200 border border-white/[0.12] hover:bg-white/[0.08] transition">
             <span>Score: {{ selected_rating }}+</span><span class="font-bold">&times;</span>
         </a>
         {% endif %}
@@ -211,7 +211,7 @@
             <span>Sort: {% if selected_sort == 'vote_average.desc' %}Top Rated{% elif selected_sort == 'primary_release_date.desc' %}Release Date (Newest){% elif selected_sort == 'primary_release_date.asc' %}Release Date (Oldest){% else %}{{ selected_sort }}{% endif %}</span><span class="font-bold">&times;</span>
         </a>
         {% endif %}
-        <a href="/discover/" class="ml-auto text-xs font-semibold text-gray-400 hover:text-white transition">Clear all</a>
+        <a href="/discover/" class="ml-auto text-xs font-semibold text-zinc-400 hover:text-white transition">Clear all</a>
     </div>
     {% endif %}
 
@@ -229,10 +229,10 @@
 
     <!-- Pagination Controls -->
     {% if pagination.total_pages > 1 %}
-    <div class="flex items-center justify-center gap-2 pt-10 border-t border-gray-800/80 mt-12">
+    <div class="flex items-center justify-center gap-2 pt-10 border-t border-white/[0.08] mt-12">
         {% if pagination.has_prev %}
         <a href="?page={{ pagination.prev_page }}{% if media_type %}&type={{ media_type }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
-           class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-bold text-gray-300 hover:text-white border border-gray-800 transition">
+           class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white border border-white/[0.08] transition">
             &larr; Previous
         </a>
         {% endif %}
@@ -246,7 +246,7 @@
 
         {% if pagination.has_next %}
         <a href="?page={{ pagination.next_page }}{% if media_type %}&type={{ media_type }}{% endif %}{% if selected_genre %}&genre={{ selected_genre }}{% endif %}{% if selected_mood %}&mood={{ selected_mood }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if selected_certification %}&certification={{ selected_certification }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
-           class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-bold text-gray-300 hover:text-white border border-gray-800 transition">
+           class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white border border-white/[0.08] transition">
             Next &rarr;
         </a>
         {% endif %}

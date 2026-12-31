@@ -17,7 +17,7 @@
                    class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden p-1 border-2 {% if p.id == active_profile_id %}border-white scale-105{% else %}border-white/[0.08] hover:border-white/40{% endif %} group-hover:scale-105 transition-all duration-200 relative bg-zinc-900 flex items-center justify-center block">
                     <img src="{{ p.avatar }}" alt="{{ p.name }}" loading="lazy" decoding="async" class="w-full h-full rounded-xl object-cover">
                     {% if p.is_kids %}
-                    <span class="absolute bottom-1 right-1 bg-emerald-500 text-[9px] font-black text-white px-1.5 py-0.2 rounded shadow">KIDS</span>
+                    <span class="absolute bottom-1 right-1 bg-white/[0.08] text-[9px] font-black text-white px-1.5 py-0.2 rounded shadow">KIDS</span>
                     {% endif %}
                 </a>
                 
@@ -32,7 +32,7 @@
             </div>
 
             <div class="text-center">
-                <a href="/accounts/profiles/{{ p.id }}/switch/" class="text-sm font-bold text-gray-200 group-hover:text-white transition block">
+                <a href="/accounts/profiles/{{ p.id }}/switch/" class="text-sm font-bold text-zinc-200 group-hover:text-white transition block">
                     {{ p.name }}
                 </a>
                 {% if p.id == active_profile_id %}
@@ -42,7 +42,7 @@
             {% if profiles|length > 1 %}
             <form method="post" action="/accounts/profiles/{{ p.id }}/delete/" onsubmit="return confirm('Delete profile {{ p.name }}? All history and ratings for this profile will be permanently removed.');" class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                 {% csrf_token %}
-                <button type="submit" class="text-[10px] text-gray-500 hover:text-red-500 transition font-medium">Delete</button>
+                <button type="submit" class="text-[10px] text-zinc-500 hover:text-rose-300 transition font-medium">Delete</button>
             </form>
             {% endif %}
         </div>
@@ -56,25 +56,25 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
             </div>
-            <span class="text-sm font-bold text-gray-400 group-hover:text-white transition">Add Profile</span>
+            <span class="text-sm font-bold text-zinc-400 group-hover:text-white transition">Add Profile</span>
         </button>
     </div>
 
     {% if lan_access_url %}
     <!-- Wi-Fi / Local Network Access Link & QR Pairing -->
-    <div class="bg-gray-900/70 border border-gray-800 backdrop-blur-md rounded-2xl p-4 sm:p-5 max-w-lg w-full shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+    <div class="bg-white/[0.03] border border-white/[0.08] backdrop-blur-md rounded-2xl p-4 sm:p-5 max-w-lg w-full shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-zinc-300 shrink-0">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                 </svg>
             </div>
             <div>
                 <div class="flex items-center justify-center sm:justify-start gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-xs font-bold text-gray-200">Local Wi-Fi Access</span>
+                    <span class="w-2 h-2 rounded-full bg-white/[0.08] animate-pulse"></span>
+                    <span class="text-xs font-bold text-zinc-200">Local Wi-Fi Access</span>
                 </div>
-                <p class="text-[11px] text-gray-400 mt-0.5">Stream on TV, phone, or tablet on your network</p>
+                <p class="text-[11px] text-zinc-400 mt-0.5">Stream on TV, phone, or tablet on your network</p>
             </div>
         </div>
 
@@ -83,7 +83,7 @@
             <button type="button" 
                     onclick="openQrModal()" 
                     title="Scan QR Code to watch on phone/TV"
-                    class="bg-gray-800 hover:bg-gray-700 active:scale-95 text-gray-300 hover:text-white p-2 rounded-xl border border-gray-700 transition flex items-center justify-center shadow">
+                    class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-300 hover:text-white p-2 rounded-xl border border-white/[0.12] transition flex items-center justify-center shadow">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                 </svg>
@@ -91,9 +91,9 @@
 
             <!-- Copy Link Button -->
             <button onclick="copyToClipboard('{{ lan_access_url }}', 'Wi-Fi Link Copied: {{ lan_access_url }}');"
-                    class="bg-gray-800 hover:bg-gray-700 active:scale-95 text-gray-200 hover:text-white text-xs font-mono font-bold px-3 py-2 rounded-xl border border-gray-700 transition flex items-center gap-2 group">
+                    class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 hover:text-white text-xs font-mono font-bold px-3 py-2 rounded-xl border border-white/[0.12] transition flex items-center gap-2 group">
                 <span class="truncate max-w-[130px] sm:max-w-[170px]">{{ lan_access_url }}</span>
-                <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
                 </svg>
             </button>
@@ -104,39 +104,39 @@
 
 <!-- Modal: Add Profile -->
 <div id="add-profile-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-6">
+    <div class="bg-zinc-900 border border-white/[0.08] rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-6">
         <div class="flex items-center justify-between">
             <h3 class="text-xl font-black text-white">Add Profile</h3>
-            <button onclick="document.getElementById('add-profile-modal').classList.add('hidden')" class="text-gray-400 hover:text-white">
+            <button onclick="document.getElementById('add-profile-modal').classList.add('hidden')" class="text-zinc-400 hover:text-white">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
         <form method="post" action="/accounts/profiles/create/" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Profile Name</label>
-                <input type="text" name="name" required placeholder="e.g. Om or Family" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
+                <label class="block text-xs font-bold text-zinc-300 uppercase mb-1">Profile Name</label>
+                <input type="text" name="name" required placeholder="e.g. Om or Family" class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
             </div>
             
             <!-- Avatar Theme Color Selection -->
             <div>
-                <label class="block text-xs font-bold text-gray-300 uppercase mb-2">Avatar Theme</label>
+                <label class="block text-xs font-bold text-zinc-300 uppercase mb-2">Avatar Theme</label>
                 <div class="flex items-center gap-2.5">
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="e50914" checked class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-red-600 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.1] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="3b82f6" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-blue-500 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.08] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="10b981" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-emerald-500 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.08] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="8b5cf6" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-purple-500 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.08] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="f59e0b" class="hidden peer">
@@ -145,19 +145,19 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-950/80 border border-gray-800">
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-white/[0.08]">
                 <div class="flex flex-col">
-                    <label for="is_kids" class="text-xs font-bold text-gray-200 cursor-pointer">Kid's Profile</label>
-                    <span class="text-[10px] text-gray-400">Restricts to PG & family titles only</span>
+                    <label for="is_kids" class="text-xs font-bold text-zinc-200 cursor-pointer">Kid's Profile</label>
+                    <span class="text-[10px] text-zinc-400">Restricts to PG & family titles only</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" id="is_kids" name="is_kids" class="sr-only peer">
-                    <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner"></div>
+                    <div class="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-white/[0.08] shadow-inner"></div>
                 </label>
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="document.getElementById('add-profile-modal').classList.add('hidden')" class="px-5 py-2.5 text-xs font-bold text-gray-400 hover:text-white">Cancel</button>
-                <button type="submit" class="px-6 py-2.5 bg-brand-500 hover:bg-red-600 text-white rounded-full font-bold text-xs shadow-lg shadow-brand-500/25">Save Profile</button>
+                <button type="button" onclick="document.getElementById('add-profile-modal').classList.add('hidden')" class="px-5 py-2.5 text-xs font-bold text-zinc-400 hover:text-white">Cancel</button>
+                <button type="submit" class="px-6 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold rounded-full font-bold text-xs shadow-lg shadow-black/40">Save Profile</button>
             </div>
         </form>
     </div>
@@ -165,39 +165,39 @@
 
 <!-- Modal: Edit Profile -->
 <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-6">
+    <div class="bg-zinc-900 border border-white/[0.08] rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-6">
         <div class="flex items-center justify-between">
             <h3 class="text-xl font-black text-white">Edit Profile</h3>
-            <button onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="text-gray-400 hover:text-white">
+            <button onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="text-zinc-400 hover:text-white">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
         <form id="edit-profile-form" method="post" action="" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Profile Name</label>
-                <input type="text" id="edit-profile-name" name="name" required class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
+                <label class="block text-xs font-bold text-zinc-300 uppercase mb-1">Profile Name</label>
+                <input type="text" id="edit-profile-name" name="name" required class="w-full bg-zinc-950 border border-white/[0.12] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
             </div>
 
             <!-- Avatar Theme Color Selection -->
             <div>
-                <label class="block text-xs font-bold text-gray-300 uppercase mb-2">Avatar Theme</label>
+                <label class="block text-xs font-bold text-zinc-300 uppercase mb-2">Avatar Theme</label>
                 <div class="flex items-center gap-2.5">
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="e50914" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-red-600 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.1] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="3b82f6" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-blue-500 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.08] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="10b981" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-emerald-500 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.08] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="8b5cf6" class="hidden peer">
-                        <span class="w-7 h-7 rounded-full bg-purple-500 block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
+                        <span class="w-7 h-7 rounded-full bg-white/[0.08] block border-2 border-transparent peer-checked:border-white peer-checked:scale-110 shadow transition-all"></span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="avatar_color" value="f59e0b" class="hidden peer">
@@ -206,20 +206,20 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-950/80 border border-gray-800">
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-white/[0.08]">
                 <div class="flex flex-col">
-                    <label for="edit-profile-kids" class="text-xs font-bold text-gray-200 cursor-pointer">Kid's Profile</label>
-                    <span class="text-[10px] text-gray-400">Restricts to PG & family titles only</span>
+                    <label for="edit-profile-kids" class="text-xs font-bold text-zinc-200 cursor-pointer">Kid's Profile</label>
+                    <span class="text-[10px] text-zinc-400">Restricts to PG & family titles only</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" id="edit-profile-kids" name="is_kids" class="sr-only peer">
-                    <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner"></div>
+                    <div class="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-white/[0.08] shadow-inner"></div>
                 </label>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="px-5 py-2.5 text-xs font-bold text-gray-400 hover:text-white">Cancel</button>
-                <button type="submit" class="px-6 py-2.5 bg-brand-500 hover:bg-red-600 text-white rounded-full font-bold text-xs shadow-lg shadow-brand-500/25">Save Changes</button>
+                <button type="button" onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="px-5 py-2.5 text-xs font-bold text-zinc-400 hover:text-white">Cancel</button>
+                <button type="submit" class="px-6 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold rounded-full font-bold text-xs shadow-lg shadow-black/40">Save Changes</button>
             </div>
         </form>
     </div>

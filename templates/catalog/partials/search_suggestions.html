@@ -54,14 +54,14 @@
                             {% endif %}
                             {% if item.vote_average %}
                                 <span class="text-zinc-600">•</span>
-                                <span class="inline-flex items-center gap-0.5 text-amber-300 font-bold tabular-nums">
-                                    <svg class="w-2.5 h-2.5 fill-amber-400 text-amber-400 shrink-0" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <span class="inline-flex items-center gap-0.5 text-zinc-200 font-bold tabular-nums">
+                                    <svg class="w-2.5 h-2.5 fill-amber-400 text-zinc-200 shrink-0" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
                                     <span>{{ item.vote_average|floatformat:1 }}</span>
                                 </span>
                             {% endif %}
                             {% if item.age_rating %}
                                 <span class="text-zinc-600">•</span>
-                                <span class="text-[9px] px-1 py-0.2 bg-zinc-900/90 rounded border border-white/10 text-zinc-300 font-mono">{{ item.age_rating }}</span>
+                                <span class="text-[9px] px-1 py-0.2 bg-white/[0.04] rounded border border-white/10 text-zinc-300 font-mono">{{ item.age_rating }}</span>
                             {% endif %}
                         </div>
                     </div>
@@ -76,7 +76,7 @@
                         <span>Play</span>
                         <kbd class="text-[9px] bg-black/10 px-1 py-0.2 rounded font-sans">↵</kbd>
                     </span>
-                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-zinc-500 bg-zinc-900/80 px-1.5 py-0.5 rounded border border-white/[0.04]">
+                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-zinc-500 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/[0.04]">
                         Movie
                     </span>
                 </div>
@@ -140,14 +140,14 @@
                             {% endif %}
                             {% if item.vote_average %}
                                 <span class="text-zinc-600">•</span>
-                                <span class="inline-flex items-center gap-0.5 text-amber-300 font-bold tabular-nums">
-                                    <svg class="w-2.5 h-2.5 fill-amber-400 text-amber-400 shrink-0" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <span class="inline-flex items-center gap-0.5 text-zinc-200 font-bold tabular-nums">
+                                    <svg class="w-2.5 h-2.5 fill-amber-400 text-zinc-200 shrink-0" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
                                     <span>{{ item.vote_average|floatformat:1 }}</span>
                                 </span>
                             {% endif %}
                             {% if item.age_rating %}
                                 <span class="text-zinc-600">•</span>
-                                <span class="text-[9px] px-1 py-0.2 bg-zinc-900/90 rounded border border-white/10 text-zinc-300 font-mono">{{ item.age_rating }}</span>
+                                <span class="text-[9px] px-1 py-0.2 bg-white/[0.04] rounded border border-white/10 text-zinc-300 font-mono">{{ item.age_rating }}</span>
                             {% endif %}
                         </div>
                     </div>
@@ -232,7 +232,7 @@
         <div class="pt-3 pb-1">
             <a href="/search/?q={{ query }}" 
                onclick="if (window.saveRecentSearch) saveRecentSearch('{{ query|escapejs }}'); closeSpotlightModal();"
-               class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-900/60 hover:bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white border border-white/[0.08] hover:border-white/20 transition-all shadow-sm group">
+               class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/[0.03] hover:bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white border border-white/[0.08] hover:border-white/20 transition-all shadow-sm group">
                 <span>View all search results for "<span class="text-white">{{ query }}</span>"</span>
                 <svg class="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 group-hover:text-white transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>

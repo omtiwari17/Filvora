@@ -2,46 +2,46 @@
 {% load i18n static %}
 
 {% block content %}
-<div style="background: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%); border: 1px solid rgba(99,102,241,0.3); border-radius: 12px; padding: 20px; margin-bottom: 24px; color: #f3f4f6; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); pb: 12px;">
+<div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px; margin-bottom: 24px; color: #f4f4f5;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08);">
         <div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 1.25rem; font-weight: 800; color: #fff; letter-spacing: -0.02em;">Filvora Ops Hub & Developer Center</span>
-                <span style="font-size: 0.7rem; font-weight: 700; background: rgba(255,255,255,0.1); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 9999px;">{{ APP_VERSION_SHORT }} ARCHITECTURE</span>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span style="font-size: 1.2rem; font-weight: 700; color: #fff; letter-spacing: -0.02em;">Filvora Ops Hub</span>
+                <span style="font-size: 0.65rem; font-family: monospace; font-weight: 600; background: rgba(255,255,255,0.08); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12); padding: 2px 8px; border-radius: 9999px; letter-spacing: 0.06em;">{{ APP_VERSION_SHORT }} ARCHITECTURE</span>
             </div>
-            <p style="font-size: 0.8rem; color: #9ca3af; margin: 4px 0 0 0;">Interactive real-time telemetry, cache management, TMDB probe, and full streaming metrics.</p>
+            <p style="font-size: 0.8rem; color: #a1a1aa; margin: 5px 0 0 0;">Real-time telemetry, cache controls, TMDB probe, and streaming analytics.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <a href="/admin/dashboard/" style="display: inline-flex; align-items: center; gap: 6px; background: #e50914; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; box-shadow: 0 4px 12px rgba(229,9,20,0.4);">
-                Launch Custom Admin Dashboard &rarr;
+            <a href="/admin/dashboard/" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; color: #09090b; text-decoration: none; padding: 8px 18px; border-radius: 9999px; font-size: 0.82rem; font-weight: 600;">
+                Open Admin Dashboard &rarr;
             </a>
-            <a href="/" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.1); color: #e5e7eb; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
-                Return to Filvora App
+            <a href="/" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.06); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12); text-decoration: none; padding: 8px 16px; border-radius: 9999px; font-size: 0.82rem; font-weight: 500;">
+                Return to Filvora
             </a>
         </div>
     </div>
 
-    <!-- Quick Links Grid -->
+    <!-- Quick Status Cards -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 0.8rem;">
-        <div style="background: rgba(17,24,39,0.7); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
-            <div style="color: #9ca3af; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Direct Ops Hub</div>
-            <div style="font-size: 1.1rem; font-weight: 800; color: #a5b4fc; margin-top: 4px;">/admin/dashboard/</div>
-            <div style="color: #6b7280; font-size: 0.7rem; margin-top: 2px;">KPIs, Graphs & Controls</div>
+        <div style="background: rgba(9,9,11,0.7); border: 1px solid rgba(255,255,255,0.07); padding: 14px; border-radius: 12px;">
+            <div style="color: #71717a; font-size: 0.68rem; font-family: monospace; text-transform: uppercase; letter-spacing: 0.08em;">Direct Ops Hub</div>
+            <div style="font-size: 0.95rem; font-family: monospace; font-weight: 600; color: #f4f4f5; margin-top: 4px;">/admin/dashboard/</div>
+            <div style="color: #71717a; font-size: 0.72rem; margin-top: 2px;">KPIs, Logs &amp; Controls</div>
         </div>
-        <div style="background: rgba(17,24,39,0.7); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
-            <div style="color: #9ca3af; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Cache Engine</div>
-            <div style="font-size: 1.1rem; font-weight: 800; color: #fcd34d; margin-top: 4px;">FileBasedCache</div>
-            <div style="color: #6b7280; font-size: 0.7rem; margin-top: 2px;">1-Click Purge available</div>
+        <div style="background: rgba(9,9,11,0.7); border: 1px solid rgba(255,255,255,0.07); padding: 14px; border-radius: 12px;">
+            <div style="color: #71717a; font-size: 0.68rem; font-family: monospace; text-transform: uppercase; letter-spacing: 0.08em;">Cache Engine</div>
+            <div style="font-size: 0.95rem; font-family: monospace; font-weight: 600; color: #f4f4f5; margin-top: 4px;">FileBasedCache</div>
+            <div style="color: #71717a; font-size: 0.72rem; margin-top: 2px;">1-Click Purge available</div>
         </div>
-        <div style="background: rgba(17,24,39,0.7); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
-            <div style="color: #9ca3af; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Database Mode</div>
-            <div style="font-size: 1.1rem; font-weight: 800; color: #6ee7b7; margin-top: 4px;">SQLite WAL</div>
-            <div style="color: #6b7280; font-size: 0.7rem; margin-top: 2px;">Concurrent reads enabled</div>
+        <div style="background: rgba(9,9,11,0.7); border: 1px solid rgba(255,255,255,0.07); padding: 14px; border-radius: 12px;">
+            <div style="color: #71717a; font-size: 0.68rem; font-family: monospace; text-transform: uppercase; letter-spacing: 0.08em;">Database Mode</div>
+            <div style="font-size: 0.95rem; font-family: monospace; font-weight: 600; color: #f4f4f5; margin-top: 4px;">SQLite WAL</div>
+            <div style="color: #71717a; font-size: 0.72rem; margin-top: 2px;">Concurrent reads enabled</div>
         </div>
-        <div style="background: rgba(17,24,39,0.7); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
-            <div style="color: #9ca3af; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Phone Server Node</div>
-            <div style="font-size: 1.1rem; font-weight: 800; color: #93c5fd; margin-top: 4px;">192.168.1.50</div>
-            <div style="color: #6b7280; font-size: 0.7rem; margin-top: 2px;">Dedicated 24/7 Server</div>
+        <div style="background: rgba(9,9,11,0.7); border: 1px solid rgba(255,255,255,0.07); padding: 14px; border-radius: 12px;">
+            <div style="color: #71717a; font-size: 0.68rem; font-family: monospace; text-transform: uppercase; letter-spacing: 0.08em;">Phone Server Node</div>
+            <div style="font-size: 0.95rem; font-family: monospace; font-weight: 600; color: #f4f4f5; margin-top: 4px;">192.168.1.50</div>
+            <div style="color: #71717a; font-size: 0.72rem; margin-top: 2px;">Dedicated 24/7 Server</div>
         </div>
     </div>
 </div>

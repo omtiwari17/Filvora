@@ -3,19 +3,36 @@
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Filvora Admin{% endblock %}
 
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    body, #container { background: #09090b !important; color: #f4f4f5 !important; }
+    #header { background: #09090b !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; color: #f4f4f5 !important; }
+    #header a:link, #header a:visited { color: #e4e4e7 !important; }
+    #header a:hover { color: #ffffff !important; }
+    div.breadcrumbs { background: #111114 !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; color: #a1a1aa !important; }
+    .module, .module table { background: #111114 !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 12px; overflow: hidden; }
+    .module h2, .module caption, .inline-group h2 { background: rgba(255,255,255,0.04) !important; color: #f4f4f5 !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
+    .module td, .module th { border-color: rgba(255,255,255,0.06) !important; }
+    .module a:link, .module a:visited { color: #e4e4e7 !important; }
+    .module a:hover { color: #ffffff !important; }
+    #content-related .module { background: #111114 !important; }
+</style>
+{% endblock %}
+
 {% block branding %}
-<div id="site-name" class="flex items-center gap-3">
-    <a href="/admin/dashboard/" class="flex items-center gap-2" style="text-decoration: none; color: #fff; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em;">
-        <span style="color: #e50914;">FILVORA</span>
-        <span style="font-size: 0.75rem; background: rgba(229,9,20,0.2); color: #ff6b6b; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(229,9,20,0.3);">ADMIN</span>
+<div id="site-name" style="display:flex;align-items:center;gap:10px;">
+    <a href="/admin/dashboard/" style="text-decoration:none;color:#ffffff;font-weight:700;font-size:1rem;letter-spacing:0.2em;display:flex;align-items:center;gap:8px;">
+        <span>FILVORA</span>
+        <span style="font-size:0.65rem;font-family:monospace;background:rgba(255,255,255,0.08);color:#d4d4d8;padding:2px 8px;border-radius:9999px;border:1px solid rgba(255,255,255,0.12);letter-spacing:0.08em;">ADMIN</span>
     </a>
 </div>
 {% endblock %}
 
 {% block userlinks %}
-<a href="/admin/dashboard/" style="background: rgba(99,102,241,0.25); color: #a5b4fc; padding: 4px 10px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(99,102,241,0.4); margin-right: 8px; text-decoration: none;">
-    ⚡ Dev & Admin Dashboard
+<a href="/admin/dashboard/" style="background:#ffffff;color:#09090b;padding:5px 12px;border-radius:9999px;font-weight:600;margin-right:10px;text-decoration:none;font-size:0.78rem;">
+    Ops Dashboard
 </a>
-<a href="/" target="_blank" style="margin-right: 8px; text-decoration: none;">View Site</a> /
+<a href="/" target="_blank" style="margin-right:8px;text-decoration:none;">View Site</a> /
 {{ block.super }}
 {% endblock %}

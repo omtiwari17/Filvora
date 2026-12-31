@@ -28,10 +28,10 @@
                     </svg>
                     Spotlight Saga
                 </span>
-                <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
                     {{ hero_franchise.universe }}
                 </span>
-                <span class="text-[11px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
+                <span class="text-[11px] font-mono text-zinc-400 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
                     {{ hero_franchise.total_parts }} Movies ({{ hero_franchise.release_span }})
                 </span>
             </div>
@@ -52,10 +52,10 @@
                 <div class="flex items-center justify-between text-xs font-mono text-zinc-400 mb-1.5">
                     <span class="flex items-center gap-1.5">
                         {% if hero_franchise.is_all_watched %}
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
-                        <span class="text-emerald-400 font-semibold">Saga Completed</span>
+                        <span class="w-2 h-2 rounded-full bg-white/[0.08] shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+                        <span class="text-zinc-200 font-semibold">Saga Completed</span>
                         {% elif hero_franchise.watched_count > 0 %}
-                        <span class="w-2 h-2 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(229,9,20,0.8)]"></span>
+                        <span class="w-2 h-2 rounded-full bg-white/[0.12] shadow-[0_0_8px_rgba(229,9,20,0.8)]"></span>
                         <span class="text-zinc-200 font-semibold">{{ hero_franchise.watched_count }} of {{ hero_franchise.total_parts }} Watched</span>
                         {% else %}
                         <span class="w-2 h-2 rounded-full bg-zinc-600"></span>
@@ -65,7 +65,7 @@
                     <span class="tabular-nums font-semibold">{{ hero_franchise.completion_percent }}%</span>
                 </div>
                 <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden shadow-inner">
-                    <div class="h-full {% if hero_franchise.is_all_watched %}bg-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.8)]{% else %}bg-brand-500 shadow-[0_0_8px_rgba(229,9,20,0.8)]{% endif %} transition-all duration-500" 
+                    <div class="h-full {% if hero_franchise.is_all_watched %}bg-white/[0.08] shadow-[0_0_8px_rgba(52,211,153,0.8)]{% else %}bg-white/[0.12] shadow-[0_0_8px_rgba(229,9,20,0.8)]{% endif %} transition-all duration-500" 
                          style="width: {{ hero_franchise.completion_percent }}%;"></div>
                 </div>
             </div>
@@ -115,7 +115,7 @@
                     {{ franchises|length }} Sagas
                 </span>
                 {% if user.is_authenticated %}
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-emerald-400">
+                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-zinc-200">
                     {{ completed_sagas }} Completed
                 </span>
                 <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-amber-400">
@@ -151,7 +151,7 @@
                         {% endif %}
                         <select name="status" 
                                 onchange="this.form.submit()" 
-                                class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors cursor-pointer">
+                                class="bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors cursor-pointer">
                             {% for st in status_options %}
                             <option value="{{ st.id }}" {% if selected_status == st.id %}selected{% endif %}>{{ st.label }}</option>
                             {% endfor %}
@@ -169,7 +169,7 @@
                         {% endif %}
                         <select name="sort" 
                                 onchange="this.form.submit()" 
-                                class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors cursor-pointer">
+                                class="bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors cursor-pointer">
                             {% for so in sort_options %}
                             <option value="{{ so.id }}" {% if selected_sort == so.id %}selected{% endif %}>{{ so.label }}</option>
                             {% endfor %}
@@ -186,7 +186,7 @@
                            name="q" 
                            value="{{ search_query }}" 
                            placeholder="Filter sagas..." 
-                           class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors w-36 sm:w-44">
+                           class="bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors w-36 sm:w-44">
                     <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -273,7 +273,7 @@
                         <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400 mb-1">
                             <span>
                                 {% if f.is_all_watched %}
-                                <span class="text-emerald-400 font-semibold flex items-center gap-1">
+                                <span class="text-zinc-200 font-semibold flex items-center gap-1">
                                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
@@ -288,7 +288,7 @@
                             <span class="tabular-nums font-semibold">{{ f.completion_percent }}%</span>
                         </div>
                         <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
-                            <div class="h-full {% if f.is_all_watched %}bg-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.8)]{% else %}bg-brand-500 shadow-[0_0_8px_rgba(229,9,20,0.8)]{% endif %} transition-all duration-300"
+                            <div class="h-full {% if f.is_all_watched %}bg-white/[0.08] shadow-[0_0_8px_rgba(52,211,153,0.8)]{% else %}bg-white/[0.12] shadow-[0_0_8px_rgba(229,9,20,0.8)]{% endif %} transition-all duration-300"
                                  style="width: {{ f.completion_percent }}%;"></div>
                         </div>
                     </div>
@@ -321,7 +321,7 @@
     </section>
     {% else %}
     <!-- Empty State -->
-    <div class="text-center py-20 px-4 bg-zinc-900/40 rounded-3xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+    <div class="text-center py-20 px-4 bg-white/[0.02] rounded-3xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
         <svg class="w-12 h-12 text-zinc-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
         </svg>

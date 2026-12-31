@@ -44,10 +44,10 @@
 
     <!-- Pagination Controls -->
     {% if pagination.total_pages > 1 and pagination.page_numbers %}
-    <div class="flex items-center justify-center gap-2 pt-6 border-t border-gray-800/80 mb-12">
+    <div class="flex items-center justify-center gap-2 pt-6 border-t border-white/[0.08] mb-12">
         {% if pagination.has_prev %}
         <a href="?q={{ query }}&page={{ pagination.prev_page }}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}" 
-           class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-bold text-gray-300 hover:text-white border border-gray-800 transition">
+           class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white border border-white/[0.08] transition">
             &larr; Previous
         </a>
         {% endif %}
@@ -61,7 +61,7 @@
 
         {% if pagination.has_next %}
         <a href="?q={{ query }}&page={{ pagination.next_page }}{% if selected_rating %}&rating={{ selected_rating }}{% endif %}" 
-           class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-bold text-gray-300 hover:text-white border border-gray-800 transition">
+           class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white border border-white/[0.08] transition">
             Next &rarr;
         </a>
         {% endif %}

@@ -39,10 +39,10 @@
                             </svg>
                             Official Franchise Saga
                         </span>
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-300 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
                             {{ universe }}
                         </span>
-                        <span class="text-[11px] font-mono text-zinc-400 bg-zinc-900/90 border border-white/10 px-2.5 py-1 rounded-full">
+                        <span class="text-[11px] font-mono text-zinc-400 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
                             {{ parts|length }} Chapters • {{ release_span }}
                         </span>
                         <span class="text-[11px] font-mono text-zinc-100 bg-white/[0.06] border border-white/[0.1] px-2.5 py-1 rounded-full flex items-center gap-1 tabular-nums">
@@ -70,7 +70,7 @@
                 <!-- Saga Progress Capsule & Quick Back Link -->
                 <div class="flex flex-col lg:items-end gap-3 shrink-0">
                     <a href="/collections/" 
-                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white border border-white/10 transition-colors">
+                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white border border-white/10 transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
@@ -78,7 +78,7 @@
                     </a>
 
                     <!-- Segmented Narrative Timeline Ribbon -->
-                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 shadow-xl backdrop-blur-md min-w-[280px]">
+                    <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-4 shadow-xl backdrop-blur-md min-w-[280px]">
                         <div class="flex items-center justify-between text-xs font-mono text-zinc-300 mb-2">
                             <span>Saga Completion</span>
                             <span class="text-white font-semibold tabular-nums">{{ collection.watched_count }}/{{ collection.total_count }} ({{ collection.completion_percent }}%)</span>
@@ -100,7 +100,7 @@
 
         <!-- Spotlight Next Unseen Chapter Card (if available) -->
         {% if next_up_movie %}
-        <section class="rounded-3xl border border-white/[0.08] bg-zinc-900/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 relative overflow-hidden flex flex-col md:flex-row items-center gap-6">
+        <section class="rounded-3xl border border-white/[0.08] bg-white/[0.03] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 relative overflow-hidden flex flex-col md:flex-row items-center gap-6">
             <div class="w-24 sm:w-28 aspect-[2/3] rounded-xl overflow-hidden bg-zinc-950 border border-white/10 shrink-0 shadow-lg">
                 {% if next_up_movie.poster_path %}
                 <img src="https://image.tmdb.org/t/p/w342{{ next_up_movie.poster_path }}" alt="{{ next_up_movie.title }}" class="w-full h-full object-cover">

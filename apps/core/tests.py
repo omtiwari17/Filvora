@@ -155,6 +155,7 @@ class CoreViewsTestCase(TestCase):
         """Verifies cinematic offline empty state billboard renders when catalog is empty or offline."""
         from unittest.mock import patch
         with patch('apps.tmdb.client.TMDBClient.get_trending_movies', return_value=[]), \
+             patch('apps.tmdb.client.TMDBClient.get_trending_series', return_value=[]), \
              patch('apps.tmdb.client.TMDBClient.get_popular_movies', return_value=[]), \
              patch('apps.tmdb.client.TMDBClient.get_popular_series', return_value=[]), \
              patch('apps.tmdb.client.TMDBClient.get_top_rated_movies', return_value=[]), \
@@ -184,7 +185,7 @@ class CoreViewsTestCase(TestCase):
         response = self.client.get('/')
         html = response.content.decode('utf-8')
         # Critical inline CSS safeguards
-        self.assertIn('background-color: #030712', html)
+        self.assertIn('background-color: #09090b', html)
         self.assertIn('svg.w-4', html)
         self.assertIn('css/tailwind.css', html)
         self.assertIn('vendor/htmx.min.js', html)

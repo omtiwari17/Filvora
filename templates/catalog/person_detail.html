@@ -43,25 +43,25 @@
 
             <!-- Monospace Telemetry KPI Chips -->
             <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-white/[0.08] text-zinc-200 font-semibold">
+                <span class="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-200 font-semibold">
                     {{ all_credits_count }} Titles
                 </span>
                 {% if counts.directing > 0 %}
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-white/[0.08] text-zinc-200">
+                <span class="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-200">
                     {{ counts.directing }} Directing
                 </span>
                 {% endif %}
                 {% if counts.acting > 0 %}
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-white/[0.08] text-zinc-200">
+                <span class="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-200">
                     {{ counts.acting }} Acting
                 </span>
                 {% endif %}
                 {% if counts.production > 0 %}
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-white/[0.08] text-zinc-200">
+                <span class="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-200">
                     {{ counts.production }} Written/Produced
                 </span>
                 {% endif %}
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-white/[0.08] text-zinc-400">
+                <span class="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-400">
                     {{ counts.movies }} Movies • {{ counts.tv }} TV Shows
                 </span>
             </div>
@@ -218,7 +218,7 @@
         </div>
 
         <!-- Filter Controls Bar -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-zinc-900/50 p-3 sm:p-4 rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/[0.03] p-3 sm:p-4 rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
             
             <!-- Quick-Filter Role Chips -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -229,7 +229,7 @@
                    hx-target="#person-filmography-grid-container"
                    hx-swap="outerHTML"
                    hx-push-url="?role={{ ro.id }}&type={{ selected_type }}&sort={{ selected_sort }}{% if search_query %}&q={{ search_query }}{% endif %}"
-                   class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 ease-out border flex items-center gap-1.5 {% if selected_role == ro.id %}bg-white text-zinc-950 font-semibold border-white{% else %}bg-zinc-900/90 text-zinc-300 hover:text-white hover:bg-zinc-800 border-white/[0.08]{% endif %}">
+                   class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 ease-out border flex items-center gap-1.5 {% if selected_role == ro.id %}bg-white text-zinc-950 font-semibold border-white{% else %}bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-zinc-800 border-white/[0.08]{% endif %}">
                     <span>{{ ro.label }}</span>
                     <span class="text-[10px] font-mono opacity-75">({{ ro.count }})</span>
                 </a>
@@ -241,7 +241,7 @@
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
                 
                 <!-- Format Toggle Chips (All / Movies / TV) -->
-                <div class="inline-flex rounded-xl bg-zinc-900/90 p-0.5 border border-white/[0.08]">
+                <div class="inline-flex rounded-xl bg-white/[0.04] p-0.5 border border-white/[0.08]">
                     {% for to in type_options %}
                     <a href="?role={{ selected_role }}&type={{ to.id }}&sort={{ selected_sort }}{% if search_query %}&q={{ search_query }}{% endif %}"
                        hx-get="?role={{ selected_role }}&type={{ to.id }}&sort={{ selected_sort }}{% if search_query %}&q={{ search_query }}{% endif %}&partial=grid"
@@ -263,7 +263,7 @@
                     {% endif %}
                     <select name="sort"
                             onchange="this.form.submit()"
-                            class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors cursor-pointer">
+                            class="bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-zinc-300 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors cursor-pointer">
                         {% for so in sort_options %}
                         <option value="{{ so.id }}" {% if selected_sort == so.id %}selected{% endif %}>{{ so.label }}</option>
                         {% endfor %}
@@ -279,7 +279,7 @@
                            name="q"
                            value="{{ search_query }}"
                            placeholder="Search titles..."
-                           class="bg-zinc-900/90 border border-white/[0.08] hover:border-zinc-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors w-full sm:w-44">
+                           class="bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30 transition-colors w-full sm:w-44">
                     <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>

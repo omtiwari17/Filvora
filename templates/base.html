@@ -27,7 +27,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'icons/favicon-16x16.png' %}?v=2">
 
     <!-- Microsoft Windows Tiles & Edge -->
-    <meta name="msapplication-TileColor" content="#030712">
+    <meta name="msapplication-TileColor" content="#09090b">
     <meta name="msapplication-TileImage" content="{% static 'icons/mstile-150x150.png' %}">
     <meta name="msapplication-config" content="{% static 'icons/browserconfig.xml' %}">
 
@@ -55,7 +55,7 @@
             color-scheme: dark;
         }
         html, body {
-            background-color: #030712 !important; /* Tailwind gray-950 */
+            background-color: #09090b !important; /* Tailwind gray-950 */
             color: #f3f4f6 !important; /* Tailwind gray-100 */
             margin: 0;
             padding: 0;
@@ -126,7 +126,7 @@
     </script>
 
     <!-- Pre-compiled Tailwind CSS + Custom CSS (Zero-FOUC Render-Blocking Stylesheets) -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=5.8">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=5.9">
     <link rel="stylesheet" href="{% static 'css/main.css' %}?v=4.4">
 
     <!-- Google Fonts (Optional Web Font with Instant System Fallback) -->
@@ -171,8 +171,8 @@
     
     <!-- Ambient Offline & Network Recovery HUD Indicator -->
     <div id="network-status-indicator" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[100] transition-all duration-300 pointer-events-none">
-        <div id="network-status-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold shadow-2xl backdrop-blur-xl border flex items-center gap-2 bg-red-950/95 border-red-500/50 text-red-300">
-            <span id="network-status-dot" class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        <div id="network-status-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold shadow-2xl backdrop-blur-xl border flex items-center gap-2 bg-white/[0.05] border-white/[0.14] text-rose-300">
+            <span id="network-status-dot" class="w-2 h-2 rounded-full bg-white/[0.1] animate-ping"></span>
             <span id="network-status-text">You are offline - Running in local mode</span>
         </div>
     </div>
@@ -203,8 +203,8 @@
                     </p>
                     <div class="flex items-center gap-2 pt-1 text-[11px] font-mono text-zinc-400">
                         <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/[0.08] opacity-60"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-white/[0.08]"></span>
                         </span>
                         <span>Systems Operational</span>
                     </div>

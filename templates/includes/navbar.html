@@ -9,15 +9,15 @@
         
         <!-- Desktop Navigation Links (Clean airy text links, zero pill boxes) -->
         <div class="hidden md:flex items-center gap-4 lg:gap-6 text-[13px] font-medium min-w-0 flex-1 overflow-x-auto no-scrollbar">
-            <a href="/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if request.path == '/' %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Home</a>
-            <a href="/discover/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/discover/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Discover</a>
-            <a href="/movies/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/movies/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Movies</a>
-            <a href="/series/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/series/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Series</a>
-            <a href="/genres/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/genres/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Genres</a>
-            <a href="/collections/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/collections/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Collections</a>
+            <a href="/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if request.path == '/' %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Home</a>
+            <a href="/discover/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/discover/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Discover</a>
+            <a href="/movies/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/movies/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Movies</a>
+            <a href="/series/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/series/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Series</a>
+            <a href="/genres/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/genres/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Genres</a>
+            <a href="/collections/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/collections/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Collections</a>
             {% if user.is_authenticated %}
-            <a href="/recommendations/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/recommendations/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">Recommended</a>
-            <a href="/library/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/library/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-gray-300 hover:text-white hover:bg-white/5{% endif %}">My List</a>
+            <a href="/recommendations/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/recommendations/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">Recommended</a>
+            <a href="/library/" class="nav-link whitespace-nowrap px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full border transition-all duration-200 {% if '/library/' in request.path %}bg-white/10 text-white font-semibold border-white/15{% else %}border-transparent text-zinc-300 hover:text-white hover:bg-white/5{% endif %}">My List</a>
             {% endif %}
         </div>
     </div>
@@ -194,19 +194,19 @@
                                 <img src="{{ p.avatar }}" alt="{{ p.name }}" class="w-5 h-5 rounded-full object-cover shrink-0 ring-1 ring-white/40">
                                 <span class="truncate">{{ p.name }}</span>
                                 {% if p.is_kids %}
-                                <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">Kids</span>
+                                <span class="text-[9px] px-1 py-0.2 rounded bg-white/[0.08] text-zinc-200 border border-white/[0.12] font-mono">Kids</span>
                                 {% endif %}
                             </div>
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="Active"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/[0.08] shrink-0" title="Active"></span>
                         </div>
                         {% else %}
                         <a href="/accounts/profiles/{{ p.id }}/switch/?next={{ request.get_full_path|urlencode }}"
-                           class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 transition group/sw">
+                           class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition group/sw">
                             <div class="flex items-center gap-2 min-w-0">
                                 <img src="{{ p.avatar }}" alt="{{ p.name }}" class="w-5 h-5 rounded-full object-cover shrink-0 opacity-85 group-hover/sw:opacity-100">
                                 <span class="truncate">{{ p.name }}</span>
                                 {% if p.is_kids %}
-                                <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">Kids</span>
+                                <span class="text-[9px] px-1 py-0.2 rounded bg-white/[0.08] text-zinc-200 border border-white/[0.12] font-mono">Kids</span>
                                 {% endif %}
                             </div>
                             <span class="text-[10px] font-mono text-zinc-500 group-hover/sw:text-white transition shrink-0">Switch</span>
@@ -217,13 +217,13 @@
                     </div>
                 </div>
                 {% endif %}
-                <a href="/library/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
+                <a href="/library/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 rounded-xl transition">
                     <svg class="w-4 h-4 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                     </svg>
                     <span>My Watchlist</span>
                 </a>
-                <a href="/history/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
+                <a href="/history/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 rounded-xl transition">
                     <svg class="w-4 h-4 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -235,19 +235,19 @@
                     </svg>
                     <span>Recommended For You</span>
                 </a>
-                <a href="/accounts/profiles/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
+                <a href="/accounts/profiles/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 rounded-xl transition">
                     <svg class="w-4 h-4 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     <span>Manage Profiles</span>
                 </a>
-                <a href="/genres/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
+                <a href="/genres/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 rounded-xl transition">
                     <svg class="w-4 h-4 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
                     </svg>
                     <span>Explore Genres</span>
                 </a>
-                <a href="/collections/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-800/80 rounded-xl transition">
+                <a href="/collections/" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 rounded-xl transition">
                     <svg class="w-4 h-4 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
@@ -270,38 +270,38 @@
                     <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-200 font-semibold border border-white/[0.12]">Staff</span>
                 </a>
                 {% endif %}
-                <button type="button" onclick="openInstallModal()" class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 rounded-xl transition text-left group">
+                <button type="button" onclick="openInstallModal()" class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-zinc-200 hover:text-zinc-200 hover:bg-white/[0.08] rounded-xl transition text-left group">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-zinc-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
                         <span>Install Filvora App</span>
                     </div>
-                    <span class="text-[10px] font-semibold bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30">PWA</span>
+                    <span class="text-[10px] font-semibold bg-white/[0.08] text-zinc-200 px-1.5 py-0.5 rounded border border-white/[0.12]">PWA</span>
                 </button>
                 {% if lan_access_url %}
-                <button type="button" onclick="openQrModal()" class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 rounded-xl transition text-left group">
+                <button type="button" onclick="openQrModal()" class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-zinc-200 hover:text-zinc-200 hover:bg-white/[0.08] rounded-xl transition text-left group">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-zinc-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                         </svg>
                         <span>Scan QR Code</span>
                     </div>
-                    <span class="text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">Pair</span>
+                    <span class="text-[10px] font-semibold bg-white/[0.08] text-zinc-200 px-1.5 py-0.5 rounded border border-white/[0.12]">Pair</span>
                 </button>
-                <button type="button" onclick="copyToClipboard('{{ lan_access_url }}', 'Wi-Fi Link Copied: {{ lan_access_url }}');" class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 rounded-xl transition text-left group">
+                <button type="button" onclick="copyToClipboard('{{ lan_access_url }}', 'Wi-Fi Link Copied: {{ lan_access_url }}');" class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-zinc-300 hover:text-zinc-300 hover:bg-white/[0.08] rounded-xl transition text-left group">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-zinc-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                         </svg>
                         <span>Wi-Fi Link</span>
                     </div>
-                    <span class="text-[10px] font-mono bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded border border-blue-500/30">Copy</span>
+                    <span class="text-[10px] font-mono bg-white/[0.08] text-zinc-300 px-1.5 py-0.5 rounded border border-white/[0.12]">Copy</span>
                 </button>
                 {% endif %}
                     <form method="post" action="/accounts/logout/">
                         {% csrf_token %}
-                        <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition">
+                        <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-300 hover:text-rose-300 hover:bg-white/[0.1] rounded-xl transition">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                             </svg>
@@ -331,14 +331,14 @@
 
 <!-- Mobile, Tablet & Compact-Laptop Full-Width Search Overlay (Active on <1280px, hidden on xl+) -->
 <div id="mobile-search-overlay" 
-     class="hidden xl:hidden fixed top-0 left-0 right-0 z-[60] bg-gray-950/98 backdrop-blur-2xl px-3 py-2.5 sm:px-6 sm:py-3.5 border-b border-gray-800 shadow-2xl transition-all duration-200"
+     class="hidden xl:hidden fixed top-0 left-0 right-0 z-[60] bg-zinc-950/98 backdrop-blur-2xl px-3 py-2.5 sm:px-6 sm:py-3.5 border-b border-white/[0.08] shadow-2xl transition-all duration-200"
      style="padding-top: max(0.625rem, env(safe-area-inset-top, 0px));">
     <div class="flex items-center gap-2 max-w-2xl mx-auto">
         <!-- Back Button -->
         <button type="button" 
                 onclick="closeMobileSearch()" 
                 title="Back to Browse"
-                class="p-2 -ml-1 text-gray-400 hover:text-white rounded-full active:scale-90 transition shrink-0">
+                class="p-2 -ml-1 text-zinc-400 hover:text-white rounded-full active:scale-90 transition shrink-0">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
@@ -362,13 +362,13 @@
                    hx-swap="innerHTML"
                    hx-indicator="#mobile-search-loading-skeleton"
                    onfocus="document.getElementById('mobile-search-results-dropdown').classList.remove('hidden');"
-                   class="w-full bg-gray-900 border border-gray-700/90 focus:border-white/30 rounded-full pl-10 pr-9 py-2 text-base text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/25 shadow-inner">
+                   class="w-full bg-zinc-900 border border-white/[0.12] focus:border-white/30 rounded-full pl-10 pr-9 py-2 text-base text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/25 shadow-inner">
             
             <!-- Clear Button -->
             <button type="button" 
                     onclick="clearMobileSearch()" 
                     title="Clear search"
-                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white">
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>

@@ -319,7 +319,7 @@
                     {% endif %}
                 </div>
                 <div class="hidden sm:flex items-center gap-2 text-[11px] font-mono text-white/55 mt-0.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-white/[0.08]"></span>
                     <span>Server {{ current_server|upper }}</span>
                     <span class="text-white/25">&middot;</span>
                     <a href="/watch/diagnostics/" target="_blank" class="hover:text-white/90 transition">Diagnostics</a>
@@ -337,7 +337,7 @@
                         onclick="toggleOverlayServerMenu(event)" 
                         title="Switch Video Server (Alt + S)" 
                         class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-white/90 hover:text-white text-xs font-medium transition backdrop-blur-xl cursor-pointer">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-white/[0.08] shrink-0"></span>
                     <span class="sm:hidden font-mono uppercase text-[11px]">{% if current_server == 'vidlink' %}S1{% elif current_server == 'vidfast' %}S2{% elif current_server == 'autoembed' %}S3{% elif current_server == 'vidsrc' %}S4{% elif current_server == '2embed' %}S5{% elif current_server == 'nontongo' %}S6{% else %}{{ current_server|slice:":4"|upper }}{% endif %}</span>
                     <span class="hidden sm:inline font-mono text-[11px]">{{ current_server|upper }}</span>
                     <svg class="w-3 h-3 text-white/50 transition-transform duration-200" id="overlay-server-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -348,7 +348,7 @@
                 <div id="overlay-server-menu" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#09090b]/95 border border-white/[0.1] rounded-2xl shadow-2xl backdrop-blur-2xl p-1.5 space-y-1 z-[110]">
                     <div class="px-3 py-1.5 border-b border-white/[0.08] text-[10px] font-mono text-white/50 uppercase tracking-wider flex items-center justify-between">
                         <span>Video Server</span>
-                        <span class="text-[9px] text-emerald-400 font-semibold">Fast CDN</span>
+                        <span class="text-[9px] text-zinc-200 font-semibold">Fast CDN</span>
                     </div>
                     {% for p in providers %}
                     <a href="?server={{ p.id }}" 
@@ -367,10 +367,10 @@
                     {% endfor %}
                     <div class="pt-1.5 mt-1 border-t border-white/[0.08] px-2.5 py-1.5 flex items-center justify-between text-[11px] text-zinc-400">
                         <span class="flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/[0.08]"></span>
                             <span class="font-medium text-zinc-300">Auto-Failover</span>
                         </span>
-                        <button type="button" id="auto-failover-toggle-btn" onclick="toggleAutoFailoverSetting(event)" title="Toggle Automatic Server Switch on Failure" class="text-[10px] font-mono font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full transition cursor-pointer">
+                        <button type="button" id="auto-failover-toggle-btn" onclick="toggleAutoFailoverSetting(event)" title="Toggle Automatic Server Switch on Failure" class="text-[10px] font-mono font-semibold text-zinc-200 hover:text-zinc-200 bg-white/[0.08] border border-white/[0.12] px-2 py-0.5 rounded-full transition cursor-pointer">
                             ON
                         </button>
                     </div>
@@ -614,10 +614,10 @@
                     </div>
                     <div>
                         <h3 class="text-base font-black text-white tracking-tight">Bookmark Current Scene</h3>
-                        <p class="text-[11px] text-gray-400 truncate max-w-[220px] sm:max-w-xs">{{ title }}</p>
+                        <p class="text-[11px] text-zinc-400 truncate max-w-[220px] sm:max-w-xs">{{ title }}</p>
                     </div>
                 </div>
-                <button onclick="closeBookmarkModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-900 transition">
+                <button onclick="closeBookmarkModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-900 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -625,12 +625,12 @@
             </div>
 
             <!-- Current Timestamp Highlight -->
-            <div class="p-3.5 rounded-2xl bg-gray-900/90 border border-gray-800/90 flex items-center justify-between">
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Captured Timestamp</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Captured Timestamp</span>
                     <div id="bookmark-display-time" class="text-2xl font-bold text-white font-mono tabular-nums tracking-tight mt-0.5">00:00:00</div>
                 </div>
-                <button type="button" onclick="syncCurrentTimestamp()" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded-xl border border-gray-700 transition flex items-center gap-1.5 shadow-sm">
+                <button type="button" onclick="syncCurrentTimestamp()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold rounded-xl border border-white/[0.12] transition flex items-center gap-1.5 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
@@ -640,12 +640,12 @@
 
             <!-- Note Input -->
             <div>
-                <label class="block text-xs font-bold text-gray-300 uppercase mb-1.5">Scene Description / Note</label>
-                <input type="text" id="bookmark-note-input" maxlength="200" placeholder="e.g. Epic fight scene, favorite quote, plot twist..." class="w-full bg-gray-900 border border-gray-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none transition placeholder-gray-500">
+                <label class="block text-xs font-bold text-zinc-300 uppercase mb-1.5">Scene Description / Note</label>
+                <input type="text" id="bookmark-note-input" maxlength="200" placeholder="e.g. Epic fight scene, favorite quote, plot twist..." class="w-full bg-zinc-900 border border-white/[0.08] focus:border-white/[0.12] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none transition placeholder-zinc-500">
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-1">
-                <button type="button" onclick="closeBookmarkModal()" class="px-4 py-2 text-xs font-bold text-gray-400 hover:text-white transition">Cancel</button>
+                <button type="button" onclick="closeBookmarkModal()" class="px-4 py-2 text-xs font-bold text-zinc-400 hover:text-white transition">Cancel</button>
                 <button type="button" onclick="saveSceneBookmark()" id="save-bookmark-btn" class="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-full transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4 fill-zinc-950" viewBox="0 0 24 24">
                         <path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
@@ -655,28 +655,28 @@
             </div>
 
             <!-- Existing Saved Bookmarks for this title -->
-            <div class="border-t border-gray-800/80 pt-3">
+            <div class="border-t border-white/[0.08] pt-3">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Saved Scenes for this Title</span>
-                    <span class="text-[11px] text-gray-500 font-bold" id="modal-bookmark-count">{{ saved_bookmarks|length }} saved</span>
+                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Saved Scenes for this Title</span>
+                    <span class="text-[11px] text-zinc-500 font-bold" id="modal-bookmark-count">{{ saved_bookmarks|length }} saved</span>
                 </div>
                 <div id="modal-bookmarks-list" class="space-y-1.5 max-h-36 overflow-y-auto scrollbar-hide">
                     {% for bm in saved_bookmarks %}
-                    <div id="modal-bm-{{ bm.id }}" class="flex items-center justify-between p-2.5 rounded-xl bg-gray-900/60 border border-gray-800 hover:border-gray-700 transition">
+                    <div id="modal-bm-{{ bm.id }}" class="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.12] transition">
                         <button type="button" onclick="jumpToBookmark({{ bm.position_seconds }})" class="flex items-center gap-2 text-left flex-1 min-w-0">
-                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-400 font-mono text-[11px] font-bold shrink-0">
+                            <span class="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.12] text-amber-400 font-mono text-[11px] font-bold shrink-0">
                                 {{ bm.formatted_timestamp }}
                             </span>
-                            <span class="text-xs text-gray-300 truncate hover:text-white transition">{{ bm.note|default:"Saved Scene" }}</span>
+                            <span class="text-xs text-zinc-300 truncate hover:text-white transition">{{ bm.note|default:"Saved Scene" }}</span>
                         </button>
-                        <button type="button" onclick="deleteModalBookmark({{ bm.id }})" class="text-gray-500 hover:text-red-400 p-1 transition ml-2" title="Delete">
+                        <button type="button" onclick="deleteModalBookmark({{ bm.id }})" class="text-zinc-500 hover:text-rose-300 p-1 transition ml-2" title="Delete">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                             </svg>
                         </button>
                     </div>
                     {% empty %}
-                    <div id="no-modal-bookmarks" class="text-center py-4 text-xs text-gray-500">No scenes bookmarked yet. Hit Save above!</div>
+                    <div id="no-modal-bookmarks" class="text-center py-4 text-xs text-zinc-500">No scenes bookmarked yet. Hit Save above!</div>
                     {% endfor %}
                 </div>
             </div>
@@ -707,7 +707,7 @@
         <div class="flex-1" onclick="closeMobilePlayerSheet()"></div>
         
         <!-- Sheet Card with Safe Area Inset Support -->
-        <div class="bg-gray-950 border-t border-gray-800 rounded-t-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200"
+        <div class="bg-zinc-950 border-t border-white/[0.08] rounded-t-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200"
              style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));">
             
             <!-- Sheet Handle & Header -->
@@ -716,10 +716,10 @@
                     <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                     <div>
                         <h3 class="text-sm font-black text-white truncate max-w-[220px]">{{ title }}</h3>
-                        <p class="text-[11px] text-gray-400">Server {{ current_server|upper }} • {% if season and episode %}S{{ season }}E{{ episode }}{% else %}Movie{% endif %}</p>
+                        <p class="text-[11px] text-zinc-400">Server {{ current_server|upper }} • {% if season and episode %}S{{ season }}E{{ episode }}{% else %}Movie{% endif %}</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeMobilePlayerSheet()" class="p-1.5 rounded-full bg-gray-900 text-gray-400 hover:text-white transition">
+                <button type="button" onclick="closeMobilePlayerSheet()" class="p-1.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -743,7 +743,7 @@
                 <!-- Bookmark Scene -->
                 <button type="button" 
                         onclick="closeMobilePlayerSheet(); openBookmarkModal();" 
-                        class="flex flex-col items-center justify-center p-3 rounded-2xl bg-gray-900/90 border border-gray-800 hover:border-amber-500/50 text-white transition active:scale-95 text-center">
+                        class="flex flex-col items-center justify-center p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-white transition active:scale-95 text-center">
                     <svg class="w-5 h-5 text-amber-400 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -762,7 +762,7 @@
 
                 <button type="button" 
                         onclick="closeMobilePlayerSheet(); promptAuthModal('Scene Bookmarks', 'Sign in to bookmark exact timestamps and capture favorite cinema scenes.');" 
-                        class="flex flex-col items-center justify-center p-3 rounded-2xl bg-gray-900/90 border border-gray-800 hover:border-amber-500/50 text-white transition active:scale-95 text-center cursor-pointer">
+                        class="flex flex-col items-center justify-center p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-white transition active:scale-95 text-center cursor-pointer">
                     <svg class="w-5 h-5 text-amber-400 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -798,28 +798,28 @@
 
             <!-- Sleep Timer Selector -->
             <div class="space-y-1.5">
-                <label class="text-[10px] font-black uppercase text-gray-400 tracking-wider flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <label class="text-[10px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     <span>Sleep Timer</span>
                 </label>
                 <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
-                    <button type="button" onclick="setSleepTimer(0); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:bg-gray-800 text-gray-300 transition text-center">Off</button>
-                    <button type="button" onclick="setSleepTimer(15); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:bg-gray-800 text-cyan-400 transition text-center">15m</button>
-                    <button type="button" onclick="setSleepTimer(30); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:bg-gray-800 text-cyan-400 transition text-center">30m</button>
-                    <button type="button" onclick="setSleepTimer(45); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:bg-gray-800 text-cyan-400 transition text-center">45m</button>
-                    <button type="button" onclick="setSleepTimer(60); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:bg-gray-800 text-cyan-400 transition text-center">1 hour</button>
-                    <button type="button" onclick="setSleepTimer('end_of_episode'); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:bg-gray-800 text-amber-400 transition text-center">End</button>
+                    <button type="button" onclick="setSleepTimer(0); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] hover:bg-zinc-800 text-zinc-300 transition text-center">Off</button>
+                    <button type="button" onclick="setSleepTimer(15); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] hover:bg-zinc-800 text-zinc-300 transition text-center">15m</button>
+                    <button type="button" onclick="setSleepTimer(30); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] hover:bg-zinc-800 text-zinc-300 transition text-center">30m</button>
+                    <button type="button" onclick="setSleepTimer(45); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] hover:bg-zinc-800 text-zinc-300 transition text-center">45m</button>
+                    <button type="button" onclick="setSleepTimer(60); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] hover:bg-zinc-800 text-zinc-300 transition text-center">1 hour</button>
+                    <button type="button" onclick="setSleepTimer('end_of_episode'); closeMobilePlayerSheet();" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] hover:bg-zinc-800 text-amber-400 transition text-center">End</button>
                 </div>
             </div>
 
             <!-- Video Server Selector -->
             <div class="space-y-1.5">
-                <label class="text-[10px] font-black uppercase text-gray-400 tracking-wider flex items-center justify-between">
+                <label class="text-[10px] font-black uppercase text-zinc-400 tracking-wider flex items-center justify-between">
                     <span class="flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-white/[0.08] animate-pulse"></span>
                         <span>Server Failover (Auto)</span>
                     </span>
-                    <a href="/watch/diagnostics/" target="_blank" class="text-gray-500 hover:text-white text-[10px] lowercase underline">diagnostics</a>
+                    <a href="/watch/diagnostics/" target="_blank" class="text-zinc-500 hover:text-white text-[10px] lowercase underline">diagnostics</a>
                 </label>
                 <div class="space-y-1 max-h-48 overflow-y-auto">
                     {% for p in providers %}
@@ -827,7 +827,7 @@
                        onclick="event.preventDefault(); switchServer('{{ p.id }}');"
                        class="flex items-center justify-between px-3 py-2.5 text-xs font-semibold rounded-xl transition {% if p.id == current_server %}bg-white text-zinc-950 font-semibold{% else %}bg-white/[0.04] text-zinc-300 hover:text-white border border-white/[0.08]{% endif %}">
                         <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full {% if p.id == current_server %}bg-zinc-950{% else %}bg-emerald-400{% endif %}"></span>
+                            <span class="w-2 h-2 rounded-full {% if p.id == current_server %}bg-zinc-950{% else %}bg-white/[0.08]{% endif %}"></span>
                             <span>{{ p.name }}</span>
                         </div>
                         {% if p.id == current_server %}
@@ -839,7 +839,7 @@
             </div>
 
             <!-- Ambient Experience Toggle (Phase 3) -->
-            <div class="pt-2 border-t border-gray-800/80 flex items-center justify-between">
+            <div class="pt-2 border-t border-white/[0.08] flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-white/70"></span>
                     <span class="text-xs font-semibold text-zinc-300">Ambient Glow</span>
@@ -856,7 +856,7 @@
 
     <!-- Interactive Resume Prompt Banner (Shown when user has past progress) -->
     {% if resume_position > 5 and resume_formatted and not is_direct_jump %}
-    <div id="resume-prompt" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-black/95 border border-gray-700/90 rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-2xl max-w-md w-[92%] transition-all duration-300 flex flex-col items-center text-center">
+    <div id="resume-prompt" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-black/95 border border-white/[0.12] rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-2xl max-w-md w-[92%] transition-all duration-300 flex flex-col items-center text-center">
         <div class="flex items-center gap-2 mb-1.5 text-zinc-300 font-mono text-[11px] uppercase tracking-wider">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -874,7 +874,7 @@
                 <span>Resume ({{ resume_formatted }})</span>
             </button>
             <button onclick="startOverPlayback()" 
-                    class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold rounded-xl text-xs transition border border-gray-700 flex items-center gap-1.5">
+                    class="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-xl text-xs transition border border-white/[0.12] flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
@@ -1081,7 +1081,7 @@
         <!-- Floating Mini-Player Top Toolbar (Only visible in pip-floating-mode) -->
         <div id="pip-floating-toolbar" class="hidden absolute top-0 inset-x-0 p-2.5 z-40 bg-gradient-to-b from-black/90 via-black/50 to-transparent items-center justify-between pointer-events-auto opacity-0 hover:opacity-100 transition-opacity duration-200">
             <div class="flex items-center gap-1.5 text-[11px] font-bold text-white px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 shadow-lg">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full bg-white/[0.08] animate-pulse"></span>
                 <span class="truncate max-w-[150px] sm:max-w-[220px]">{{ title }}</span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -1090,7 +1090,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                     </svg>
                 </button>
-                <button type="button" onclick="togglePictureInPicture()" title="Close Mini-Player (Esc)" class="p-1.5 bg-black/80 hover:bg-gray-700 text-white rounded-lg transition backdrop-blur-md cursor-pointer border border-white/10 shadow-lg active:scale-95" aria-label="Close Mini-Player">
+                <button type="button" onclick="togglePictureInPicture()" title="Close Mini-Player (Esc)" class="p-1.5 bg-black/80 hover:bg-zinc-700 text-white rounded-lg transition backdrop-blur-md cursor-pointer border border-white/10 shadow-lg active:scale-95" aria-label="Close Mini-Player">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -1164,9 +1164,9 @@
     </div>
 
     <!-- Automatic Server Failover HUD (Appears when a server is unresponsive, stalled, or errors) -->
-    <div id="auto-switch-hud" class="hidden fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-[2147483647] max-w-sm sm:max-w-md w-[92%] bg-gray-950/98 border border-amber-500/50 rounded-2xl p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 transform select-none">
+    <div id="auto-switch-hud" class="hidden fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-[2147483647] max-w-sm sm:max-w-md w-[92%] bg-zinc-950/98 border border-white/[0.12] rounded-2xl p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 transform select-none">
         <div class="flex items-start gap-3">
-            <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+            <div class="p-2.5 rounded-xl bg-white/[0.08] border border-white/[0.12] text-amber-400 shrink-0">
                 <svg class="w-5 h-5 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
@@ -1176,9 +1176,9 @@
                     <h4 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                         <span id="auto-switch-status-label">Server Not Responding</span>
                     </h4>
-                    <span id="auto-switch-timer-badge" class="font-mono text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full shrink-0">3s</span>
+                    <span id="auto-switch-timer-badge" class="font-mono text-[11px] font-black bg-white/[0.08] text-amber-300 border border-white/[0.12] px-2 py-0.5 rounded-full shrink-0">3s</span>
                 </div>
-                <p class="text-xs text-gray-300 mt-1 leading-snug">
+                <p class="text-xs text-zinc-300 mt-1 leading-snug">
                     <span id="auto-switch-current-name" class="font-bold text-white">Server {{ current_server|upper }}</span> is unresponsive. Switching to <span id="auto-switch-target-name" class="font-bold text-white">{% if next_provider %}{{ next_provider.name }}{% else %}next server{% endif %}</span>...
                 </p>
                 <!-- Animated Progress Bar for 3-second countdown -->
@@ -1192,7 +1192,7 @@
                         </svg>
                         <span>Switch Now</span>
                     </button>
-                    <button id="auto-switch-cancel-btn" type="button" onclick="cancelAutoSwitch(false)" class="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white font-bold rounded-xl text-xs transition border border-gray-700/80 active:scale-95 cursor-pointer">
+                    <button id="auto-switch-cancel-btn" type="button" onclick="cancelAutoSwitch(false)" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white font-bold rounded-xl text-xs transition border border-white/[0.12] active:scale-95 cursor-pointer">
                         Cancel
                     </button>
                 </div>
@@ -1202,14 +1202,14 @@
 
     <!-- Fallback Recovery Dialog (Hidden by Default) -->
     <div id="fallback-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-gray-900 border border-gray-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
-            <div class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 mx-auto flex items-center justify-center mb-4">
+        <div class="bg-zinc-900 border border-white/[0.12] rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-white/[0.08] border border-white/[0.12] text-amber-400 mx-auto flex items-center justify-center mb-4">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
             </div>
             <h3 class="text-lg font-black text-white" id="fallback-modal-title">Playback Interrupted</h3>
-            <p class="text-xs text-gray-300 mt-2 leading-relaxed" id="fallback-modal-desc">
+            <p class="text-xs text-zinc-300 mt-2 leading-relaxed" id="fallback-modal-desc">
                 We encountered an issue loading from <strong>Server {{ current_server|upper }}</strong>. Would you like to switch to the next server?
             </p>
             <div class="flex items-center gap-3 mt-6" id="fallback-modal-actions">
@@ -1220,7 +1220,7 @@
                 </button>
                 {% endif %}
                 <button id="fallback-retry-btn" onclick="window.location.reload()" 
-                        class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold rounded-xl text-xs transition border border-gray-700">
+                        class="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-xl text-xs transition border border-white/[0.12]">
                     Retry
                 </button>
             </div>
@@ -1300,10 +1300,10 @@
             if (btn) {
                 if (isAutoFailoverEnabled) {
                     btn.innerText = 'ON';
-                    btn.className = 'text-[10px] font-mono font-black text-emerald-400 hover:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg transition cursor-pointer';
+                    btn.className = 'text-[10px] font-mono font-black text-zinc-200 hover:text-zinc-200 bg-white/[0.08] border border-white/[0.12] px-2 py-0.5 rounded-lg transition cursor-pointer';
                 } else {
                     btn.innerText = 'OFF';
-                    btn.className = 'text-[10px] font-mono font-black text-gray-400 hover:text-gray-300 bg-gray-800 border border-gray-700 px-2 py-0.5 rounded-lg transition cursor-pointer';
+                    btn.className = 'text-[10px] font-mono font-black text-zinc-400 hover:text-zinc-300 bg-zinc-800 border border-white/[0.12] px-2 py-0.5 rounded-lg transition cursor-pointer';
                 }
             }
         }
@@ -1571,9 +1571,9 @@
                 document.body.appendChild(container);
             }
             const toast = document.createElement('div');
-            toast.className = 'bg-gray-950/95 border border-gray-700/80 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center gap-2 transform transition-all duration-300 opacity-0 -translate-y-2';
+            toast.className = 'bg-zinc-950/95 border border-white/[0.12] text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center gap-2 transform transition-all duration-300 opacity-0 -translate-y-2';
             toast.innerHTML = `
-                <span class="w-2 h-2 rounded-full bg-brand-500 shrink-0"></span>
+                <span class="w-2 h-2 rounded-full bg-white/[0.12] shrink-0"></span>
                 <span class="truncate">${message}</span>
             `;
             container.appendChild(toast);
@@ -1944,15 +1944,15 @@
                     if (list) {
                         const item = document.createElement('div');
                         item.id = `modal-bm-${data.id}`;
-                        item.className = 'flex items-center justify-between p-2.5 rounded-xl bg-gray-900/60 border border-gray-800 hover:border-gray-700 transition';
+                        item.className = 'flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.12] transition';
                         item.innerHTML = `
                             <button type="button" onclick="jumpToBookmark(${data.seconds})" class="flex items-center gap-2 text-left flex-1 min-w-0 cursor-pointer">
-                                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-400 font-mono text-[11px] font-bold shrink-0">
+                                <span class="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.12] text-amber-400 font-mono text-[11px] font-bold shrink-0">
                                     ${data.timestamp}
                                 </span>
-                                <span class="text-xs text-gray-300 truncate hover:text-white transition">${data.note || "Saved Scene"}</span>
+                                <span class="text-xs text-zinc-300 truncate hover:text-white transition">${data.note || "Saved Scene"}</span>
                             </button>
-                            <button type="button" onclick="deleteModalBookmark(${data.id})" class="text-gray-500 hover:text-red-400 p-1 transition ml-2 cursor-pointer" title="Delete">
+                            <button type="button" onclick="deleteModalBookmark(${data.id})" class="text-zinc-500 hover:text-rose-300 p-1 transition ml-2 cursor-pointer" title="Delete">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                 </svg>
@@ -2173,7 +2173,7 @@
 
         function setDrawerSeasonTab(activeBtn) {
             document.querySelectorAll('.drawer-season-pill').forEach((btn) => {
-                btn.classList.remove('bg-white', 'border-white', 'text-zinc-950', 'bg-brand-500', 'border-brand-500', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                btn.classList.remove('bg-white', 'border-white', 'text-zinc-950', 'bg-white/[0.12]', 'border-white/[0.16]', 'text-white', 'shadow-md', 'shadow-black/40');
                 btn.classList.add('bg-white/[0.04]', 'border-white/[0.08]', 'text-zinc-400', 'hover:text-white', 'hover:bg-white/[0.08]');
             });
             if (activeBtn) {
@@ -2425,23 +2425,23 @@
                 }
 
                 container.classList.add('pip-floating-mode');
-                if (pipBtn) pipBtn.classList.add('bg-emerald-900/60', 'border-emerald-500/60', 'text-emerald-300');
+                if (pipBtn) pipBtn.classList.add('bg-white/[0.08]', 'border-white/[0.12]', 'text-zinc-200');
 
                 // Create backdrop placeholder in main window while PiP is active
                 let backdrop = document.getElementById('pip-active-backdrop');
                 if (!backdrop) {
                     backdrop = document.createElement('div');
                     backdrop.id = 'pip-active-backdrop';
-                    backdrop.className = 'fixed inset-0 z-10 flex flex-col items-center justify-center bg-gray-950/95 backdrop-blur-2xl text-center p-6 space-y-5 transition-opacity duration-300';
+                    backdrop.className = 'fixed inset-0 z-10 flex flex-col items-center justify-center bg-zinc-950/95 backdrop-blur-2xl text-center p-6 space-y-5 transition-opacity duration-300';
                     backdrop.innerHTML = `
-                        <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-2xl">
+                        <div class="w-16 h-16 rounded-2xl bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-zinc-200 shadow-2xl">
                             <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 13v-1m4 1v-3m4 3V8M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" />
                             </svg>
                         </div>
                         <div class="space-y-1.5 max-w-md">
                             <h3 class="text-xl font-black text-white">Picture-in-Picture Mini-Player Active</h3>
-                            <p class="text-xs text-gray-400 leading-relaxed">Video is playing continuously in your floating mini-player in the bottom-right corner.</p>
+                            <p class="text-xs text-zinc-400 leading-relaxed">Video is playing continuously in your floating mini-player in the bottom-right corner.</p>
                         </div>
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="togglePictureInPicture()" class="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-full transition-all flex items-center gap-2 cursor-pointer active:scale-95">
@@ -2450,7 +2450,7 @@
                                 </svg>
                                 <span>Restore Full Player (P)</span>
                             </button>
-                            <a href="{% if media_type == 'movie' %}/movies/{% else %}/series/{% endif %}" class="px-4 py-2.5 bg-gray-900 hover:bg-gray-800 text-gray-300 hover:text-white font-bold text-xs rounded-xl border border-gray-800 transition cursor-pointer">
+                            <a href="{% if media_type == 'movie' %}/movies/{% else %}/series/{% endif %}" class="px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white font-bold text-xs rounded-xl border border-white/[0.08] transition cursor-pointer">
                                 Browse Catalog
                             </a>
                         </div>
@@ -2460,7 +2460,7 @@
                 showToast('Mini-Player active (Press P or Esc to restore)', 2200);
             } else {
                 container.classList.remove('pip-floating-mode');
-                if (pipBtn) pipBtn.classList.remove('bg-emerald-900/60', 'border-emerald-500/60', 'text-emerald-300');
+                if (pipBtn) pipBtn.classList.remove('bg-white/[0.08]', 'border-white/[0.12]', 'text-zinc-200');
                 const backdrop = document.getElementById('pip-active-backdrop');
                 if (backdrop) backdrop.remove();
                 showToast('Restored full screen player', 1600);

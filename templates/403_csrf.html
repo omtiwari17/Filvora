@@ -7,13 +7,13 @@
 <div class="relative min-h-[80vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
     <!-- Cinematic Dark Ambient Background -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/90 to-gray-950/70"></div>
-        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/90 to-zinc-950/70"></div>
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-white/[0.12] rounded-full blur-3xl pointer-events-none"></div>
     </div>
     
     <div class="relative z-10 w-full max-w-lg p-8 sm:p-10 bg-[#0e0e11]/95 border border-white/[0.08] rounded-3xl shadow-2xl backdrop-blur-2xl text-center space-y-6">
         <!-- Shield Icon with Glow -->
-        <div class="mx-auto w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-inner">
+        <div class="mx-auto w-16 h-16 rounded-2xl bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-zinc-200 shadow-inner">
             <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
@@ -25,20 +25,20 @@
                 <span class="text-[10px] font-mono text-white/45 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.1]">Security</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Security Token Refreshed</h1>
-            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed max-w-md mx-auto">
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-md mx-auto">
                 Your browser's session token was desynchronized. A fresh security token has been issued to protect your account.
             </p>
         </div>
 
         <!-- Automatic Redirect Badge -->
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-900/80 border border-gray-800 rounded-full text-xs text-gray-400">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-white/[0.04] border border-white/[0.08] rounded-full text-xs text-zinc-400">
+            <span class="w-2 h-2 rounded-full bg-white/[0.08] animate-ping"></span>
             <span>Returning automatically in <strong id="csrf-countdown" class="text-white font-mono">3</strong>s...</span>
         </div>
 
         <!-- Progress bar -->
-        <div class="w-full bg-gray-900 rounded-full h-1 overflow-hidden border border-gray-800">
-            <div id="csrf-progress-bar" class="bg-gradient-to-r from-amber-500 to-brand-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+        <div class="w-full bg-zinc-900 rounded-full h-1 overflow-hidden border border-white/[0.08]">
+            <div id="csrf-progress-bar" class="bg-gradient-to-r from-white/[0.06] to-brand-500 h-full w-full transition-all duration-1000 ease-linear"></div>
         </div>
 
         <!-- Action CTAs -->
@@ -49,7 +49,7 @@
                 </svg>
                 <span>Continue & Try Again</span>
             </a>
-            <a href="/" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 text-gray-300 hover:text-white font-semibold px-5 py-3 rounded-xl transition-all duration-200 text-xs sm:text-sm">
+            <a href="/" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-white/[0.08] hover:border-white/[0.12] text-zinc-300 hover:text-white font-semibold px-5 py-3 rounded-xl transition-all duration-200 text-xs sm:text-sm">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
