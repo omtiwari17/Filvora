@@ -958,6 +958,56 @@ class AdminDashboardTestCase(TestCase):
         self.assertEqual(resp2.status_code, 200)
         self.assertNotIn('id="rate-watched-section"', resp2.content.decode('utf-8'))
 
+    def test_recommendation_franchise_diversity_and_disliked_seed_exclusion(self):
+        """Ensures Spider-Man clones are capped at 1 per rail and 1-2 star watched titles never become seeds."""
+        from apps.core.recommendations import RecommendationEngine
+        from apps.watch.models import WatchProgress, UserRating
+
+        engine = RecommendationEngine()
+
+        # Title root normalization
+        self.assertEqual(engine._extract_title_root('Spider-Man: Homecoming'), 'spider-man')
+        self.assertEqual(engine._extract_title_root('Spider-Man 2'), 'spider-man')
+        self.assertEqual(engine._extract_title_root('The Amazing Spider-Man 2'), 'spider-man')
+        self.assertEqual(engine._extract_title_root('Harry Potter and the Chamber of Secrets'), 'harry potter')
+
+        # Diverse selection caps franchise clones
+        pool = [
+            {'id': 1, 'title': 'Spider-Man: Far From Home', 'media_type': 'movie'},
+            {'id': 2, 'title': 'Spider-Man: No Way Home', 'media_type': 'movie'},
+            {'id': 3, 'title': 'The Amazing Spider-Man', 'media_type': 'movie'},
+            {'id': 4, 'title': 'Guardians of the Galaxy', 'media_type': 'movie'},
+            {'id': 5, 'title': 'Doctor Strange', 'media_type': 'movie'},
+            {'id': 6, 'title': 'Iron Man', 'media_type': 'movie'},
+            {'id': 7, 'title': 'Deadpool', 'media_type': 'movie'},
+        ]
+        selected = engine._select_diverse_recs(
+            pool,
+            exclude_keys=set(),
+            global_seen_ids=set(),
+            seed_id=999,
+            limit=5,
+            max_per_franchise=1,
+            allowed_seed_keys={'root_spider-man'},
+            max_seed_matches=1,
+        )
+        selected_titles = [i['title'] for i in selected]
+        spider_count = sum(1 for t in selected_titles if 'Spider-Man' in t)
+        self.assertEqual(spider_count, 1)
+        self.assertIn('Guardians of the Galaxy', selected_titles)
+        self.assertIn('Deadpool', selected_titles)
+
+        # Disliked watched title is excluded from watch-history seeds
+        user = User.objects.create_user(username='divuser', password='password123')
+        profile = user.profiles.first()
+        WatchProgress.objects.create(
+            user=user, profile=profile, tmdb_id=550, media_type='movie',
+            position_seconds=7000, duration_seconds=7200, completed=True,
+        )
+        UserRating.objects.create(user=user, profile=profile, tmdb_id=550, media_type='movie', score=1)
+        rails = engine.get_contextual_rails(user, profile=profile, max_rails=2)
+        self.assertFalse(any(r['tmdb_id'] == 550 for r in rails))
+
 
 
 
