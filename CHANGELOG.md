@@ -25,6 +25,14 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.3.0] - 2026-12-31
+
+### Changed
+- **Preserve individual ratings when rating a saga**: `rate_collection` now only fills **unrated** movies in the collection (keeping any existing `5★`/`3★` ratings untouched), displays the computed average score (e.g. `4.3/5 Avg`) when ratings are mixed, and syncs only newly rated cards live.
+- **Franchise-deduplicated genre affinity**: `RecommendationEngine.get_user_affinity_genres()` now deduplicates by franchise inside each signal bucket (progress, library, ratings) so an 8-film saga counts once toward your top genres instead of taking 8 of 10 slots.
+
+---
+
 ## [3.2.1] - 2026-12-31
 
 ### Fixed

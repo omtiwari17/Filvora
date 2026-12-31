@@ -633,6 +633,30 @@ class UserRatingTestCase(TestCase):
             rating = UserRating.objects.get(user=self.user, profile=profile, tmdb_id=mid, media_type='movie')
             self.assertEqual(rating.score, 5)
 
+    def test_rate_collection_preserves_existing_individual_ratings(self):
+        """Ensures batch rating a saga only rates unrated movies and displays mixed average score."""
+        from apps.accounts.models import UserProfile
+        self.client.force_login(self.user)
+        profile = UserProfile.objects.create(user=self.user, name="Mixed Critic")
+        session = self.client.session
+        session['active_profile_id'] = profile.id
+        session.save()
+
+        UserRating.objects.create(user=self.user, profile=profile, tmdb_id=438631, media_type='movie', score=5)
+        res = self.client.post(
+            '/progress/collection/rate/',
+            data=json.dumps({'collection_id': 726871, 'movie_ids': [438631, 693134], 'score': 3}),
+            content_type='application/json'
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body['rated_movie_ids'], [693134])
+        self.assertEqual(body['skipped_count'], 1)
+        self.assertTrue(body['is_mixed'])
+        self.assertEqual(body['avg_display'], '4.0')
+        self.assertEqual(UserRating.objects.get(user=self.user, profile=profile, tmdb_id=438631).score, 5)
+        self.assertEqual(UserRating.objects.get(user=self.user, profile=profile, tmdb_id=693134).score, 3)
+
     def test_remove_collection_rating_batch(self):
         """Test clearing batch ratings for all movies in a franchise collection."""
         from apps.accounts.models import UserProfile

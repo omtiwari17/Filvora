@@ -2093,16 +2093,31 @@ function submitRatingPromptToast(score) {
         body: JSON.stringify(body),
     })
         .then(res => res.ok ? res.json() : Promise.reject(res))
-        .then(() => {
+        .then((resData) => {
+            const ratedIds = (state.isSaga && resData && Array.isArray(resData.rated_movie_ids))
+                ? resData.rated_movie_ids
+                : (state.movieIds || []);
+            const skipped = (resData && resData.skipped_count) || 0;
+            const avgDisplay = (resData && resData.avg_display) || String(score);
+            const isMixed = !!(resData && resData.is_mixed);
+
             if (starsEl) starsEl.classList.add('hidden');
             if (confirmEl) {
-                confirmEl.textContent = state.isSaga
-                    ? `Rated saga ${score}/5 — Suggestions updated`
-                    : `Saved ${score}/5 — Suggestions updated`;
+                if (state.isSaga) {
+                    if (ratedIds.length === 0 && skipped > 0) {
+                        confirmEl.textContent = `Kept ${skipped} existing individual ratings`;
+                    } else if (skipped > 0) {
+                        confirmEl.textContent = `Rated ${ratedIds.length} unrated (kept ${skipped} existing)`;
+                    } else {
+                        confirmEl.textContent = `Rated saga ${score}/5 — Suggestions updated`;
+                    }
+                } else {
+                    confirmEl.textContent = `Saved ${score}/5 — Suggestions updated`;
+                }
                 confirmEl.classList.remove('hidden');
             }
-            if (state.isSaga && Array.isArray(state.movieIds)) {
-                state.movieIds.forEach(id => {
+            if (state.isSaga && Array.isArray(ratedIds)) {
+                ratedIds.forEach(id => {
                     document.querySelectorAll(`#card-rate-movie-${id}`).forEach(c => setCardRatingState(c, score));
                     const homeCard = document.querySelector(`.rate-watched-card[data-rate-card-key="movie:${id}"]`);
                     if (homeCard) removeRateWatchedCard(homeCard);
@@ -2111,7 +2126,8 @@ function submitRatingPromptToast(score) {
                 if (rateWrap) {
                     const triggerBtn = rateWrap.querySelector('button[onclick*="toggleCardRate"]');
                     if (triggerBtn) {
-                        triggerBtn.innerHTML = `<svg class="w-3.5 h-3.5 fill-amber-300/90 shrink-0" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span class="font-mono tabular-nums">${score}/5</span><span class="hidden sm:inline text-zinc-400">Saga Rated</span>`;
+                        const labelText = isMixed ? 'Avg' : 'Saga Rated';
+                        triggerBtn.innerHTML = `<svg class="w-3.5 h-3.5 fill-amber-300/90 shrink-0" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span class="font-mono tabular-nums">${avgDisplay}/5</span><span class="hidden sm:inline text-zinc-400">${labelText}</span>`;
                     }
                 }
             } else {

@@ -799,18 +799,38 @@ def rate_collection(request):
         if not movie_ids:
             return JsonResponse({'status': 'error', 'message': 'No movie IDs provided'}, status=400)
 
-        for mid in movie_ids:
-            UserRating.objects.update_or_create(
+        existing_ratings = dict(
+            UserRating.objects.filter(
+                user=request.user,
+                profile=profile,
+                tmdb_id__in=movie_ids,
+                media_type='movie',
+            ).values_list('tmdb_id', 'score')
+        )
+
+        # Preserve individual ratings: only apply batch score to unrated movies in the saga
+        unrated_ids = [mid for mid in movie_ids if mid not in existing_ratings]
+        skipped_count = len(movie_ids) - len(unrated_ids)
+
+        for mid in unrated_ids:
+            UserRating.objects.create(
                 user=request.user,
                 profile=profile,
                 tmdb_id=mid,
                 media_type='movie',
-                defaults={'score': score}
+                score=score,
             )
+            existing_ratings[mid] = score
 
         # Invalidate recommendation affinity cache immediately
         from django.core.cache import cache
         cache.delete(f"user_affinity_genres_{request.user.id}_{profile.id if profile else 'default'}")
+
+        all_scores = list(existing_ratings.values())
+        avg_float = round(sum(all_scores) / len(all_scores), 1) if all_scores else 0
+        avg_int = int(round(avg_float)) if all_scores else 0
+        is_mixed = len(set(all_scores)) > 1
+        avg_display = f"{avg_float:.1f}" if is_mixed else str(avg_int)
 
         if request.headers.get('HX-Request'):
             from django.template.loader import render_to_string
@@ -836,23 +856,38 @@ def rate_collection(request):
                     'is_all_watched': watched_count == total_count,
                     'completion_percent': percent,
                     'is_all_saved': saved_count == total_count,
-                    'collection_score': score,
+                    'collection_score': avg_int,
+                    'collection_avg_display': avg_display,
+                    'collection_is_mixed': is_mixed,
                     'movie_ids_str': ','.join(str(x) for x in movie_ids),
                 },
                 'movie_ids_str': ','.join(str(x) for x in movie_ids),
-                'collection_score': score,
+                'collection_score': avg_int,
             }, request=request)
             resp = HttpResponse(html)
             resp['HX-Trigger'] = json.dumps({
                 'sagaRatingChanged': {
                     'collection_id': collection_id,
                     'score': score,
-                    'movie_ids': movie_ids
+                    'avg_score': avg_int,
+                    'avg_display': avg_display,
+                    'is_mixed': is_mixed,
+                    'movie_ids': unrated_ids,
+                    'skipped_count': skipped_count,
                 }
             })
             return resp
 
-        return JsonResponse({'status': 'ok', 'score': score, 'total_rated': len(movie_ids)})
+        return JsonResponse({
+            'status': 'ok',
+            'score': score,
+            'avg_score': avg_int,
+            'avg_display': avg_display,
+            'is_mixed': is_mixed,
+            'rated_movie_ids': unrated_ids,
+            'total_rated': len(unrated_ids),
+            'skipped_count': skipped_count,
+        })
     except (ValueError, TypeError, KeyError) as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 

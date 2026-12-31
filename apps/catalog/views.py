@@ -293,7 +293,10 @@ def movie_detail(request, tmdb_id):
             is_all_watched = (watched_count == total_count and total_count > 0)
             is_all_saved = (len(saved_part_ids) == total_count and total_count > 0)
             collection_ratings = [user_ratings_dict[pid] for pid in part_ids if pid in user_ratings_dict]
-            avg_score = int(round(sum(collection_ratings) / len(collection_ratings))) if collection_ratings else 0
+            avg_float = round(sum(collection_ratings) / len(collection_ratings), 1) if collection_ratings else 0
+            avg_score = int(round(avg_float)) if collection_ratings else 0
+            is_mixed = len(set(collection_ratings)) > 1
+            avg_display = f"{avg_float:.1f}" if is_mixed else str(avg_score)
 
             collection['watched_count'] = watched_count
             collection['total_count'] = total_count
@@ -301,6 +304,8 @@ def movie_detail(request, tmdb_id):
             collection['is_all_saved'] = is_all_saved
             collection['completion_percent'] = int((watched_count / total_count) * 100) if total_count > 0 else 0
             collection['collection_score'] = avg_score
+            collection['collection_avg_display'] = avg_display
+            collection['collection_is_mixed'] = is_mixed
             collection['movie_ids_str'] = ','.join(str(pid) for pid in part_ids)
 
             for part in collection['parts']:
@@ -1429,7 +1434,10 @@ def collection_detail(request, collection_id):
     is_all_saved = (len(saved_part_ids) == total_count and total_count > 0)
 
     collection_ratings = [user_ratings_dict[pid] for pid in part_ids if pid in user_ratings_dict]
-    avg_score = int(round(sum(collection_ratings) / len(collection_ratings))) if collection_ratings else 0
+    avg_float = round(sum(collection_ratings) / len(collection_ratings), 1) if collection_ratings else 0
+    avg_score = int(round(avg_float)) if collection_ratings else 0
+    is_mixed = len(set(collection_ratings)) > 1
+    avg_display = f"{avg_float:.1f}" if is_mixed else str(avg_score)
 
     collection['watched_count'] = watched_count
     collection['total_count'] = total_count
@@ -1437,6 +1445,8 @@ def collection_detail(request, collection_id):
     collection['is_all_saved'] = is_all_saved
     collection['completion_percent'] = completion_percent
     collection['collection_score'] = avg_score
+    collection['collection_avg_display'] = avg_display
+    collection['collection_is_mixed'] = is_mixed
     collection['movie_ids_str'] = ','.join(str(pid) for pid in part_ids)
 
     # Next unwatched movie

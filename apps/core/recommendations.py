@@ -27,47 +27,58 @@ class RecommendationEngine:
         genre_counts = Counter()
         items_to_fetch = []
         
-        # 1. Signals from Watch Progress (up to 10 most recent)
+        # 1. Signals from Watch Progress (up to 25 recent, deduplicated per franchise to max 10)
         progress_qs = WatchProgress.objects.filter(user=user)
         if profile:
             progress_qs = progress_qs.filter(profile=profile)
-        for p in progress_qs.order_by('-updated_at')[:10]:
+        for p in progress_qs.order_by('-updated_at')[:25]:
             weight = 3 if p.completed else 1
-            items_to_fetch.append((p.media_type, p.tmdb_id, weight))
+            items_to_fetch.append(('progress', p.media_type, p.tmdb_id, weight))
 
-        # 2. Signals from Library (up to 10 most recent)
+        # 2. Signals from Library (up to 25 recent, deduplicated per franchise to max 10)
         library_qs = LibraryItem.objects.filter(user=user)
         if profile:
             library_qs = library_qs.filter(profile=profile)
-        for item in library_qs.order_by('-added_at')[:10]:
-            items_to_fetch.append((item.media_type, item.tmdb_id, 2))
+        for item in library_qs.order_by('-added_at')[:25]:
+            items_to_fetch.append(('library', item.media_type, item.tmdb_id, 2))
 
-        # 3. Signals from User Ratings (up to 10 most recent)
+        # 3. Signals from User Ratings (up to 25 recent, deduplicated per franchise to max 10)
         rating_qs = UserRating.objects.filter(user=user)
         if profile:
             rating_qs = rating_qs.filter(profile=profile)
-        for r in rating_qs.order_by('-updated_at')[:10]:
+        for r in rating_qs.order_by('-updated_at')[:25]:
             if r.score >= 4:
                 weight = 5
             elif r.score == 3:
                 weight = 2
             else:
                 weight = -2
-            items_to_fetch.append((r.media_type, r.tmdb_id, weight))
+            items_to_fetch.append(('rating', r.media_type, r.tmdb_id, weight))
 
         if not items_to_fetch:
             return []
 
         def _fetch_genres(entry):
-            mtype, tid, weight = entry
-            summary = self.client.get_content_summary(tid, mtype)
+            bucket, mtype, tid, weight = entry
+            summary = self.client.get_content_summary(tid, mtype) or {}
             genres = summary.get('genres', [])
-            return genres, weight
+            fkeys = self._get_item_franchise_keys(summary, mtype) if summary else {f"{mtype}_{tid}"}
+            return bucket, genres, weight, fkeys
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(items_to_fetch), 8)) as ex:
             results = list(ex.map(_fetch_genres, items_to_fetch))
 
-        for genres, weight in results:
+        # Deduplicate by franchise inside each signal bucket so an 8-film saga counts once
+        seen_by_bucket = {'progress': set(), 'library': set(), 'rating': set()}
+        counts_by_bucket = {'progress': 0, 'library': 0, 'rating': 0}
+
+        for bucket, genres, weight, fkeys in results:
+            if counts_by_bucket[bucket] >= 10:
+                continue
+            if fkeys & seen_by_bucket[bucket]:
+                continue
+            seen_by_bucket[bucket].update(fkeys)
+            counts_by_bucket[bucket] += 1
             for g in genres:
                 gid = g.get('id') if isinstance(g, dict) else g
                 if gid:
