@@ -111,10 +111,11 @@ update_filvora() {
     if [ -f .git/index.lock ] && ! pgrep -x git > /dev/null; then
         rm -f .git/index.lock
     fi
-    echo "==> 1. Pulling latest code from GitHub..."
+    echo "==> 1. Pulling latest 'main' code from GitHub..."
+    git checkout main 2>/dev/null || true
     PULL_SUCCESS=0
     for attempt in 1 2 3; do
-        GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --ff-only
+        GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --ff-only origin main
         if [ $? -eq 0 ]; then
             PULL_SUCCESS=1
             break
@@ -124,7 +125,7 @@ update_filvora() {
     done
     if [ $PULL_SUCCESS -eq 0 ]; then
         echo "⚠️ Pulling with fallback options..."
-        GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --no-edit
+        GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --no-edit origin main
     fi
     echo "==> 2. Applying Django database migrations..."
     python manage.py migrate
