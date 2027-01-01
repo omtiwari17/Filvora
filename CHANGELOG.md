@@ -25,6 +25,14 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.2] - 2027-01-01
+
+### Added
+- **1-Click Mark Saga Watched on `/collections/`** (`templates/catalog/collections_hub.html`): Added a compact eye/check toggle button right next to `Play Next` on every curated and live TMDB search card. Toggles released movies via `/progress/collection/mark-watched/`, updates the card progress bar, status label, `Play Next` visibility, and header counts live, shows a toast with skipped unreleased counts, and opens the saga rating prompt toast immediately.
+- Shows subtle `(N released)` hint next to total movie counts when a saga has upcoming unreleased entries (e.g. *The Avengers Saga*, *Spider-Verse*).
+
+---
+
 ## [3.7.1] - 2027-01-01
 
 ### Fixed

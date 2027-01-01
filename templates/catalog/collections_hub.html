@@ -170,10 +170,10 @@
                     {{ franchises|length }}{% if selected_category != 'all' or search_query or selected_status != 'all' %} / {{ total_sagas }}{% endif %} Sagas
                 </span>
                 {% if user.is_authenticated %}
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-zinc-200">
+                <span id="collections-completed-pill" data-count="{{ completed_sagas }}" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-zinc-200">
                     {{ completed_sagas }} Completed
                 </span>
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-amber-400">
+                <span id="collections-progress-pill" data-count="{{ in_progress_sagas }}" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.08] text-amber-400">
                     {{ in_progress_sagas }} In Progress
                 </span>
                 {% endif %}
@@ -266,7 +266,9 @@
     {% if franchises %}
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {% for f in franchises %}
-        <div class="bg-white/[0.04] hover:bg-white/[0.07] rounded-2xl overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
+        <div class="collection-hub-card bg-white/[0.04] hover:bg-white/[0.07] rounded-2xl overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
+             data-collection-card="{{ f.id }}"
+             data-prev-state="{% if f.is_all_watched %}completed{% elif f.watched_count > 0 %}in_progress{% else %}unwatched{% endif %}"
              onclick="window.location.href='/collections/{{ f.id }}/';">
 
             <!-- Backdrop Panoramic Header -->
@@ -332,14 +334,14 @@
                 <div class="space-y-2 pt-1 border-t border-white/[0.06]">
                     <!-- Metadata Info Row -->
                     <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400">
-                        <span>{{ f.total_parts }} Movies</span>
+                        <span>{{ f.total_parts }} Movie{{ f.total_parts|pluralize }}{% if f.upcoming_count %} <span class="text-zinc-500">({{ f.released_count }} released)</span>{% endif %}</span>
                         <span>{{ f.release_span }}</span>
                     </div>
 
                     <!-- Progress Ribbon -->
                     <div class="w-full">
                         <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400 mb-1">
-                            <span>
+                            <span data-saga-status-label>
                                 {% if f.is_all_watched %}
                                 <span class="text-zinc-200 font-semibold flex items-center gap-1">
                                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -348,39 +350,62 @@
                                     All Watched
                                 </span>
                                 {% elif f.watched_count > 0 %}
-                                <span class="text-zinc-200">{{ f.watched_count }}/{{ f.total_parts }} Watched</span>
+                                <span class="text-zinc-200">{{ f.watched_count }}/{{ f.released_count|default:f.total_parts }} Watched</span>
                                 {% else %}
                                 <span>Unwatched</span>
                                 {% endif %}
                             </span>
-                            <span class="tabular-nums font-semibold">{{ f.completion_percent }}%</span>
+                            <span data-saga-pct class="tabular-nums font-semibold">{{ f.completion_percent }}%</span>
                         </div>
                         <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
-                            <div class="h-full {% if f.is_all_watched %}bg-white{% else %}bg-white/80{% endif %} transition-all duration-300"
+                            <div data-saga-bar class="h-full {% if f.is_all_watched %}bg-white{% else %}bg-white/80{% endif %} transition-all duration-300"
                                  style="width: {{ f.completion_percent }}%;"></div>
                         </div>
                     </div>
 
                     <!-- Action Bar -->
-                    <div class="flex items-center justify-between pt-1">
-                        <span class="text-xs font-medium text-zinc-300 group-hover:text-white flex items-center gap-1 transition-colors">
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <span class="text-xs font-medium text-zinc-300 group-hover:text-white flex items-center gap-1 transition-colors shrink-0">
                             <span>View Saga</span>
                             <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
                         </span>
 
-                        {% if f.next_movie %}
-                        <a href="/watch/movie/{{ f.next_movie.id }}/" 
-                           onclick="event.stopPropagation();"
-                           title="Stream Next: {{ f.next_movie.title }}"
-                           class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition-colors">
-                            <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
-                                <path d="M8 5v14l11-7z"/>
-                            </svg>
-                            <span>Play Next</span>
-                        </a>
-                        {% endif %}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            {% if user.is_authenticated %}
+                            <button type="button"
+                                    onclick="toggleCollectionCardWatched(event, this, '{{ f.id }}', '{{ f.movie_ids_str }}', '{{ f.name|escapejs }}', false)"
+                                    title="{% if f.is_all_watched %}Unmark saga as watched{% elif f.upcoming_count %}Mark {{ f.released_count }} released movies watched{% else %}Mark entire saga watched{% endif %}"
+                                    aria-label="{% if f.is_all_watched %}Unmark {{ f.name }} as watched{% else %}Mark {{ f.name }} as watched{% endif %}"
+                                    data-watched="{% if f.is_all_watched %}1{% else %}0{% endif %}"
+                                    class="w-7 h-7 rounded-full border flex items-center justify-center transition active:scale-95 cursor-pointer {% if f.is_all_watched %}bg-white text-zinc-950 border-white hover:bg-zinc-200{% else %}bg-white/[0.06] hover:bg-white/[0.14] border-white/[0.1] text-zinc-300 hover:text-white{% endif %}">
+                                {% if f.is_all_watched %}
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                {% else %}
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                                {% endif %}
+                            </button>
+                            {% endif %}
+
+                            {% if f.next_movie %}
+                            <a href="/watch/movie/{{ f.next_movie.id }}/"
+                               data-saga-play-next
+                               onclick="event.stopPropagation();"
+                               title="Stream Next: {{ f.next_movie.title }}"
+                               class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition-colors">
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                <span>Play Next</span>
+                            </a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -422,7 +447,9 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {% for f in tmdb_search_results %}
-            <div class="bg-white/[0.04] hover:bg-white/[0.07] rounded-2xl overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
+            <div class="collection-hub-card bg-white/[0.04] hover:bg-white/[0.07] rounded-2xl overflow-hidden transition-all duration-200 group relative flex flex-col cursor-pointer"
+                 data-collection-card="{{ f.id }}"
+                 data-prev-state="{% if f.is_all_watched %}completed{% elif f.watched_count > 0 %}in_progress{% else %}unwatched{% endif %}"
                  onclick="window.location.href='/collections/{{ f.id }}/';">
                 <div class="aspect-video w-full relative overflow-hidden bg-zinc-950">
                     {% if f.backdrop_path %}
@@ -487,24 +514,46 @@
                             <span>{{ f.total_parts }} Movie{{ f.total_parts|pluralize }}</span>
                             <span>{{ f.release_span }}</span>
                         </div>
-                        <div class="flex items-center justify-between pt-1">
-                            <span class="text-xs font-medium text-zinc-300 group-hover:text-white flex items-center gap-1 transition-colors">
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-medium text-zinc-300 group-hover:text-white flex items-center gap-1 transition-colors shrink-0">
                                 <span>View Saga</span>
                                 <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                 </svg>
                             </span>
-                            {% if f.next_movie %}
-                            <a href="/watch/movie/{{ f.next_movie.id }}/"
-                               onclick="event.stopPropagation();"
-                               title="Stream Next: {{ f.next_movie.title }}"
-                               class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition-colors">
-                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z"/>
-                                </svg>
-                                <span>Play Next</span>
-                            </a>
-                            {% endif %}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                {% if user.is_authenticated %}
+                                <button type="button"
+                                        onclick="toggleCollectionCardWatched(event, this, '{{ f.id }}', '{{ f.movie_ids_str }}', '{{ f.name|escapejs }}', true)"
+                                        title="{% if f.is_all_watched %}Unmark saga as watched{% else %}Mark released movies watched{% endif %}"
+                                        aria-label="{% if f.is_all_watched %}Unmark {{ f.name }} as watched{% else %}Mark {{ f.name }} as watched{% endif %}"
+                                        data-watched="{% if f.is_all_watched %}1{% else %}0{% endif %}"
+                                        class="w-7 h-7 rounded-full border flex items-center justify-center transition active:scale-95 cursor-pointer {% if f.is_all_watched %}bg-white text-zinc-950 border-white hover:bg-zinc-200{% else %}bg-white/[0.06] hover:bg-white/[0.14] border-white/[0.1] text-zinc-300 hover:text-white{% endif %}">
+                                    {% if f.is_all_watched %}
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    {% endif %}
+                                </button>
+                                {% endif %}
+                                {% if f.next_movie %}
+                                <a href="/watch/movie/{{ f.next_movie.id }}/"
+                                   data-saga-play-next
+                                   onclick="event.stopPropagation();"
+                                   title="Stream Next: {{ f.next_movie.title }}"
+                                   class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition-colors">
+                                    <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                    <span>Play Next</span>
+                                </a>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -515,4 +564,119 @@
     {% endif %}
 
 </div>
+
+<script>
+const _SAGA_EYE_SVG = '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+const _SAGA_CHECK_SVG = '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+const _SAGA_STATUS_DONE = '<span class="text-zinc-200 font-semibold flex items-center gap-1"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>All Watched</span>';
+
+function _collectionsCsrfToken() {
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+function toggleCollectionCardWatched(event, btn, collectionId, movieIdsStr, sagaName, isLiveSearch) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!btn || btn.dataset.busy === '1') return;
+    btn.dataset.busy = '1';
+    btn.style.opacity = '0.5';
+
+    const card = btn.closest('.collection-hub-card');
+    const movieIds = (movieIdsStr || '').split(',').map(x => parseInt(x.trim(), 10)).filter(Boolean);
+
+    fetch('/progress/collection/mark-watched/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': _collectionsCsrfToken(),
+        },
+        body: JSON.stringify({
+            collection_id: parseInt(collectionId, 10),
+            movie_ids: movieIds,
+        }),
+    })
+    .then(res => res.ok ? res.json() : Promise.reject(res))
+    .then(data => {
+        const isWatched = !!data.is_all_watched;
+        const skipped = parseInt(data.skipped_unreleased || 0, 10);
+
+        // Update button look & state
+        btn.dataset.watched = isWatched ? '1' : '0';
+        btn.innerHTML = isWatched ? _SAGA_CHECK_SVG : _SAGA_EYE_SVG;
+        btn.title = isWatched ? 'Unmark saga as watched' : 'Mark released movies watched';
+        btn.setAttribute('aria-label', isWatched ? `Unmark ${sagaName} as watched` : `Mark ${sagaName} as watched`);
+        btn.className = 'w-7 h-7 rounded-full border flex items-center justify-center transition active:scale-95 cursor-pointer ' + (
+            isWatched
+                ? 'bg-white text-zinc-950 border-white hover:bg-zinc-200'
+                : 'bg-white/[0.06] hover:bg-white/[0.14] border-white/[0.1] text-zinc-300 hover:text-white'
+        );
+
+        if (card) {
+            const label = card.querySelector('[data-saga-status-label]');
+            const pct = card.querySelector('[data-saga-pct]');
+            const bar = card.querySelector('[data-saga-bar]');
+            const playBtn = card.querySelector('[data-saga-play-next]');
+
+            if (label) label.innerHTML = isWatched ? _SAGA_STATUS_DONE : '<span>Unwatched</span>';
+            if (pct) pct.textContent = isWatched ? '100%' : '0%';
+            if (bar) {
+                bar.style.width = isWatched ? '100%' : '0%';
+                bar.className = `h-full ${isWatched ? 'bg-white' : 'bg-white/80'} transition-all duration-300`;
+            }
+            if (playBtn) playBtn.classList.toggle('hidden', isWatched);
+
+            // Live-update header Completed / In Progress counts for curated cards
+            if (!isLiveSearch) {
+                const prev = card.dataset.prevState || 'unwatched';
+                const next = isWatched ? 'completed' : 'unwatched';
+                const compEl = document.getElementById('collections-completed-pill');
+                const progEl = document.getElementById('collections-progress-pill');
+                if (compEl && prev !== next) {
+                    let c = parseInt(compEl.dataset.count || '0', 10);
+                    if (next === 'completed') c += 1;
+                    else if (prev === 'completed') c = Math.max(0, c - 1);
+                    compEl.dataset.count = String(c);
+                    compEl.textContent = `${c} Completed`;
+                }
+                if (progEl && prev === 'in_progress') {
+                    const p = Math.max(0, parseInt(progEl.dataset.count || '0', 10) - 1);
+                    progEl.dataset.count = String(p);
+                    progEl.textContent = `${p} In Progress`;
+                }
+                card.dataset.prevState = next;
+            }
+        }
+
+        if (typeof showToast === 'function') {
+            if (isWatched && skipped > 0) {
+                showToast(`Marked ${sagaName} watched (skipped ${skipped} unreleased)`, 'success');
+            } else if (isWatched) {
+                showToast(`Marked ${sagaName} watched`, 'success');
+            } else {
+                showToast(`Unmarked ${sagaName}`, 'info');
+            }
+        }
+
+        if (isWatched && typeof showRatingPromptToast === 'function') {
+            showRatingPromptToast({
+                isSaga: true,
+                collectionId: parseInt(collectionId, 10),
+                movieIds: movieIds,
+                title: sagaName,
+                label: 'Saga marked as watched',
+            });
+        }
+    })
+    .catch(() => {
+        if (typeof showToast === 'function') {
+            showToast('Could not update saga status. Please try again.', 'error');
+        }
+    })
+    .finally(() => {
+        btn.dataset.busy = '0';
+        btn.style.opacity = '';
+    });
+}
+</script>
 {% endblock %}
