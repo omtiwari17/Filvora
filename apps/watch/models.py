@@ -8,11 +8,16 @@ class WatchProgress(models.Model):
         ('movie', 'Movie'),
         ('tv', 'TV Series'),
     ]
+    SOURCE_CHOICES = [
+        ('streamed', 'Streamed on Filvora'),
+        ('manual', 'Marked Watched'),
+    ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='watch_progress')
     profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='watch_progress', null=True, blank=True)
     tmdb_id = models.IntegerField()
     media_type = models.CharField(max_length=10, choices=MEDIA_TYPE_CHOICES, default='movie')
+    source = models.CharField(max_length=12, choices=SOURCE_CHOICES, default='streamed')
     season = models.IntegerField(null=True, blank=True)
     episode = models.IntegerField(null=True, blank=True)
     position_seconds = models.FloatField(default=0.0)

@@ -1097,6 +1097,58 @@ class UserRatingTestCase(TestCase):
         self.assertTrue(TMDBClient.is_release_date_released('1999', today=today))
         self.assertFalse(TMDBClient.is_release_date_released('2027', today=today))
 
+    def test_watch_source_separation_and_scoped_clear(self):
+        """Verifies streamed vs manual source tracking, upgrade on play, /history/ tabs, and scoped clear."""
+        from apps.accounts.models import UserProfile
+
+        self.client.force_login(self.user)
+        profile = UserProfile.objects.create(user=self.user, name="Source Tester")
+        session = self.client.session
+        session['active_profile_id'] = profile.id
+        session.save()
+
+        # 1. Manual mark watched -> source='manual'
+        res_m = self.client.post('/progress/mark-watched/', data={'tmdb_id': 603, 'media_type': 'movie'})
+        self.assertEqual(res_m.status_code, 200)
+        p_manual = WatchProgress.objects.get(user=self.user, profile=profile, tmdb_id=603)
+        self.assertEqual(p_manual.source, 'manual')
+
+        # 2. Actual player stream save -> source='streamed'
+        res_s = self.client.post(
+            '/progress/save/',
+            data=json.dumps({'tmdb_id': 550, 'media_type': 'movie', 'position': 1800, 'duration': 7200}),
+            content_type='application/json'
+        )
+        self.assertEqual(res_s.status_code, 200)
+        p_streamed = WatchProgress.objects.get(user=self.user, profile=profile, tmdb_id=550)
+        self.assertEqual(p_streamed.source, 'streamed')
+
+        # 3. /history/ separates counts and fixes white play icon
+        res_h = self.client.get('/history/')
+        self.assertEqual(res_h.status_code, 200)
+        self.assertEqual(res_h.context['total_items'], 1)
+        self.assertEqual(res_h.context['total_marked'], 1)
+        html = res_h.content.decode('utf-8')
+        self.assertIn('Marked Watched (1)', html)
+        self.assertIn('fill-zinc-950', html)
+        self.assertNotIn('fill-white translate-x-0.5', html)
+
+        # 4. Streaming a previously marked movie upgrades it to 'streamed'
+        res_u = self.client.post(
+            '/progress/save/',
+            data=json.dumps({'tmdb_id': 603, 'media_type': 'movie', 'position': 900, 'duration': 8100}),
+            content_type='application/json'
+        )
+        self.assertEqual(res_u.status_code, 200)
+        p_manual.refresh_from_db()
+        self.assertEqual(p_manual.source, 'streamed')
+
+        # 5. Re-add a manual item, then verify Clear Streamed keeps manual rows
+        self.client.post('/progress/mark-watched/', data={'tmdb_id': 155, 'media_type': 'movie'})
+        self.client.post('/history/clear/', data={'scope': 'streamed'})
+        self.assertFalse(WatchProgress.objects.filter(user=self.user, profile=profile, source='streamed').exists())
+        self.assertTrue(WatchProgress.objects.filter(user=self.user, profile=profile, tmdb_id=155, source='manual').exists())
+
 
 
 

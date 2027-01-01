@@ -67,6 +67,7 @@ def save_progress(request):
             'position_seconds': position_seconds,
             'duration_seconds': duration_seconds,
             'completed': completed,
+            'source': 'streamed',
         }
         if completed:
             defaults['completed_at'] = timezone.now()
@@ -241,7 +242,13 @@ def history_view(request):
     yesterday = today - timedelta(days=1)
     seven_days_ago = today - timedelta(days=7)
 
-    grouped_history = {
+    grouped_streamed = {
+        'Today': [],
+        'Yesterday': [],
+        'This Week': [],
+        'Earlier': []
+    }
+    grouped_marked = {
         'Today': [],
         'Yesterday': [],
         'This Week': [],
@@ -253,6 +260,9 @@ def history_view(request):
     rated_items_records = list(UserRating.objects.filter(user=request.user, profile=profile).order_by('-updated_at'))
     for r in rated_items_records:
         user_ratings[(r.tmdb_id, r.media_type)] = r.score
+
+    streamed_count = 0
+    marked_count = 0
 
     for p in items:
         item_date = p.updated_at.date()
@@ -266,7 +276,7 @@ def history_view(request):
             s_num = p.season or 1
             ep_num = p.episode or 1
             data['display_title'] = data.get('name', f"Series {p.tmdb_id}")
-            data['sub_label'] = f"S{s_num:02d}E{ep_num:02d}"
+            data['sub_label'] = "Series" if not p.season else f"S{s_num:02d}E{ep_num:02d}"
             data['watch_url'] = f"/watch/tv/{p.tmdb_id}/{s_num}/{ep_num}/"
 
         data['id'] = p.tmdb_id
@@ -274,6 +284,7 @@ def history_view(request):
         data['season'] = p.season
         data['episode'] = p.episode
         data['media_type'] = p.media_type
+        data['source'] = p.source
         data['position_formatted'] = format_time_str(p.position_seconds)
         data['duration_formatted'] = format_time_str(p.duration_seconds)
         data['progress_percentage'] = p.progress_percentage
@@ -286,14 +297,20 @@ def history_view(request):
         data['updated_at'] = p.updated_at
         data['rating_score'] = user_ratings.get((p.tmdb_id, p.media_type), 0)
 
-        if item_date == today:
-            grouped_history['Today'].append(data)
-        elif item_date == yesterday:
-            grouped_history['Yesterday'].append(data)
-        elif item_date >= seven_days_ago:
-            grouped_history['This Week'].append(data)
+        target_map = grouped_marked if p.source == 'manual' else grouped_streamed
+        if p.source == 'manual':
+            marked_count += 1
         else:
-            grouped_history['Earlier'].append(data)
+            streamed_count += 1
+
+        if item_date == today:
+            target_map['Today'].append(data)
+        elif item_date == yesterday:
+            target_map['Yesterday'].append(data)
+        elif item_date >= seven_days_ago:
+            target_map['This Week'].append(data)
+        else:
+            target_map['Earlier'].append(data)
 
     # Build standalone Rated Titles list (including unstreamed titles that were rated)
     rated_titles = []
@@ -318,11 +335,14 @@ def history_view(request):
         rated_titles.append(r_data)
 
     # Filter out empty date groups
-    active_groups = {k: v for k, v in grouped_history.items() if v}
+    active_streamed = {k: v for k, v in grouped_streamed.items() if v}
+    active_marked = {k: v for k, v in grouped_marked.items() if v}
 
     return render(request, 'watch/history.html', {
-        'grouped_history': active_groups,
-        'total_items': len(items),
+        'grouped_history': active_streamed,
+        'grouped_marked': active_marked,
+        'total_items': streamed_count,
+        'total_marked': marked_count,
         'rated_titles': rated_titles,
         'total_rated': len(rated_titles),
         'star_range': [1, 2, 3, 4, 5],
@@ -401,7 +421,14 @@ def remove_progress(request):
 def clear_history(request):
     if request.method == 'POST':
         profile = get_active_profile(request)
-        WatchProgress.objects.filter(user=request.user, profile=profile).delete()
+        scope = (request.POST.get('scope') or request.GET.get('scope') or 'streamed').lower().strip()
+        qs = WatchProgress.objects.filter(user=request.user, profile=profile)
+        if scope == 'manual':
+            qs.filter(source='manual').delete()
+        elif scope == 'all':
+            qs.delete()
+        else:
+            qs.exclude(source='manual').delete()
     return redirect('/history/')
 
 
@@ -459,6 +486,7 @@ def toggle_watched(request):
                     profile=profile,
                     tmdb_id=tmdb_id,
                     media_type=media_type,
+                    source='manual',
                     position_seconds=7200.0,
                     duration_seconds=7200.0,
                     completed=True,
@@ -728,20 +756,35 @@ def toggle_collection_watched(request):
             watched_count = 0
         else:
             # Mark only released movies as completed (skip unreleased upcoming titles)
+            # Preserve real 'streamed' records instead of overwriting them with fake 7200s manual rows
             now = timezone.now()
-            for mid in target_ids:
-                WatchProgress.objects.update_or_create(
-                    user=request.user,
-                    profile=profile,
-                    tmdb_id=mid,
-                    media_type='movie',
-                    defaults={
-                        'completed': True,
-                        'completed_at': now,
-                        'position_seconds': 7200.0,
-                        'duration_seconds': 7200.0,
-                    }
+            existing_map = {
+                p.tmdb_id: p
+                for p in WatchProgress.objects.filter(
+                    user=request.user, profile=profile, tmdb_id__in=target_ids, media_type='movie'
                 )
+            }
+            for mid in target_ids:
+                existing_row = existing_map.get(mid)
+                if existing_row and existing_row.source == 'streamed':
+                    if not existing_row.completed:
+                        existing_row.completed = True
+                        existing_row.completed_at = now
+                        existing_row.save(update_fields=['completed', 'completed_at', 'updated_at'])
+                else:
+                    WatchProgress.objects.update_or_create(
+                        user=request.user,
+                        profile=profile,
+                        tmdb_id=mid,
+                        media_type='movie',
+                        defaults={
+                            'source': 'manual',
+                            'completed': True,
+                            'completed_at': now,
+                            'position_seconds': 7200.0,
+                            'duration_seconds': 7200.0,
+                        }
+                    )
             affected_ids = target_ids
             is_all_watched = True
             watched_count = len(target_ids)
@@ -1028,12 +1071,14 @@ def analytics_view(request):
     client = TMDBClient()
     profile = get_active_profile(request)
     items = list(WatchProgress.objects.filter(user=request.user, profile=profile).order_by('-updated_at'))
-    
-    total_seconds = sum(p.position_seconds for p in items)
+    streamed_items = [p for p in items if p.source != 'manual']
+
+    # Only count actual streamed playback time (exclude fake 7200s manually-marked rows)
+    total_seconds = sum(p.position_seconds for p in streamed_items)
     total_hours = round(total_seconds / 3600.0, 1)
-    
+
     movie_items = [p for p in items if p.media_type == 'movie']
-    tv_items = [p for p in items if p.media_type == 'tv']
+    tv_items = [p for p in streamed_items if p.media_type == 'tv']
     completed_items = [p for p in items if p.completed]
     
     total_movies = len(set(p.tmdb_id for p in movie_items))

@@ -14,6 +14,9 @@
                     <span id="history-badge" class="bg-white/[0.06] text-white/75 text-[11px] px-2.5 py-0.5 rounded-full">
                         {{ total_items }} Streamed
                     </span>
+                    <span id="marked-badge" class="hidden bg-white/[0.06] text-zinc-300 text-[11px] px-2.5 py-0.5 rounded-full">
+                        {{ total_marked }} Marked
+                    </span>
                     <span id="rated-badge" class="hidden bg-white/[0.06] text-amber-300 text-[11px] px-2.5 py-0.5 rounded-full">
                         {{ total_rated }} Rated
                     </span>
@@ -28,6 +31,11 @@
                         class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold text-zinc-950 bg-white transition">
                     <span id="tab-streamed-text">Streamed ({{ total_items }})</span>
                 </button>
+
+                <button id="tab-marked-btn" onclick="switchHistoryTab('marked')" 
+                        class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white transition">
+                    <span id="tab-marked-text">Marked Watched ({{ total_marked }})</span>
+                </button>
                 
                 <button id="tab-rated-btn" onclick="switchHistoryTab('rated')" 
                         class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white transition">
@@ -35,18 +43,17 @@
                 </button>
             </div>
 
-            <!-- Clear Streamed History Button -->
-            {% if total_items > 0 %}
-            <form id="clear-history-form" method="post" action="/history/clear/" onsubmit="return confirm('Clear your entire watch history?');">
+            <!-- Scope-Aware Clear History Button -->
+            <form id="clear-history-form" method="post" action="/history/clear/" onsubmit="return confirm(this.dataset.confirmMsg || 'Clear your streamed watch history?');" data-confirm-msg="Clear your streamed watch history? (Marked watched sagas will be kept.)" class="{% if total_items == 0 %}hidden{% endif %}">
                 {% csrf_token %}
+                <input type="hidden" id="clear-history-scope" name="scope" value="streamed">
                 <button type="submit" class="px-4 py-2 bg-white/[0.04] hover:bg-rose-500/15 border border-white/[0.1] hover:border-rose-400/30 text-zinc-300 hover:text-rose-200 text-xs font-medium rounded-full transition flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
-                    <span>Clear History</span>
+                    <span id="clear-history-label">Clear Streamed</span>
                 </button>
             </form>
-            {% endif %}
         </div>
     </div>
 
@@ -98,7 +105,7 @@
                                 <!-- Play Overlay -->
                                 <a href="{{ item.watch_url }}" class="absolute inset-0 bg-black/40 hover:bg-black/20 flex items-center justify-center transition">
                                     <div class="w-7 h-7 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-md transform group-hover:scale-105 transition-transform">
-                                        <svg class="w-3.5 h-3.5 fill-white translate-x-0.5" viewBox="0 0 24 24">
+                                        <svg class="w-3.5 h-3.5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
                                             <path d="M8 5v14l11-7z"/>
                                         </svg>
                                     </div>
@@ -165,11 +172,89 @@
             {% endfor %}
         </div>
         <div id="history-empty-state" class="{% if total_items > 0 %}hidden{% endif %}">
-            {% include 'components/empty_state.html' with title="No Watch History" message="Titles you start watching will appear here with your saved position and episode progress." cta_url="/movies/" cta_text="Explore Catalog" %}
+            {% include 'components/empty_state.html' with title="No Streamed History" message="Titles you play on Filvora will appear here with your saved position and episode progress." cta_url="/movies/" cta_text="Explore Catalog" %}
         </div>
     </div>
 
-    <!-- ==================== TAB 2: RATED TITLES ==================== -->
+    <!-- ==================== TAB 2: MARKED WATCHED ==================== -->
+    <div id="section-marked" class="tab-section hidden">
+        <div id="marked-history-container" class="space-y-10 {% if total_marked == 0 %}hidden{% endif %}">
+            {% for group_title, items in grouped_marked.items %}
+            <div class="marked-group-section">
+                <h2 class="text-lg sm:text-xl font-black text-white mb-4 pb-2 border-b border-white/[0.08] flex items-center gap-2">
+                    <span>{{ group_title }}</span>
+                    <span class="marked-group-count text-xs font-medium text-zinc-500">({{ items|length }})</span>
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {% for item in items %}
+                    <div class="history-item-card marked-item-card bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-white/25 rounded-2xl p-3.5 flex flex-col justify-between transition-all duration-200 group relative gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-none w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden bg-zinc-950 relative shadow-inner ring-1 ring-zinc-800/80">
+                                {% if item.backdrop_path %}
+                                <img src="https://image.tmdb.org/t/p/w300{{ item.backdrop_path }}" alt="{{ item.display_title }}" loading="lazy" class="w-full h-full object-cover">
+                                {% elif item.poster_path %}
+                                <img src="https://image.tmdb.org/t/p/w185{{ item.poster_path }}" alt="{{ item.display_title }}" loading="lazy" class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-zinc-600 font-bold">
+                                    <svg class="w-4 h-4 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" /></svg>
+                                </div>
+                                {% endif %}
+                                <a href="{{ item.watch_url }}" class="absolute inset-0 bg-black/40 hover:bg-black/20 flex items-center justify-center transition">
+                                    <div class="w-7 h-7 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-md transform group-hover:scale-105 transition-transform">
+                                        <svg class="w-3.5 h-3.5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <div class="flex-grow min-w-0">
+                                <div class="flex items-start justify-between gap-1">
+                                    <h4 class="text-xs sm:text-sm font-semibold text-zinc-100 truncate group-hover:text-white transition" title="{{ item.display_title }}">{{ item.display_title }}</h4>
+                                    <button hx-post="/progress/remove/"
+                                            hx-vals='{"progress_id": "{{ item.progress_id }}", "tmdb_id": "{{ item.id }}", "media_type": "{{ item.media_type }}", "season": "{{ item.season|default:'' }}", "episode": "{{ item.episode|default:'' }}"}'
+                                            hx-target="closest .history-item-card"
+                                            hx-swap="outerHTML swap:300ms"
+                                            onclick="event.stopPropagation();"
+                                            title="Unmark as watched"
+                                            class="text-zinc-500 hover:text-rose-300 p-0.5 transition shrink-0">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    <span class="text-[10px] uppercase font-bold text-zinc-400 bg-zinc-950 px-1.5 py-0.5 rounded border border-white/[0.08]">{{ item.sub_label }}</span>
+                                    <span class="text-[9px] font-black text-zinc-300 bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded">Marked Watched</span>
+                                    {% if item.watch_date_display %}
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium text-zinc-400 bg-zinc-950/80 px-2 py-0.5 rounded border border-white/[0.08] shadow-sm" title="Marked on {{ item.watch_date_display }}">
+                                        <svg class="w-2.5 h-2.5 text-zinc-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <span>{{ item.watch_date_display }}</span>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                            <span class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Your Rating:</span>
+                            {% include 'components/rating_stars.html' with tmdb_id=item.id media_type=item.media_type rating_score=item.rating_score star_range=star_range compact=True %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div id="marked-empty-state" class="{% if total_marked > 0 %}hidden{% endif %}">
+            {% include 'components/empty_state.html' with title="No Marked Titles" message="Movies and sagas you check off manually will live here without cluttering your real streaming timeline." cta_url="/collections/" cta_text="Explore Collections" %}
+        </div>
+    </div>
+
+    <!-- ==================== TAB 3: RATED TITLES ==================== -->
     <div id="section-rated" class="tab-section hidden">
         {% if total_rated > 0 %}
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 sm:gap-6">
@@ -203,7 +288,7 @@
                         <!-- Center Play Button -->
                         <div class="flex items-center justify-center z-20 my-auto">
                             <a href="{{ item.watch_url }}" class="w-12 h-12 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shadow-2xl shadow-black/50 hover:scale-105 active:scale-95 transition-transform" title="Play">
-                                <svg class="w-5 h-5 fill-white translate-x-0.5" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 fill-zinc-950 translate-x-0.5" viewBox="0 0 24 24">
                                     <path d="M8 5v14l11-7z"/>
                                 </svg>
                             </a>
@@ -241,97 +326,127 @@
 </div>
 
 <script>
+let __activeHistoryTab = 'streamed';
+
+function _setHistoryTabStyle(btn, active) {
+    if (!btn) return;
+    if (active) {
+        btn.classList.add('bg-white', 'text-zinc-950', 'font-semibold');
+        btn.classList.remove('text-white/60', 'font-medium');
+    } else {
+        btn.classList.remove('bg-white', 'text-zinc-950', 'font-semibold');
+        btn.classList.add('text-white/60', 'font-medium');
+    }
+}
+
 function switchHistoryTab(tab) {
+    __activeHistoryTab = tab;
     const streamedSec = document.getElementById('section-streamed');
+    const markedSec = document.getElementById('section-marked');
     const ratedSec = document.getElementById('section-rated');
     const streamedBtn = document.getElementById('tab-streamed-btn');
+    const markedBtn = document.getElementById('tab-marked-btn');
     const ratedBtn = document.getElementById('tab-rated-btn');
     const historyBadge = document.getElementById('history-badge');
+    const markedBadge = document.getElementById('marked-badge');
     const ratedBadge = document.getElementById('rated-badge');
     const clearForm = document.getElementById('clear-history-form');
+    const clearScope = document.getElementById('clear-history-scope');
+    const clearLabel = document.getElementById('clear-history-label');
 
-    if (tab === 'streamed') {
-        streamedSec.classList.remove('hidden');
-        ratedSec.classList.add('hidden');
+    streamedSec.classList.toggle('hidden', tab !== 'streamed');
+    if (markedSec) markedSec.classList.toggle('hidden', tab !== 'marked');
+    ratedSec.classList.toggle('hidden', tab !== 'rated');
 
-        streamedBtn.classList.add('bg-white', 'text-zinc-950', 'font-semibold');
-        streamedBtn.classList.remove('text-white/60', 'font-medium');
+    _setHistoryTabStyle(streamedBtn, tab === 'streamed');
+    _setHistoryTabStyle(markedBtn, tab === 'marked');
+    _setHistoryTabStyle(ratedBtn, tab === 'rated');
 
-        ratedBtn.classList.remove('bg-white', 'text-zinc-950', 'font-semibold');
-        ratedBtn.classList.add('text-white/60', 'font-medium');
+    if (historyBadge) historyBadge.classList.toggle('hidden', tab !== 'streamed');
+    if (markedBadge) markedBadge.classList.toggle('hidden', tab !== 'marked');
+    if (ratedBadge) ratedBadge.classList.toggle('hidden', tab !== 'rated');
 
-        if (historyBadge) historyBadge.classList.remove('hidden');
-        if (ratedBadge) ratedBadge.classList.add('hidden');
-        if (clearForm) clearForm.classList.remove('hidden');
-    } else {
-        streamedSec.classList.add('hidden');
-        ratedSec.classList.remove('hidden');
-
-        ratedBtn.classList.add('bg-white', 'text-zinc-950', 'font-semibold');
-        ratedBtn.classList.remove('text-white/60', 'font-medium');
-
-        streamedBtn.classList.remove('bg-white', 'text-zinc-950', 'font-semibold');
-        streamedBtn.classList.add('text-white/60', 'font-medium');
-
-        if (historyBadge) historyBadge.classList.add('hidden');
-        if (ratedBadge) ratedBadge.classList.remove('hidden');
-        if (clearForm) clearForm.classList.add('hidden');
+    if (clearForm) {
+        if (tab === 'streamed') {
+            const cnt = document.querySelectorAll('#section-streamed .history-item-card').length;
+            clearForm.classList.toggle('hidden', cnt === 0);
+            if (clearScope) clearScope.value = 'streamed';
+            if (clearLabel) clearLabel.textContent = 'Clear Streamed';
+            clearForm.dataset.confirmMsg = 'Clear your streamed watch history? (Marked watched sagas will be kept.)';
+        } else if (tab === 'marked') {
+            const cnt = document.querySelectorAll('#section-marked .marked-item-card').length;
+            clearForm.classList.toggle('hidden', cnt === 0);
+            if (clearScope) clearScope.value = 'manual';
+            if (clearLabel) clearLabel.textContent = 'Clear Marked';
+            clearForm.dataset.confirmMsg = 'Unmark all manually watched titles? (Streamed history will be kept.)';
+        } else {
+            clearForm.classList.add('hidden');
+        }
     }
 }
 
 function updateHistoryCountersAndGroups() {
-    const groupSections = document.querySelectorAll('.history-group-section');
-    let totalCards = 0;
-
-    groupSections.forEach(section => {
+    let totalStreamed = 0;
+    document.querySelectorAll('.history-group-section').forEach(section => {
         const remainingCards = section.querySelectorAll('.history-item-card').length;
         const countBadge = section.querySelector('.group-count');
-        if (countBadge) {
-            countBadge.textContent = `(${remainingCards})`;
-        }
+        if (countBadge) countBadge.textContent = `(${remainingCards})`;
         if (remainingCards === 0) {
-            section.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-            section.style.opacity = '0';
-            section.style.transform = 'scale(0.98)';
-            setTimeout(() => {
-                section.remove();
-                checkAllHistoryEmpty();
-            }, 250);
+            section.remove();
         } else {
-            totalCards += remainingCards;
+            totalStreamed += remainingCards;
+        }
+    });
+
+    let totalMarked = 0;
+    document.querySelectorAll('.marked-group-section').forEach(section => {
+        const remainingCards = section.querySelectorAll('.marked-item-card').length;
+        const countBadge = section.querySelector('.marked-group-count');
+        if (countBadge) countBadge.textContent = `(${remainingCards})`;
+        if (remainingCards === 0) {
+            section.remove();
+        } else {
+            totalMarked += remainingCards;
         }
     });
 
     const historyBadge = document.getElementById('history-badge');
-    if (historyBadge) {
-        historyBadge.textContent = `${totalCards} Streamed`;
-        if (totalCards === 0) historyBadge.classList.add('hidden');
-    }
+    if (historyBadge) historyBadge.textContent = `${totalStreamed} Streamed`;
     const streamedTabText = document.getElementById('tab-streamed-text');
-    if (streamedTabText) {
-        streamedTabText.textContent = `Streamed History (${totalCards})`;
+    if (streamedTabText) streamedTabText.textContent = `Streamed (${totalStreamed})`;
+
+    const markedBadge = document.getElementById('marked-badge');
+    if (markedBadge) markedBadge.textContent = `${totalMarked} Marked`;
+    const markedTabText = document.getElementById('tab-marked-text');
+    if (markedTabText) markedTabText.textContent = `Marked Watched (${totalMarked})`;
+
+    if (totalStreamed === 0) {
+        const c = document.getElementById('streamed-history-container');
+        const e = document.getElementById('history-empty-state');
+        if (c) c.classList.add('hidden');
+        if (e) e.classList.remove('hidden');
     }
+    if (totalMarked === 0) {
+        const c = document.getElementById('marked-history-container');
+        const e = document.getElementById('marked-empty-state');
+        if (c) c.classList.add('hidden');
+        if (e) e.classList.remove('hidden');
+    }
+
     const clearForm = document.getElementById('clear-history-form');
-    if (clearForm && totalCards === 0) {
-        clearForm.classList.add('hidden');
-    }
-
-    checkAllHistoryEmpty(totalCards);
-}
-
-function checkAllHistoryEmpty(knownTotal) {
-    const remainingCards = typeof knownTotal === 'number' ? knownTotal : document.querySelectorAll('.history-item-card').length;
-    if (remainingCards === 0) {
-        const historyContainer = document.getElementById('streamed-history-container');
-        const emptyState = document.getElementById('history-empty-state');
-        const clearForm = document.getElementById('clear-history-form');
-        const historyBadge = document.getElementById('history-badge');
-        if (historyContainer) historyContainer.classList.add('hidden');
-        if (emptyState) emptyState.classList.remove('hidden');
-        if (clearForm) clearForm.classList.add('hidden');
-        if (historyBadge) historyBadge.classList.add('hidden');
+    if (clearForm) {
+        const activeCount = __activeHistoryTab === 'marked' ? totalMarked : totalStreamed;
+        if (__activeHistoryTab === 'rated' || activeCount === 0) clearForm.classList.add('hidden');
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab === 'rated' || tab === 'marked' || tab === 'streamed') {
+        switchHistoryTab(tab);
+    }
+});
 
 document.body.addEventListener('historyRemoved', () => {
     setTimeout(updateHistoryCountersAndGroups, 320);

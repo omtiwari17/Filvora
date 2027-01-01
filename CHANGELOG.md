@@ -25,6 +25,21 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.0] - 2027-01-01
+
+### Added
+- **Separate `Streamed` vs `Marked Watched` Watch History** (`apps/watch/models.py`, `apps/watch/migrations/0007_watchprogress_source.py`, `apps/watch/views.py`, `templates/watch/history.html`):
+  - Added `WatchProgress.source` (`'streamed'` | `'manual'`) with an automatic backfill migration tagging existing `7200/7200` completed rows as `'manual'`.
+  - Split `/history/` into 3 clean tabs: **Streamed** (real player timeline), **Marked Watched** (clean cards with no fake `2:00:00 / 2:00:00` bar), and **Rated** — plus `?tab=` deep-link support.
+  - Streaming a previously marked title cleanly upgrades it to `'streamed'`; batch-marking a saga preserves existing `'streamed'` rows instead of overwriting real timestamps.
+  - Made **Clear History** scope-aware (`Clear Streamed` vs `Clear Marked`) so clearing playback history never wipes watched sagas.
+  - Excluded `'manual'` rows from real watch-time totals on `/analytics/`.
+
+### Fixed
+- **Invisible white play triangle on `/history/`**: Changed `fill-white` inside `bg-white` play buttons to `fill-zinc-950` in `templates/watch/history.html`.
+
+---
+
 ## [3.6.0] - 2027-01-01
 
 ### Added
