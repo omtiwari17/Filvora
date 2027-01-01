@@ -25,6 +25,16 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.6] - 2027-01-01
+
+### Fixed
+- **Old red favicon on video player & stale mirror**:
+  - Added full monochrome `?v=3` favicon/icon links (`favicon.svg`, `favicon.ico`, `favicon-16/32/48`, `apple-touch-icon`, `safari-pinned-tab`) and `theme-color` `#09090b` to standalone `templates/playback/watch.html` (and synced `tailwind.css?v=5.9` from `?v=5.3`).
+  - Overwrote stale `static/favicon.ico` mirror (old red icon from Sept 2026) with monochrome `static/icons/favicon.ico`.
+  - Bumped favicon `?v=2` to `?v=3` across `templates/base.html`, `templates/components/install_app_modal.html`, and `Phone Server Access.html`, updated `browserconfig.xml` tile color to `#09090b`, and bumped `static/sw.js` (`filvora-static-v48`).
+
+---
+
 ## [3.7.5] - 2027-01-01
 
 ### Fixed
