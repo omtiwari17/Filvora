@@ -1097,6 +1097,36 @@ class AdminDashboardTestCase(TestCase):
         rails = engine.get_contextual_rails(user, profile=profile, max_rails=2)
         self.assertFalse(any(r['tmdb_id'] == 550 for r in rails))
 
+    def test_recommendations_exclude_unreleased_and_posterless_sequels(self):
+        """Ensures unreleased/TBA titles like Pushpa 3 or Krrish 4 never appear in recommendation rails."""
+        from unittest.mock import patch
+        from apps.core.recommendations import RecommendationEngine
+
+        engine = RecommendationEngine()
+
+        mock_coll = {
+            'id': 921781,
+            'parts': [
+                {'id': 1, 'title': 'Pushpa: The Rise', 'release_date': '2021-12-17', 'poster_path': '/p1.jpg', 'is_released': True},
+                {'id': 2, 'title': 'Pushpa 2 - The Rule', 'release_date': '2024-12-05', 'poster_path': '/p2.jpg', 'is_released': True},
+                {'id': 3, 'title': 'Pushpa 3 - The Rampage', 'release_date': '', 'poster_path': None, 'is_released': False},
+                {'id': 4, 'title': 'Pushpa 4 - Future', 'release_date': '2029-05-01', 'poster_path': '/p4.jpg', 'is_released': False},
+            ],
+        }
+        details = {'belongs_to_collection': {'id': 921781}, 'release_date': '2024-12-05'}
+
+        with patch.object(engine.client, 'get_collection', return_value=mock_coll):
+            recs = engine._get_collection_parts_recs(details, tid=2, exclude_keys={('movie', 2)}, global_seen_ids=set(), max_parts=2)
+            self.assertEqual([r['id'] for r in recs], [1])
+
+        pool = [
+            {'id': 10, 'title': 'Unreleased Movie', 'release_date': '2028-01-01', 'media_type': 'movie'},
+            {'id': 11, 'title': 'TBA Sequel', 'release_date': '', 'media_type': 'movie'},
+            {'id': 12, 'title': 'Salaar', 'release_date': '2023-12-22', 'media_type': 'movie'},
+        ]
+        selected = engine._select_diverse_recs(pool, exclude_keys=set(), global_seen_ids=set(), limit=5)
+        self.assertEqual([r['id'] for r in selected], [12])
+
 
 
 

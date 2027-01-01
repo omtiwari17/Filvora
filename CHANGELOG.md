@@ -25,6 +25,15 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.4] - 2027-01-01
+
+### Fixed
+- **Exclude unreleased & TBA titles from recommendations** (`apps/core/recommendations.py`): Added `_is_item_released()` guard across `_get_collection_parts_recs()` (also skipping sequels without posters like *Pushpa 3 - The Rampage* and *Krrish 4*), `_select_diverse_recs()`, `top_picks`, and `genre_rails`.
+- **Accurate `WATCHED` vs `STREAMED` rail badge** (`apps/core/recommendations.py`, `templates/core/recommendations.html`): History-driven recommendation rails now show `WATCHED` when seeded from a manually marked title instead of always showing `STREAMED`.
+- Added regression test `test_recommendations_exclude_unreleased_and_posterless_sequels` in `apps/core/tests.py`.
+
+---
+
 ## [3.7.3] - 2027-01-01
 
 ### Changed

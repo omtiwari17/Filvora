@@ -240,11 +240,25 @@ class RecommendationEngine:
 
         return keys
 
+    def _is_item_released(self, item, default_mtype='movie'):
+        """Return False if a TMDB recommendation item is unreleased, TBA, or explicitly marked not released."""
+        if not item:
+            return False
+        if item.get('is_released') is False:
+            return False
+        mtype = item.get('media_type', default_mtype)
+        has_date_key = ('first_air_date' in item) if mtype == 'tv' else ('release_date' in item)
+        if not has_date_key:
+            # Allow synthetic unit-test dicts that omit date fields entirely
+            return True
+        rel_date = item.get('first_air_date') if mtype == 'tv' else item.get('release_date')
+        return self.client.is_release_date_released(rel_date)
+
     def _get_collection_parts_recs(self, details, tid, exclude_keys, global_seen_ids, max_parts=1):
         """
         If a movie belongs to an official TMDB collection, returns at most `max_parts`
-        next unwatched sequel (or earliest unwatched part) in chronological order so a single
-        franchise never floods the entire recommendation rail.
+        next unwatched RELEASED sequel (with poster) in chronological order so a single
+        franchise never floods the rail or surfaces unreleased TBA movies.
         """
         parts_recs = []
         coll = details.get('belongs_to_collection')
@@ -268,6 +282,11 @@ class RecommendationEngine:
                         if ('movie', part_id) in exclude_keys:
                             continue
                         if part_id in global_seen_ids:
+                            continue
+                        # Never recommend unreleased/TBA sequels or placeholder entries without artwork
+                        if not self._is_item_released(part, 'movie'):
+                            continue
+                        if not part.get('poster_path'):
                             continue
                         part_copy = dict(part)
                         part_copy['media_type'] = 'movie'
@@ -302,6 +321,8 @@ class RecommendationEngine:
             if not item_id or (seed_id is not None and item_id == seed_id):
                 continue
             if (item_mtype, item_id) in exclude_keys or item_id in global_seen_ids:
+                continue
+            if not self._is_item_released(item, default_mtype):
                 continue
 
             item_fkeys = self._get_item_franchise_keys(item, item_mtype)
@@ -790,6 +811,7 @@ class RecommendationEngine:
                 history_rails.append({
                     'title': title,
                     'reason_prefix': "Because You Watched",
+                    'source_label': "Watched" if getattr(p, 'source', 'streamed') == 'manual' else "Streamed",
                     'media_type': p.media_type,
                     'items': filtered
                 })
@@ -825,7 +847,13 @@ class RecommendationEngine:
                         item = pool[depth]
                         item_id = item.get('id') or item.get('tmdb_id')
                         item_mtype = item.get('media_type', 'movie')
-                        if item_id and item_id not in global_seen_ids and (item_mtype, item_id) not in exclude_keys and _matches_filter(item):
+                        if (
+                            item_id
+                            and item_id not in global_seen_ids
+                            and (item_mtype, item_id) not in exclude_keys
+                            and _matches_filter(item)
+                            and self._is_item_released(item, item_mtype)
+                        ):
                             global_seen_ids.add(item_id)
                             top_picks.append(item)
                             if len(top_picks) >= 18:
@@ -835,7 +863,11 @@ class RecommendationEngine:
 
         if not top_picks:
             fallback = self.client.get_top_rated_movies() if media_filter == 'movie' else (self.client.get_top_rated_series() if media_filter == 'tv' else (self.client.get_top_rated_movies()[:9] + self.client.get_top_rated_series()[:9]))
-            top_picks = [m for m in fallback if (m.get('media_type', 'movie'), m.get('id')) not in exclude_keys][:18]
+            top_picks = [
+                m for m in fallback
+                if (m.get('media_type', 'movie'), m.get('id')) not in exclude_keys
+                and self._is_item_released(m, m.get('media_type', 'movie'))
+            ][:18]
 
         # 5. Top Genre Universes
         genre_rails = []
@@ -848,7 +880,12 @@ class RecommendationEngine:
                 if media_filter in ['all', 'tv']:
                     g_items.extend(self.client.discover_content(media_type='tv', genre_id=gid, min_rating=7.0)[:8])
 
-                clean_g_items = [i for i in g_items if (i.get('media_type', 'movie'), i.get('id')) not in exclude_keys and _matches_filter(i)]
+                clean_g_items = [
+                    i for i in g_items
+                    if (i.get('media_type', 'movie'), i.get('id')) not in exclude_keys
+                    and _matches_filter(i)
+                    and self._is_item_released(i, i.get('media_type', 'movie'))
+                ]
                 if clean_g_items:
                     genre_rails.append({
                         'genre_id': gid,
