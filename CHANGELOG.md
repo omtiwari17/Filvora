@@ -25,6 +25,16 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.5] - 2027-01-01
+
+### Fixed
+- **Broken/stuck John Wick image & poisoned collections cache** (`apps/tmdb/client.py`):
+  - Transient TMDB connection resets during parallel loading caused John Wick (`404609`) to fall back to mock data (`2012 – 2018`, 3 movies) with stale hardcoded dead image paths—and then get locked inside the 6-hour assembled list cache.
+  - Replaced John Wick's fallback paths with real TMDB artwork (`/gOa5QhSrMKB4HrBtNUSFz4OjuAT.jpg`, `/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg`), added a clean single retry in `get_collection()`, flagged mock fallbacks with `is_mock=True`, prevented caching any list containing mock entries, and bumped cache key to `filvora_curated_franchises_v3_*` to flush stale caches immediately.
+- **Clipped category chips on `/collections/` desktop**: Moved category chips onto their own full-width row above Status/Sort/Search in `templates/catalog/collections_hub.html` so categories like *Indian Cinema* no longer truncate.
+
+---
+
 ## [3.7.4] - 2027-01-01
 
 ### Fixed

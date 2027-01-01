@@ -920,6 +920,30 @@ class CatalogViewsTestCase(TestCase):
             self.assertIn('indian', cat_ids)
             self.assertTrue(all('count' in c for c in res.context['categories']))
 
+    def test_curated_franchises_skips_caching_mock_fallbacks(self):
+        """Ensures a transient TMDB failure returning is_mock=True never poisons the 6-hour list cache."""
+        from unittest.mock import patch
+        from django.core.cache import cache
+
+        client = TMDBClient()
+        TMDBClient._cache.clear()
+        cache.clear()
+
+        mock_col = {
+            'id': 404609,
+            'name': 'John Wick: The Baba Yaga Saga',
+            'overview': 'Mock',
+            'poster_path': '/gOa5QhSrMKB4HrBtNUSFz4OjuAT.jpg',
+            'backdrop_path': '/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg',
+            'parts': [{'id': 1, 'title': 'Ch1', 'release_year': '2012', 'vote_average': 8.1}],
+            'is_mock': True,
+        }
+        with patch.object(TMDBClient, 'get_collection', return_value=mock_col):
+            res = client.get_curated_franchises(category='action')
+            self.assertTrue(len(res) >= 1)
+            self.assertTrue(all(item.get('is_mock') for item in res))
+            self.assertFalse(any(k.startswith('filvora_curated_franchises_v3_action_') for k in TMDBClient._cache))
+
     def test_spotlight_meta_api_returns_top_cast_and_user_state(self):
         """Verifies /spotlight/meta/<type>/<id>/ returns top cast, genres, runtime, and user library/watched state."""
         from unittest.mock import patch

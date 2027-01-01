@@ -1163,8 +1163,8 @@ class TMDBClient:
             'category': 'action',
             'tagline': "The relentless odyssey of the legendary hitman who challenged the High Table.",
             'featured': True,
-            'poster_path': '/xU2svvdMhnx0Uvj3w6tqVbF3s8B.jpg',
-            'backdrop_path': '/w21OiJ1zF3z9Fp0Kq4e08s6W8k7.jpg',
+            'poster_path': '/gOa5QhSrMKB4HrBtNUSFz4OjuAT.jpg',
+            'backdrop_path': '/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg',
         },
         {
             'id': 531241,
@@ -1838,6 +1838,7 @@ class TMDBClient:
             'overview': overview,
             'featured': entry.get('featured', False),
             'is_live_search': is_live_search,
+            'is_mock': bool(col.get('is_mock')),
             'poster_path': col.get('poster_path') or entry.get('poster_path') or fallback_poster,
             'backdrop_path': col.get('backdrop_path') or entry.get('backdrop_path') or fallback_backdrop,
             'parts': parts,
@@ -1859,18 +1860,18 @@ class TMDBClient:
         sig = hashlib.md5(
             "|".join(f"{e['id']}:{e['name']}:{e['category']}" for e in entries).encode()
         ).hexdigest()[:12]
-        list_cache_key = f"filvora_curated_franchises_v2_{category or 'all'}_{sig}"
+        list_cache_key = f"filvora_curated_franchises_v3_{category or 'all'}_{sig}"
 
-        # Fast path: L1 in-memory cache
+        # Fast path: L1 in-memory cache (skip if any entry was a mock fallback)
         if list_cache_key in self._cache:
             cached_data, cached_time = self._cache[list_cache_key]
-            if time.time() - cached_time < 21600:
+            if time.time() - cached_time < 21600 and not any(i.get('is_mock') for i in cached_data):
                 return [dict(item) for item in cached_data]
 
-        # Second path: L2 persistent cache (survives restarts)
+        # Second path: L2 persistent cache (survives restarts; skip poisoned mock entries)
         try:
             l2_data = cache.get(list_cache_key)
-            if l2_data:
+            if l2_data and not any(i.get('is_mock') for i in l2_data):
                 self._cache[list_cache_key] = (l2_data, time.time())
                 return [dict(item) for item in l2_data]
         except Exception:
@@ -1888,9 +1889,10 @@ class TMDBClient:
             results = list(pool.map(_load_one, entries))
 
         franchises = [item for item in results if item]
+        has_mock = any(item.get('is_mock') for item in franchises)
 
-        # Only cache non-empty results when TMDB is reachable
-        if franchises and not self.is_offline():
+        # Only cache complete live results so transient connection resets never poison the 6h cache
+        if franchises and not has_mock and not self.is_offline():
             self._cache[list_cache_key] = (franchises, time.time())
             try:
                 cache.set(list_cache_key, franchises, timeout=21600)
@@ -1953,6 +1955,9 @@ class TMDBClient:
         if not collection_id:
             return None
         data = self._fetch(f"/collection/{collection_id}")
+        if (not data or not isinstance(data, dict) or not data.get('parts')) and not self.is_offline():
+            time.sleep(0.15)
+            data = self._fetch(f"/collection/{collection_id}")
         if not data or not isinstance(data, dict) or not data.get('parts'):
             return self._get_mock_collection(collection_id)
         
@@ -2020,7 +2025,8 @@ class TMDBClient:
                 "poster_path": curated.get('poster_path') or "/sm7rZZivZm2NhJDucFf3gpfFdVt.jpg",
                 "backdrop_path": curated.get('backdrop_path') or "/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg",
                 "parts": parts,
-                "total_parts": len(parts)
+                "total_parts": len(parts),
+                "is_mock": True,
             }
 
         return {
@@ -2029,6 +2035,7 @@ class TMDBClient:
             "overview": "An epic journey chronicling every installment of the iconic franchise.",
             "poster_path": "/sm7rZZivZm2NhJDucFf3gpfFdVt.jpg",
             "backdrop_path": "/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg",
+            "is_mock": True,
             "parts": [
                 {
                     "id": 101,

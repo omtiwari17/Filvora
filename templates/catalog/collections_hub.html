@@ -180,8 +180,8 @@
             </div>
         </div>
 
-        <!-- Filter Controls: Categories, Status, Sort & Search -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+        <!-- Filter Controls: Categories on their own clean row, Status/Sort/Search below -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-white/[0.08]">
             
             <!-- Category Chips -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -194,8 +194,9 @@
                 {% endfor %}
             </div>
 
-            <!-- Right-Side Controls: Status, Sort & Search -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+            <!-- Controls Row: Status, Sort & Search -->
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 
                 <!-- Status Filter (for logged-in users or guests) -->
                 <div class="relative">
@@ -231,6 +232,7 @@
                             {% endfor %}
                         </select>
                     </form>
+                </div>
                 </div>
 
                 <!-- Live Search Input (Filters curated + searches all TMDB collections) -->
