@@ -223,7 +223,7 @@ class HomeView(TemplateView):
                     'media_type': p.media_type,
                     'watch_date': p.watch_date_display if hasattr(p, 'watch_date_display') else '',
                 })
-                if len(raw_unrated_entries) >= 8:
+                if len(raw_unrated_entries) >= 16:
                     break
 
         if raw_unrated_entries and not client.is_offline():
@@ -233,6 +233,10 @@ class HomeView(TemplateView):
                     mtype = entry['media_type']
                     summary = client.get_content_summary(tid, mtype)
                     data = dict(summary) if summary else {}
+                    # Hide unreleased upcoming movies/shows from the rating prompt rail
+                    rel_date = data.get('first_air_date') if mtype == 'tv' else data.get('release_date')
+                    if data and not client.is_release_date_released(rel_date):
+                        return None
                     title = data.get('title') or data.get('name') or f"{mtype.capitalize()} #{tid}"
                     return {
                         'tmdb_id': tid,
@@ -243,9 +247,9 @@ class HomeView(TemplateView):
                         'type_label': 'Series' if mtype == 'tv' else 'Movie',
                         'watch_date': entry.get('watch_date', ''),
                     }
-                unrated_completed = list(ex.map(_fetch_unrated_item, raw_unrated_entries))
+                unrated_completed = [item for item in ex.map(_fetch_unrated_item, raw_unrated_entries) if item][:8]
         elif raw_unrated_entries and client.is_offline():
-            for entry in raw_unrated_entries:
+            for entry in raw_unrated_entries[:8]:
                 tid = entry['tmdb_id']
                 mtype = entry['media_type']
                 unrated_completed.append({

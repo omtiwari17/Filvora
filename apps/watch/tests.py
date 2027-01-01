@@ -1020,6 +1020,83 @@ class UserRatingTestCase(TestCase):
         self.assertEqual(res_rate.status_code, 200)
         self.assertIsNone(cache.get(cache_key))
 
+    def test_saga_actions_skip_unreleased_movies(self):
+        """Verifies marking or rating a saga skips unreleased upcoming movies and clears legacy rows on unmark."""
+        from unittest.mock import patch
+        from apps.accounts.models import UserProfile
+        from apps.tmdb.client import TMDBClient
+
+        self.client.force_login(self.user)
+        profile = UserProfile.objects.create(user=self.user, name="Release Guard")
+        session = self.client.session
+        session['active_profile_id'] = profile.id
+        session.save()
+
+        mock_coll = {
+            'id': 86311,
+            'parts': [
+                {'id': 24428, 'title': 'The Avengers', 'release_date': '2012-04-25', 'is_released': True},
+                {'id': 299534, 'title': 'Avengers: Endgame', 'release_date': '2019-04-24', 'is_released': True},
+                {'id': 1003598, 'title': 'Avengers: Secret Wars', 'release_date': '2027-12-17', 'is_released': False},
+            ],
+        }
+        all_ids = [24428, 299534, 1003598]
+
+        with patch.object(TMDBClient, 'get_collection', return_value=mock_coll):
+            # Mark saga watched -> only released films are marked
+            res = self.client.post(
+                '/progress/collection/mark-watched/',
+                data=json.dumps({'collection_id': 86311, 'movie_ids': all_ids}),
+                content_type='application/json'
+            )
+            self.assertEqual(res.status_code, 200)
+            body = res.json()
+            self.assertTrue(body['is_all_watched'])
+            self.assertEqual(body['watched_count'], 2)
+            self.assertEqual(body['total_count'], 2)
+            self.assertEqual(body['skipped_unreleased'], 1)
+            self.assertTrue(WatchProgress.objects.filter(user=self.user, profile=profile, tmdb_id=24428, completed=True).exists())
+            self.assertFalse(WatchProgress.objects.filter(user=self.user, profile=profile, tmdb_id=1003598).exists())
+
+            # Rate saga -> only released films are rated
+            res_rate = self.client.post(
+                '/progress/collection/rate/',
+                data=json.dumps({'collection_id': 86311, 'movie_ids': all_ids, 'score': 5}),
+                content_type='application/json'
+            )
+            self.assertEqual(res_rate.status_code, 200)
+            rbody = res_rate.json()
+            self.assertEqual(sorted(rbody['rated_movie_ids']), [24428, 299534])
+            self.assertEqual(rbody['skipped_unreleased'], 1)
+            self.assertFalse(UserRating.objects.filter(user=self.user, profile=profile, tmdb_id=1003598).exists())
+
+            # Simulate a legacy unreleased row marked watched before this fix, then toggle off -> clears it too
+            WatchProgress.objects.create(
+                user=self.user, profile=profile, tmdb_id=1003598, media_type='movie',
+                completed=True, position_seconds=7200.0, duration_seconds=7200.0
+            )
+            res_off = self.client.post(
+                '/progress/collection/mark-watched/',
+                data=json.dumps({'collection_id': 86311, 'movie_ids': all_ids}),
+                content_type='application/json'
+            )
+            self.assertEqual(res_off.status_code, 200)
+            self.assertFalse(res_off.json()['is_all_watched'])
+            self.assertFalse(WatchProgress.objects.filter(user=self.user, profile=profile, tmdb_id__in=all_ids).exists())
+
+    def test_is_release_date_released_helper(self):
+        """Verifies TMDBClient.is_release_date_released handles past, future, year-only, and blank dates."""
+        import datetime
+        from apps.tmdb.client import TMDBClient
+        today = datetime.date(2027, 1, 1)
+        self.assertTrue(TMDBClient.is_release_date_released('2019-04-24', today=today))
+        self.assertTrue(TMDBClient.is_release_date_released('2027-01-01', today=today))
+        self.assertFalse(TMDBClient.is_release_date_released('2027-12-17', today=today))
+        self.assertFalse(TMDBClient.is_release_date_released('', today=today))
+        self.assertFalse(TMDBClient.is_release_date_released(None, today=today))
+        self.assertTrue(TMDBClient.is_release_date_released('1999', today=today))
+        self.assertFalse(TMDBClient.is_release_date_released('2027', today=today))
+
 
 
 

@@ -25,6 +25,18 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.5.3] - 2027-01-01
+
+### Fixed
+- **Skip unreleased movies in saga actions & rating prompts** (`apps/tmdb/client.py`, `apps/watch/views.py`, `apps/catalog/views.py`, `apps/core/views.py`, `templates/components/collection_actions_bar.html`, `static/js/main.js`):
+  - `Mark Saga Watched` and `Rate Saga` now exclude unreleased/TBA upcoming movies (e.g. *Avengers: Doomsday*, *Avengers: Secret Wars*) using live TMDB `release_date` via `TMDBClient.is_release_date_released()`.
+  - Unmarking a completed saga still clears any legacy unreleased rows that were previously marked watched.
+  - Saga completion counts and buttons now track released installments clearly (e.g. `Mark 4 Released`, `Released Watched`) while `Add Saga to List` keeps upcoming titles so you can save them.
+  - Home **Rate What You Watched** rail now filters out unreleased titles so previously marked upcoming movies never prompt for ratings.
+  - Bumped `main.js?v=4.4` and `static/sw.js` (`filvora-static-v44`).
+
+---
+
 ## [3.5.2] - 2027-01-01
 
 ### Fixed

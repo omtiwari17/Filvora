@@ -1277,19 +1277,25 @@ def collections_hub(request):
 
     def _augment_franchise(f):
         parts = f.get('parts', [])
+        released_parts = [p for p in parts if p.get('is_released', True)]
+        progress_parts = released_parts if released_parts else parts
         total_parts = len(parts)
-        watched_count = sum(1 for p in parts if p.get('id') in watched_movie_ids)
-        completion_percent = int((watched_count / total_parts) * 100) if total_parts > 0 else 0
-        is_all_watched = (watched_count == total_parts and total_parts > 0)
-        is_in_progress = (0 < watched_count < total_parts)
+        released_count = len(progress_parts)
+        upcoming_count = max(0, total_parts - len(released_parts))
+        watched_count = sum(1 for p in progress_parts if p.get('id') in watched_movie_ids)
+        completion_percent = int((watched_count / released_count) * 100) if released_count > 0 else 0
+        is_all_watched = (watched_count == released_count and released_count > 0)
+        is_in_progress = (0 < watched_count < released_count)
         is_unwatched = (watched_count == 0)
         saved_count = sum(1 for p in parts if p.get('id') in saved_movie_ids)
         is_all_saved = (saved_count == total_parts and total_parts > 0)
-        next_movie = next((p for p in parts if p.get('id') not in watched_movie_ids), None)
+        next_movie = next((p for p in progress_parts if p.get('id') not in watched_movie_ids), None)
 
         f_copy = dict(f)
         f_copy['watched_count'] = watched_count
         f_copy['total_parts'] = total_parts
+        f_copy['released_count'] = released_count
+        f_copy['upcoming_count'] = upcoming_count
         f_copy['completion_percent'] = completion_percent
         f_copy['is_all_watched'] = is_all_watched
         f_copy['is_in_progress'] = is_in_progress
@@ -1463,13 +1469,17 @@ def collection_detail(request, collection_id):
                 except (ValueError, TypeError):
                     pass
 
-    total_count = len(part_ids)
-    watched_count = len(watched_part_ids)
+    released_part_ids = [p['id'] for p in parts if p.get('id') and p.get('is_released', True)]
+    progress_ids = released_part_ids if released_part_ids else part_ids
+    upcoming_count = max(0, len(part_ids) - len(released_part_ids))
+
+    total_count = len(progress_ids)
+    watched_count = sum(1 for pid in progress_ids if pid in watched_part_ids)
     completion_percent = int((watched_count / total_count) * 100) if total_count > 0 else 0
     is_all_watched = (watched_count == total_count and total_count > 0)
-    is_all_saved = (len(saved_part_ids) == total_count and total_count > 0)
+    is_all_saved = (len(saved_part_ids) == len(part_ids) and len(part_ids) > 0)
 
-    collection_ratings = [user_ratings_dict[pid] for pid in part_ids if pid in user_ratings_dict]
+    collection_ratings = [user_ratings_dict[pid] for pid in progress_ids if pid in user_ratings_dict]
     avg_float = round(sum(collection_ratings) / len(collection_ratings), 1) if collection_ratings else 0
     avg_score = int(round(avg_float)) if collection_ratings else 0
     is_mixed = len(set(collection_ratings)) > 1
@@ -1477,6 +1487,8 @@ def collection_detail(request, collection_id):
 
     collection['watched_count'] = watched_count
     collection['total_count'] = total_count
+    collection['released_count'] = len(progress_ids)
+    collection['upcoming_count'] = upcoming_count
     collection['is_all_watched'] = is_all_watched
     collection['is_all_saved'] = is_all_saved
     collection['completion_percent'] = completion_percent
@@ -1485,14 +1497,14 @@ def collection_detail(request, collection_id):
     collection['collection_is_mixed'] = is_mixed
     collection['movie_ids_str'] = ','.join(str(pid) for pid in part_ids)
 
-    # Next unwatched movie
+    # Next unwatched released movie
     next_up_movie = None
     for part in parts:
         pid = part.get('id')
         part['is_watched'] = pid in watched_part_ids
         part['in_library'] = pid in saved_part_ids
         part['user_rating'] = user_ratings_dict.get(pid, 0)
-        if not next_up_movie and not part['is_watched']:
+        if not next_up_movie and not part['is_watched'] and part.get('is_released', True):
             next_up_movie = part
 
     # Calculate total runtime and average TMDB rating

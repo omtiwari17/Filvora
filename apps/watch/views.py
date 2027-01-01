@@ -648,10 +648,32 @@ def _parse_movie_ids(data):
     return []
 
 
+def _split_released_movie_ids(collection_id, movie_ids):
+    """Separate released movie IDs from unreleased upcoming entries using TMDB collection dates."""
+    if not movie_ids or not collection_id:
+        return list(movie_ids), 0
+    try:
+        client = TMDBClient()
+        coll_data = client.get_collection(collection_id)
+        if not coll_data or not coll_data.get('parts'):
+            return list(movie_ids), 0
+        unreleased_ids = {
+            p['id'] for p in coll_data['parts']
+            if p.get('id') and not p.get('is_released', True)
+        }
+        if not unreleased_ids:
+            return list(movie_ids), 0
+        released_ids = [mid for mid in movie_ids if mid not in unreleased_ids]
+        skipped = len(movie_ids) - len(released_ids)
+        return released_ids, skipped
+    except Exception:
+        return list(movie_ids), 0
+
+
 @csrf_exempt
 @login_required
 def toggle_collection_watched(request):
-    """Batch toggle watched status for all movies in a franchise collection for active profile."""
+    """Batch toggle watched status for released movies in a franchise collection for active profile."""
     if request.method != 'POST':
         return HttpResponseBadRequest("POST required")
 
@@ -674,18 +696,28 @@ def toggle_collection_watched(request):
         if not movie_ids:
             return JsonResponse({'status': 'error', 'message': 'No movie IDs provided'}, status=400)
 
-        existing = WatchProgress.objects.filter(
+        target_ids, skipped_unreleased = _split_released_movie_ids(collection_id, movie_ids)
+        if not target_ids:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'No released movies in this saga yet.'
+            }, status=400)
+
+        existing_all = WatchProgress.objects.filter(
             user=request.user,
             profile=profile,
             tmdb_id__in=movie_ids,
             media_type='movie',
             completed=True
         )
-        existing_ids = set(existing.values_list('tmdb_id', flat=True))
+        existing_released_ids = set(
+            existing_all.filter(tmdb_id__in=target_ids).values_list('tmdb_id', flat=True)
+        )
 
-        # If all are already completed, unmark all
-        if len(existing_ids) >= len(movie_ids):
-            for p in existing:
+        # If all released movies are already completed, unmark all (including any legacy unreleased entries)
+        if len(existing_released_ids) >= len(target_ids):
+            affected_ids = list(existing_all.values_list('tmdb_id', flat=True))
+            for p in existing_all:
                 if p.position_seconds >= p.duration_seconds or p.duration_seconds == 7200.0:
                     p.delete()
                 else:
@@ -695,9 +727,9 @@ def toggle_collection_watched(request):
             is_all_watched = False
             watched_count = 0
         else:
-            # Mark all as completed
+            # Mark only released movies as completed (skip unreleased upcoming titles)
             now = timezone.now()
-            for mid in movie_ids:
+            for mid in target_ids:
                 WatchProgress.objects.update_or_create(
                     user=request.user,
                     profile=profile,
@@ -710,19 +742,20 @@ def toggle_collection_watched(request):
                         'duration_seconds': 7200.0,
                     }
                 )
+            affected_ids = target_ids
             is_all_watched = True
-            watched_count = len(movie_ids)
+            watched_count = len(target_ids)
 
         if request.headers.get('HX-Request'):
             from django.template.loader import render_to_string
             from django.http import HttpResponse
 
-            total_count = len(movie_ids)
+            total_count = len(target_ids)
             percent = int((watched_count / total_count) * 100) if total_count > 0 else 0
 
-            # Get user ratings for these parts
+            # Get user ratings for these released parts
             ratings = list(UserRating.objects.filter(
-                user=request.user, profile=profile, tmdb_id__in=movie_ids, media_type='movie'
+                user=request.user, profile=profile, tmdb_id__in=target_ids, media_type='movie'
             ).values_list('score', flat=True))
             avg_score = int(round(sum(ratings) / len(ratings))) if ratings else 0
 
@@ -737,21 +770,24 @@ def toggle_collection_watched(request):
                     'parts': [{'id': mid} for mid in movie_ids],
                     'watched_count': watched_count,
                     'total_count': total_count,
+                    'released_count': total_count,
+                    'upcoming_count': skipped_unreleased,
                     'is_all_watched': is_all_watched,
                     'completion_percent': percent,
-                    'is_all_saved': saved_count == total_count,
+                    'is_all_saved': saved_count == len(movie_ids),
                     'collection_score': avg_score,
                     'movie_ids_str': ','.join(str(x) for x in movie_ids),
                 },
                 'movie_ids_str': ','.join(str(x) for x in movie_ids),
-                'user_watched_ids': set(movie_ids) if is_all_watched else set(),
+                'user_watched_ids': set(target_ids) if is_all_watched else set(),
             }, request=request)
             resp = HttpResponse(html)
             resp['HX-Trigger'] = json.dumps({
                 'sagaWatchedChanged': {
                     'collection_id': collection_id,
                     'is_all_watched': is_all_watched,
-                    'movie_ids': movie_ids,
+                    'movie_ids': affected_ids,
+                    'skipped_unreleased': skipped_unreleased if is_all_watched else 0,
                     'has_rating': avg_score > 0,
                 }
             })
@@ -761,7 +797,8 @@ def toggle_collection_watched(request):
             'status': 'ok',
             'is_all_watched': is_all_watched,
             'watched_count': watched_count,
-            'total_count': len(movie_ids)
+            'total_count': len(target_ids),
+            'skipped_unreleased': skipped_unreleased if is_all_watched else 0,
         })
     except (ValueError, TypeError, KeyError) as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -770,7 +807,7 @@ def toggle_collection_watched(request):
 @csrf_exempt
 @login_required
 def rate_collection(request):
-    """Batch rate all movies in a franchise collection for active profile."""
+    """Batch rate all released movies in a franchise collection for active profile."""
     if request.method != 'POST':
         return HttpResponseBadRequest("POST required")
 
@@ -799,18 +836,22 @@ def rate_collection(request):
         if not movie_ids:
             return JsonResponse({'status': 'error', 'message': 'No movie IDs provided'}, status=400)
 
+        target_ids, skipped_unreleased = _split_released_movie_ids(collection_id, movie_ids)
+        if not target_ids:
+            return JsonResponse({'status': 'error', 'message': 'No released movies in this saga yet.'}, status=400)
+
         existing_ratings = dict(
             UserRating.objects.filter(
                 user=request.user,
                 profile=profile,
-                tmdb_id__in=movie_ids,
+                tmdb_id__in=target_ids,
                 media_type='movie',
             ).values_list('tmdb_id', 'score')
         )
 
-        # Preserve individual ratings: only apply batch score to unrated movies in the saga
-        unrated_ids = [mid for mid in movie_ids if mid not in existing_ratings]
-        skipped_count = len(movie_ids) - len(unrated_ids)
+        # Preserve individual ratings: only apply batch score to unrated released movies in the saga
+        unrated_ids = [mid for mid in target_ids if mid not in existing_ratings]
+        skipped_count = len(target_ids) - len(unrated_ids)
 
         for mid in unrated_ids:
             UserRating.objects.create(
@@ -837,9 +878,9 @@ def rate_collection(request):
             from django.http import HttpResponse
 
             watched_count = WatchProgress.objects.filter(
-                user=request.user, profile=profile, tmdb_id__in=movie_ids, media_type='movie', completed=True
+                user=request.user, profile=profile, tmdb_id__in=target_ids, media_type='movie', completed=True
             ).count()
-            total_count = len(movie_ids)
+            total_count = len(target_ids)
             percent = int((watched_count / total_count) * 100) if total_count > 0 else 0
 
             from apps.library.models import LibraryItem
@@ -853,9 +894,11 @@ def rate_collection(request):
                     'parts': [{'id': mid} for mid in movie_ids],
                     'watched_count': watched_count,
                     'total_count': total_count,
+                    'released_count': total_count,
+                    'upcoming_count': skipped_unreleased,
                     'is_all_watched': watched_count == total_count,
                     'completion_percent': percent,
-                    'is_all_saved': saved_count == total_count,
+                    'is_all_saved': saved_count == len(movie_ids),
                     'collection_score': avg_int,
                     'collection_avg_display': avg_display,
                     'collection_is_mixed': is_mixed,
@@ -874,6 +917,7 @@ def rate_collection(request):
                     'is_mixed': is_mixed,
                     'movie_ids': unrated_ids,
                     'skipped_count': skipped_count,
+                    'skipped_unreleased': skipped_unreleased,
                 }
             })
             return resp
@@ -887,6 +931,7 @@ def rate_collection(request):
             'rated_movie_ids': unrated_ids,
             'total_rated': len(unrated_ids),
             'skipped_count': skipped_count,
+            'skipped_unreleased': skipped_unreleased,
         })
     except (ValueError, TypeError, KeyError) as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)

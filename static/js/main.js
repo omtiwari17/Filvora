@@ -2222,12 +2222,16 @@ document.body.addEventListener('sagaWatchedChanged', (e) => {
     data.movie_ids.forEach(id => {
         setCardWatchedState(id, 'movie', isWatched);
     });
+    const skipped = parseInt(data.skipped_unreleased || 0, 10);
+    if (isWatched && skipped > 0 && typeof showToast === 'function') {
+        showToast(`Marked ${data.movie_ids.length} released watched (skipped ${skipped} unreleased)`, 'info');
+    }
     if (isWatched && !data.has_rating && window.__isUserAuthenticated) {
         showRatingPromptToast({
             isSaga: true,
             collectionId: data.collection_id,
             movieIds: data.movie_ids,
-            title: 'this entire saga',
+            title: skipped > 0 ? 'the released saga' : 'this entire saga',
             label: 'Saga marked as watched',
         });
     }

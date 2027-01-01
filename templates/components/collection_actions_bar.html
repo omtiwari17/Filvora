@@ -19,19 +19,19 @@
             hx-target="#collection-actions-bar-{{ collection.id }}"
             hx-swap="outerHTML"
             onclick="event.stopPropagation();"
-            title="{% if collection.is_all_watched %}Unmark entire saga as watched{% else %}Mark all {{ collection.total_count }} movies in saga as watched{% endif %}"
+            title="{% if collection.is_all_watched %}Unmark saga as watched{% elif collection.upcoming_count %}Mark {{ collection.total_count }} released movies watched ({{ collection.upcoming_count }} upcoming skipped){% else %}Mark all {{ collection.total_count }} movies in saga as watched{% endif %}"
             class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition active:scale-95 cursor-pointer backdrop-blur-md {% if collection.is_all_watched %}bg-white text-zinc-950 border border-white hover:bg-zinc-200{% else %}bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white border border-white/[0.1]{% endif %}">
         {% if collection.is_all_watched %}
         <svg class="w-3.5 h-3.5 text-zinc-950 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
-        <span>Saga Watched</span>
+        <span>{% if collection.upcoming_count %}Released Watched{% else %}Saga Watched{% endif %}</span>
         {% else %}
         <svg class="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
         </svg>
-        <span>Mark Saga Watched</span>
+        <span>{% if collection.upcoming_count %}Mark {{ collection.total_count }} Released{% else %}Mark Saga Watched{% endif %}</span>
         {% endif %}
     </button>
 

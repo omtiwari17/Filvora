@@ -4,6 +4,7 @@ import time
 import json
 import hashlib
 import subprocess
+import datetime
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 import requests
@@ -1934,6 +1935,19 @@ class TMDBClient:
 
         return [item for item in results if item]
 
+    @staticmethod
+    def is_release_date_released(release_date_str, today=None):
+        """Return True only when a TMDB release_date/first_air_date is on or before today."""
+        rel = (release_date_str or '').strip()
+        if not rel:
+            return False
+        today_str = (today or datetime.date.today()).isoformat()
+        if len(rel) >= 10:
+            return rel[:10] <= today_str
+        if len(rel) == 4 and rel.isdigit():
+            return int(rel) < int(today_str[:4])
+        return False
+
     def get_collection(self, collection_id):
         """Fetch full franchise collection details with chronologically ordered movie parts."""
         if not collection_id:
@@ -1949,6 +1963,7 @@ class TMDBClient:
             part['display_title'] = part.get('title') or f"Part {idx}"
             part['release_year'] = (part.get('release_date') or '')[:4]
             part['franchise_order'] = idx
+            part['is_released'] = self.is_release_date_released(part.get('release_date'))
             self._attach_age_rating(part, 'movie')
             
         data['parts'] = parts
