@@ -25,6 +25,14 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.5.4] - 2027-01-01
+
+### Changed
+- **Rate What You Watched rail redesign** (`templates/home/index.html`, `static/css/main.css`): Added subtle ambient poster glow, specular top-edge depth, larger `w-14 h-20` posters, top-right anchored dismiss button, count badge, and cleaner bare star row with right-aligned rating label (removed bulky nested oval cage).
+- **Instant SVG star fill fix** (`static/css/main.css`): Set explicit `fill: #fcd34d !important` on hovered/preview/lit star SVGs and removed staggered transition delay so stars light up instantly in gold with the hover label. Bumped `main.css?v=4.6` and `static/sw.js` (`filvora-static-v45`).
+
+---
+
 ## [3.5.3] - 2027-01-01
 
 ### Fixed
