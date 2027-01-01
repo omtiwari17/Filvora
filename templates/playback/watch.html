@@ -952,7 +952,7 @@
 
         <p id="end-rating-subtitle" class="text-xs text-zinc-400 mb-3">Your rating helps tailor future recommendations.</p>
 
-        <div id="end-rating-stars" class="quick-rate-popover inline-flex items-center gap-1" data-score="0" onmouseleave="resetCardStars(this)">
+        <div id="end-rating-stars" class="quick-rate-popover inline-flex items-center gap-1" data-inline-stars="true" data-score="0" onmouseleave="resetCardStars(this)">
             {% for star in "12345" %}
             <button type="button"
                     onclick="submitEndRating({{ star }})"

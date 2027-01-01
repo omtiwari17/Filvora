@@ -25,6 +25,14 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.5.2] - 2027-01-01
+
+### Fixed
+- **Disappearing inline stars on scroll/click** (`static/js/main.js`, `static/css/main.css`, `templates/home/index.html`, `templates/components/rating_prompt_toast.html`, `templates/playback/watch.html`): `closeAllQuickRatePopovers()` was adding `hidden` to always-visible inline `.quick-rate-popover` star rows (`Rate What You Watched` rail, post-watch toast, and player end-rating modal) on any scroll or outside click. Marked inline widgets with `data-inline-stars="true"` and guarded `closeAllQuickRatePopovers()` so they stay permanently visible.
+- **Easier inline rating UX**: Wrapped Home `Rate What You Watched` stars in a visible frosted pill track (`text-zinc-500` instead of `text-zinc-600`) with a live hover rating hint (`1/5 · Skip` to `5/5 · Favorite`). Bumped `main.css?v=4.5`, `main.js?v=4.3`, and `static/sw.js` (`filvora-static-v43`).
+
+---
+
 ## [3.5.1] - 2027-01-01
 
 ### Changed

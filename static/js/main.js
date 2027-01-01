@@ -1613,6 +1613,10 @@ function initNetworkMonitor() {
 function closeAllQuickRatePopovers(exceptPopover = null) {
     document.querySelectorAll('.quick-rate-popover:not(.hidden)').forEach(p => {
         if (p === exceptPopover) return;
+        // Never hide always-visible inline star rating widgets (Home rail, toast, end modal)
+        if (p.hasAttribute('data-inline-stars') || p.closest('.rate-watched-card, #rating-prompt-toast, #end-rating-modal')) {
+            return;
+        }
         p.classList.add('hidden');
         if (p.__isPortaled && p.__originWrapper && p.__originWrapper.isConnected) {
             p.style.position = '';
@@ -1718,6 +1722,14 @@ function handleCardRateAction(btn, event) {
 }
 window.handleCardRateAction = handleCardRateAction;
 
+const _FILVORA_STAR_LABELS = {
+    1: 'Skip',
+    2: 'Fair',
+    3: 'Good',
+    4: 'Great',
+    5: 'Love it',
+};
+
 function previewCardStars(starBtn, score) {
     const popover = starBtn.closest('.quick-rate-popover');
     if (!popover) return;
@@ -1725,12 +1737,19 @@ function previewCardStars(starBtn, score) {
     starBtns.forEach((btn, idx) => {
         if (idx < score) {
             btn.classList.add('is-preview-lit', 'text-amber-300');
-            btn.classList.remove('text-zinc-500', 'text-gray-500');
+            btn.classList.remove('text-zinc-500', 'text-zinc-600', 'text-gray-500');
         } else {
             btn.classList.remove('is-preview-lit', 'text-amber-300', 'text-yellow-400');
             btn.classList.add('text-zinc-500');
         }
     });
+    const row = popover.parentElement;
+    const hint = row ? row.querySelector('[data-rate-hint]') : null;
+    if (hint) {
+        hint.textContent = _FILVORA_STAR_LABELS[score] || `${score}/5`;
+        hint.classList.add('text-amber-300');
+        hint.classList.remove('text-zinc-500');
+    }
 }
 
 function resetCardStars(popover) {
@@ -1741,12 +1760,25 @@ function resetCardStars(popover) {
         btn.classList.remove('is-preview-lit');
         if (idx < currentScore) {
             btn.classList.add('is-lit', 'text-amber-300');
-            btn.classList.remove('text-zinc-500', 'text-gray-500');
+            btn.classList.remove('text-zinc-500', 'text-zinc-600', 'text-gray-500');
         } else {
             btn.classList.remove('is-lit', 'text-amber-300', 'text-yellow-400');
             btn.classList.add('text-zinc-500');
         }
     });
+    const row = popover.parentElement;
+    const hint = row ? row.querySelector('[data-rate-hint]') : null;
+    if (hint) {
+        if (currentScore > 0) {
+            hint.textContent = _FILVORA_STAR_LABELS[currentScore] || `${currentScore}/5`;
+            hint.classList.add('text-amber-300');
+            hint.classList.remove('text-zinc-500');
+        } else {
+            hint.textContent = hint.getAttribute('data-default-label') || 'Tap to rate';
+            hint.classList.remove('text-amber-300');
+            hint.classList.add('text-zinc-500');
+        }
+    }
 }
 
 // Global outside click / tap / scroll listener to close quick rating popovers
@@ -1933,11 +1965,16 @@ function submitInlineRating(btn, mediaType, tmdbId, score, title) {
         .then(() => {
             if (card) {
                 const body = card.querySelector('.min-w-0.flex-1');
+                const row = starsWrap ? starsWrap.parentElement : null;
                 if (body) {
                     const note = document.createElement('p');
                     note.className = 'text-[11px] font-medium text-amber-300';
                     note.textContent = `Saved ${score}/5 — Suggestions updated`;
-                    if (starsWrap) starsWrap.replaceWith(note);
+                    if (row && row.hasAttribute('data-rate-row')) {
+                        row.replaceWith(note);
+                    } else if (starsWrap) {
+                        starsWrap.replaceWith(note);
+                    }
                 }
                 setTimeout(() => removeRateWatchedCard(card), 1200);
             }
