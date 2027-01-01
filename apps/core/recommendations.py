@@ -629,7 +629,7 @@ class RecommendationEngine:
                 'ratings_rails': [],
                 'history_rails': [],
                 'genre_rails': [],
-                'stats': {'total_rated': 0, 'total_streamed': 0, 'top_genres': []}
+                'stats': {'total_rated': 0, 'total_streamed': 0, 'total_marked': 0, 'top_genres': []}
             }
 
         # 1. User stats & signals
@@ -641,12 +641,13 @@ class RecommendationEngine:
         progress_qs = WatchProgress.objects.filter(user=user)
         if profile:
             progress_qs = progress_qs.filter(profile=profile)
-        total_streamed = progress_qs.count()
+        total_streamed = progress_qs.exclude(source='manual').count()
+        total_marked = progress_qs.filter(source='manual').count()
 
         top_genre_ids = self.get_user_affinity_genres(user, profile=profile)
         top_genre_names = [genre_names_map.get(gid, f"Genre {gid}") for gid in top_genre_ids if gid in genre_names_map]
 
-        has_signals = (total_rated > 0) or (total_streamed > 0)
+        has_signals = (total_rated > 0) or (total_streamed > 0) or (total_marked > 0)
 
         # Gather user's consumed / rated items to exclude
         exclude_keys = set()
@@ -864,6 +865,7 @@ class RecommendationEngine:
             'stats': {
                 'total_rated': total_rated,
                 'total_streamed': total_streamed,
+                'total_marked': total_marked,
                 'top_genres': top_genre_names
             }
         }

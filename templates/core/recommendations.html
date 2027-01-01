@@ -3,43 +3,37 @@
 {% block title %}Recommendations For You - Filvora{% endblock %}
 
 {% block content %}
-<div class="pt-24 px-4 sm:px-8 md:px-12 pb-24 min-h-screen">
-    <!-- Header with Profile Taste Summary (Calm Borderless Theatrical Style) -->
-    <div class="relative overflow-hidden rounded-3xl bg-white/[0.04] p-6 sm:p-8 mb-8">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-1">Curated For {{ active_profile.name|default:user.username }}</p>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                        <span>Personalized Recommendations</span>
-                    </h1>
-                </div>
-                <p class="text-xs sm:text-sm text-white/55 mt-2 max-w-2xl leading-relaxed">
+<div class="rec-page pt-24 px-4 sm:px-8 md:px-12 pb-24 min-h-screen max-w-7xl mx-auto">
+    <!-- Header with Profile Taste Summary -->
+    <div class="rec-header-card relative overflow-hidden rounded-3xl p-5 sm:p-8 mb-8">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="min-w-0">
+                <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45 mb-1.5">Curated For {{ active_profile.name|default:user.username }}</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    Personalized Recommendations
+                </h1>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-2xl leading-relaxed">
                     Blended across your watch history, 4–5 star ratings, and evolving genre affinity.
                 </p>
 
-                <!-- Signal Taste Tags -->
-                <div class="flex items-center gap-2 flex-wrap mt-4 text-[11px] font-mono">
-                    <span class="px-3 py-1 rounded-full bg-white/[0.06] text-white/75">{{ stats.total_rated }} Rated</span>
-                    <span class="px-3 py-1 rounded-full bg-white/[0.06] text-white/75">{{ stats.total_streamed }} Streamed</span>
-                    {% if stats.top_genres %}
-                    <span class="px-3 py-1 rounded-full bg-white/[0.06] text-white/75">Top: {{ stats.top_genres|join:", " }}</span>
-                    {% endif %}
-                </div>
+                <!-- Clean Dot-Separated Signal Summary -->
+                <p class="mt-3.5 text-[11px] font-mono uppercase tracking-wider text-zinc-300 tabular-nums">
+                    {{ stats.total_rated }} Rated &middot; {{ stats.total_streamed }} Streamed{% if stats.total_marked %} &middot; {{ stats.total_marked }} Marked{% endif %}{% if stats.top_genres %} &middot; <span class="text-zinc-400">{{ stats.top_genres|join:", " }}</span>{% endif %}
+                </p>
             </div>
 
-            <!-- Media Type Filter Switcher -->
-            <div class="flex items-center gap-1 bg-white/[0.06] p-1 rounded-full shrink-0 self-start md:self-auto">
-                <a href="/recommendations/?type=all" 
-                   class="px-4 py-1.5 rounded-full text-xs font-semibold transition {% if media_filter == 'all' %}bg-white text-zinc-950{% else %}text-white/60 hover:text-white{% endif %}">
-                    All Content
+            <!-- Balanced Segmented Media Filter (Full width on mobile, compact pill on desktop) -->
+            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-white/[0.06] border border-white/[0.08] p-1 rounded-full shrink-0 w-full sm:w-auto text-center">
+                <a href="/recommendations/?type=all"
+                   class="whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition {% if media_filter == 'all' %}bg-white text-zinc-950{% else %}text-white/60 hover:text-white{% endif %}">
+                    All
                 </a>
-                <a href="/recommendations/?type=movie" 
-                   class="px-4 py-1.5 rounded-full text-xs font-semibold transition {% if media_filter == 'movie' %}bg-white text-zinc-950{% else %}text-white/60 hover:text-white{% endif %}">
+                <a href="/recommendations/?type=movie"
+                   class="whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition {% if media_filter == 'movie' %}bg-white text-zinc-950{% else %}text-white/60 hover:text-white{% endif %}">
                     Movies
                 </a>
-                <a href="/recommendations/?type=tv" 
-                   class="px-4 py-1.5 rounded-full text-xs font-semibold transition {% if media_filter == 'tv' %}bg-white text-zinc-950{% else %}text-white/60 hover:text-white{% endif %}">
+                <a href="/recommendations/?type=tv"
+                   class="whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition {% if media_filter == 'tv' %}bg-white text-zinc-950{% else %}text-white/60 hover:text-white{% endif %}">
                     TV Series
                 </a>
             </div>
@@ -56,16 +50,14 @@
         <!-- ==================== 1. TOP PICKS FOR YOU GRID ==================== -->
         {% if top_picks %}
         <section class="mb-14">
-            <div class="flex items-center justify-between mb-5 px-1">
-                <div class="flex items-center gap-3">
-                    <h2 class="text-xl sm:text-2xl font-black text-white drop-shadow-md">Top Picks For You</h2>
-                    <span class="text-[10px] sm:text-xs font-mono bg-white/[0.06] text-zinc-300 border border-white/[0.1] px-2.5 py-0.5 rounded-full">
-                        High Affinity Blend
-                    </span>
-                </div>
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Top Picks For You</h2>
+                <span class="whitespace-nowrap text-[10px] sm:text-xs font-mono bg-white/[0.06] text-zinc-300 border border-white/[0.1] px-2.5 py-0.5 rounded-full shrink-0">
+                    High Affinity
+                </span>
             </div>
 
-            <div class="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+            <div class="card-grid-fluid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
                 {% for item in top_picks %}
                     {% if item.media_type == 'tv' %}
                         {% include 'components/series_card.html' with series=item user_saved_ids=user_saved_ids %}
@@ -103,7 +95,7 @@
 
                 <button type="button" class="rail-prev-btn is-hidden !hidden absolute left-0 top-0 bottom-12 z-40 w-12 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent text-white opacity-0 md:opacity-75 hover:!opacity-100 transition-all duration-200 hidden md:flex items-center justify-start pl-1 cursor-pointer rounded-l-2xl focus:outline-none" aria-label="Scroll left">
                     <div class="p-2.5 bg-white/[0.04] backdrop-blur-md rounded-full border border-white/15 shadow-2xl hover:scale-105 hover:bg-white hover:text-zinc-950 hover:border-white transition">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                         </svg>
                     </div>
@@ -121,7 +113,7 @@
 
                 <button type="button" class="rail-next-btn absolute right-0 top-0 bottom-12 z-40 w-12 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent text-white opacity-0 md:opacity-75 hover:!opacity-100 transition-all duration-200 hidden md:flex items-center justify-end pr-1 cursor-pointer rounded-r-2xl focus:outline-none" aria-label="Scroll right">
                     <div class="p-2.5 bg-white/[0.04] backdrop-blur-md rounded-full border border-white/15 shadow-2xl hover:scale-105 hover:bg-white hover:text-zinc-950 hover:border-white transition">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                         </svg>
                     </div>
@@ -157,7 +149,7 @@
 
                 <button type="button" class="rail-prev-btn is-hidden !hidden absolute left-0 top-0 bottom-12 z-40 w-12 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent text-white opacity-0 md:opacity-75 hover:!opacity-100 transition-all duration-200 hidden md:flex items-center justify-start pl-1 cursor-pointer rounded-l-2xl focus:outline-none" aria-label="Scroll left">
                     <div class="p-2.5 bg-white/[0.04] backdrop-blur-md rounded-full border border-white/15 shadow-2xl hover:scale-105 hover:bg-white hover:text-zinc-950 hover:border-white transition">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                         </svg>
                     </div>
@@ -175,7 +167,7 @@
 
                 <button type="button" class="rail-next-btn absolute right-0 top-0 bottom-12 z-40 w-12 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent text-white opacity-0 md:opacity-75 hover:!opacity-100 transition-all duration-200 hidden md:flex items-center justify-end pr-1 cursor-pointer rounded-r-2xl focus:outline-none" aria-label="Scroll right">
                     <div class="p-2.5 bg-white/[0.04] backdrop-blur-md rounded-full border border-white/15 shadow-2xl hover:scale-105 hover:bg-white hover:text-zinc-950 hover:border-white transition">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                         </svg>
                     </div>
@@ -212,7 +204,7 @@
 
                 <button type="button" class="rail-prev-btn is-hidden !hidden absolute left-0 top-0 bottom-12 z-40 w-12 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent text-white opacity-0 md:opacity-75 hover:!opacity-100 transition-all duration-200 hidden md:flex items-center justify-start pl-1 cursor-pointer rounded-l-2xl focus:outline-none" aria-label="Scroll left">
                     <div class="p-2.5 bg-white/[0.04] backdrop-blur-md rounded-full border border-white/15 shadow-2xl hover:scale-105 hover:bg-white hover:text-zinc-950 hover:border-white transition">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                         </svg>
                     </div>
@@ -230,7 +222,7 @@
 
                 <button type="button" class="rail-next-btn absolute right-0 top-0 bottom-12 z-40 w-12 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent text-white opacity-0 md:opacity-75 hover:!opacity-100 transition-all duration-200 hidden md:flex items-center justify-end pr-1 cursor-pointer rounded-r-2xl focus:outline-none" aria-label="Scroll right">
                     <div class="p-2.5 bg-white/[0.04] backdrop-blur-md rounded-full border border-white/15 shadow-2xl hover:scale-105 hover:bg-white hover:text-zinc-950 hover:border-white transition">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                         </svg>
                     </div>

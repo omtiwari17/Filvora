@@ -25,6 +25,14 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.1] - 2027-01-01
+
+### Fixed
+- **Recommendations mobile centering & right-side gap** (`templates/core/recommendations.html`, `static/css/main.css`): Added `.card-grid-fluid` so fixed-width rail cards (`w-36 sm:w-44 md:w-48`) fill CSS grid columns 100% evenly with zero dead right-side gap on mobile, tablet, and desktop. Added `overflow-x: clip` (`.rec-page`), `max-w-7xl mx-auto`, crisp ambient header card, dot-separated metadata, full-width centered 3-column mobile filter bar, and fixed white-on-white rail arrow hover state.
+- Split `Streamed` vs `Marked` counts accurately in `apps/core/recommendations.py` stats. Bumped `main.css?v=4.7` and `static/sw.js` (`filvora-static-v47`).
+
+---
+
 ## [3.7.0] - 2027-01-01
 
 ### Added

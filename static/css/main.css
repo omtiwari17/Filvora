@@ -178,6 +178,22 @@ svg.w-16, svg.h-16 { width: 4rem; height: 4rem; }
     padding-right: 1.5rem;
 }
 
+/* Recommendations page polish & full-width symmetrical card grid cells */
+.rec-page {
+    overflow-x: clip;
+}
+
+.rec-header-card {
+    background: radial-gradient(ellipse 85% 110% at 8% 0%, rgba(255, 255, 255, 0.065), transparent 62%), rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.card-grid-fluid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .quick-rate-popover:not(.hidden),
     .quick-rate-popover .star-opt:hover {
