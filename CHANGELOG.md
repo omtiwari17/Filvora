@@ -25,6 +25,13 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.7.3] - 2027-01-01
+
+### Changed
+- **Recommendations rail headers & rating pill polish** (`templates/core/recommendations.html`): Prevented rating pills (`5 ★`) from wrapping vertically beside long titles (like *Because You Loved Game of Thrones*), aligned badges cleanly on the right edge (`whitespace-nowrap shrink-0`), replaced oversized section titles with calm uppercase overlines + hairline dividers, and tightened rail vertical padding (`py-3 px-0.5 -my-1`).
+
+---
+
 ## [3.7.2] - 2027-01-01
 
 ### Added
