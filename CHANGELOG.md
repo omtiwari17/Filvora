@@ -25,6 +25,18 @@ Django reads `VERSION` in `config/settings.py` and injects `APP_VERSION`, `APP_V
 
 ---
 
+## [3.6.0] - 2027-01-01
+
+### Added
+- **Season & Series Milestone Rating Prompts** (`apps/core/views.py`, `templates/home/index.html`, `static/js/main.js`):
+  - Movies currently in *Continue Watching* are excluded from **Rate What You Watched**.
+  - TV series no longer prompt after a single episode (like *Breaking Bad* at S1:E2). They prompt only after finishing **Season 1** (or any full season) or completing the **entire series** (*Mark Series Watched* or all aired seasons finished).
+  - Re-asks politely after finishing each newer season or the full series (`Update · Season 2 Complete` / `Series Complete`) with the previous star rating pre-lit (`Was 4/5`) so users can update their score if their mind changed.
+  - Per-milestone dismiss keys (`tv:<id>:s1`, `tv:<id>:s2`, `tv:<id>:complete`) so dismissing Season 1 still allows Season 2 and Series Complete prompts later.
+  - Bumped `main.js?v=4.5` and `static/sw.js` (`filvora-static-v46`).
+
+---
+
 ## [3.5.4] - 2027-01-01
 
 ### Changed

@@ -962,6 +962,91 @@ class AdminDashboardTestCase(TestCase):
         self.assertEqual(resp2.status_code, 200)
         self.assertNotIn('id="rate-watched-section"', resp2.content.decode('utf-8'))
 
+    def test_tv_season_and_series_milestone_rating_prompts(self):
+        """TV shows only prompt after Season 1+ or full series, and re-ask after completing newer seasons."""
+        import datetime
+        from unittest.mock import patch
+        from django.utils import timezone
+        from apps.watch.models import WatchProgress, UserRating
+        from apps.tmdb.client import TMDBClient
+
+        user = User.objects.create_user(username='tvmsuser', password='password123')
+        profile = user.profiles.first()
+        self.client.login(username='tvmsuser', password='password123')
+
+        mock_tv = {
+            'id': 1396,
+            'name': 'Breaking Bad',
+            'first_air_date': '2008-01-20',
+            'poster_path': '/bb.jpg',
+            'seasons': [
+                {'season_number': 0, 'episode_count': 9, 'air_date': '2009-02-17'},
+                {'season_number': 1, 'episode_count': 3, 'air_date': '2008-01-20'},
+                {'season_number': 2, 'episode_count': 2, 'air_date': '2009-03-08'},
+                {'season_number': 3, 'episode_count': 2, 'air_date': '2010-03-21'},
+            ],
+        }
+        now = timezone.now()
+
+        with patch.object(TMDBClient, 'get_content_summary', return_value=mock_tv):
+            # 1. Only 1 of 3 episodes in Season 1 completed -> must NOT ask yet
+            WatchProgress.objects.create(
+                user=user, profile=profile, tmdb_id=1396, media_type='tv',
+                season=1, episode=1, completed=True, completed_at=now - datetime.timedelta(days=5)
+            )
+            r1 = self.client.get('/')
+            self.assertEqual(r1.status_code, 200)
+            self.assertEqual(r1.context['unrated_completed'], [])
+
+            # 2. Complete Season 1 (episodes 2 and 3) -> asks with "Season 1 Complete"
+            for ep in (2, 3):
+                WatchProgress.objects.create(
+                    user=user, profile=profile, tmdb_id=1396, media_type='tv',
+                    season=1, episode=ep, completed=True, completed_at=now - datetime.timedelta(days=3)
+                )
+            r2 = self.client.get('/')
+            items = r2.context['unrated_completed']
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]['prompt_key'], 'tv:1396:s1')
+            self.assertEqual(items[0]['milestone_label'], 'Season 1 Complete')
+            self.assertFalse(items[0]['is_re_rate'])
+
+            # 3. Rate 4/5 right after Season 1 -> hidden until Season 2 completes
+            rating = UserRating.objects.create(
+                user=user, profile=profile, tmdb_id=1396, media_type='tv', score=4
+            )
+            UserRating.objects.filter(id=rating.id).update(updated_at=now - datetime.timedelta(days=2))
+            r3 = self.client.get('/')
+            self.assertEqual(r3.context['unrated_completed'], [])
+
+            # 4. Finish Season 2 AFTER rating -> re-asks with "Update · Season 2 Complete" & Was 4/5
+            for ep in (1, 2):
+                WatchProgress.objects.create(
+                    user=user, profile=profile, tmdb_id=1396, media_type='tv',
+                    season=2, episode=ep, completed=True, completed_at=now - datetime.timedelta(hours=1)
+                )
+            r4 = self.client.get('/')
+            items4 = r4.context['unrated_completed']
+            self.assertEqual(len(items4), 1)
+            self.assertEqual(items4[0]['prompt_key'], 'tv:1396:s2')
+            self.assertEqual(items4[0]['milestone_label'], 'Season 2 Complete')
+            self.assertTrue(items4[0]['is_re_rate'])
+            self.assertEqual(items4[0]['current_score'], 4)
+            self.assertEqual(items4[0]['default_hint'], 'Was 4/5')
+
+            # 5. Finish Season 3 (all aired seasons done) -> "Series Complete"
+            for ep in (1, 2):
+                WatchProgress.objects.create(
+                    user=user, profile=profile, tmdb_id=1396, media_type='tv',
+                    season=3, episode=ep, completed=True, completed_at=now
+                )
+            r5 = self.client.get('/')
+            items5 = r5.context['unrated_completed']
+            self.assertEqual(len(items5), 1)
+            self.assertEqual(items5[0]['prompt_key'], 'tv:1396:complete')
+            self.assertEqual(items5[0]['milestone_label'], 'Series Complete')
+            self.assertTrue(items5[0]['is_re_rate'])
+
     def test_recommendation_franchise_diversity_and_disliked_seed_exclusion(self):
         """Ensures Spider-Man clones are capped at 1 per rail and 1-2 star watched titles never become seeds."""
         from apps.core.recommendations import RecommendationEngine

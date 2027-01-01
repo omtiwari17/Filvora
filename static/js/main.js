@@ -1919,8 +1919,10 @@ function removeRateWatchedCard(cardEl) {
 }
 
 function dismissRatePromptCard(btn, mediaType, tmdbId) {
-    addDismissedRatingKey(`${mediaType}:${tmdbId}`);
-    removeRateWatchedCard(btn.closest('.rate-watched-card'));
+    const card = btn.closest('.rate-watched-card');
+    const key = (card && card.getAttribute('data-rate-card-key')) || `${mediaType}:${tmdbId}`;
+    addDismissedRatingKey(key);
+    removeRateWatchedCard(card);
 }
 window.dismissRatePromptCard = dismissRatePromptCard;
 
@@ -2210,8 +2212,7 @@ document.body.addEventListener('ratingChanged', (e) => {
         setCardRatingState(container, score);
     });
     if (score > 0) {
-        const homeCard = document.querySelector(`.rate-watched-card[data-rate-card-key="${mtype}:${data.tmdb_id}"]`);
-        if (homeCard) removeRateWatchedCard(homeCard);
+        document.querySelectorAll(`.rate-watched-card[data-rate-card-key^="${mtype}:${data.tmdb_id}"]`).forEach(c => removeRateWatchedCard(c));
     }
 });
 

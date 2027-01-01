@@ -198,68 +198,190 @@ class HomeView(TemplateView):
         context['continue_watching'] = continue_watching
         context['is_guest_continue_watching'] = bool(continue_watching) and not self.request.user.is_authenticated
 
-        # Rate What You Watched: recently completed titles that have not been rated yet (max 8)
+        # Rate What You Watched: movies (completed, not mid-rewatch, unrated) & TV series (season/series milestones)
         unrated_completed = []
         raw_unrated_entries = []
+        existing_ratings_map = {}
+        tv_completed_by_id = {}
         if self.request.user.is_authenticated:
             from apps.watch.models import UserRating
-            rated_keys = set(
-                UserRating.objects.filter(user=self.request.user, profile=profile)
-                .values_list('media_type', 'tmdb_id')
+            existing_ratings_map = {
+                (r.media_type, r.tmdb_id): r
+                for r in UserRating.objects.filter(user=self.request.user, profile=profile)
+            }
+            all_progress = list(
+                WatchProgress.objects.filter(user=self.request.user, profile=profile)
+                .order_by('-completed_at', '-updated_at')
             )
-            completed_qs = WatchProgress.objects.filter(
-                user=self.request.user,
-                profile=profile,
-                completed=True,
-            ).order_by('-completed_at', '-updated_at')
-            seen_completed = set()
-            for p in completed_qs:
-                key = (p.media_type, p.tmdb_id)
-                if key in seen_completed or key in rated_keys:
+            in_progress_movie_ids = {
+                p.tmdb_id for p in all_progress
+                if p.media_type == 'movie' and not p.completed and (p.position_seconds or 0) > 0
+            }
+
+            seen_candidates = set()
+            for p in all_progress:
+                if not p.completed:
                     continue
-                seen_completed.add(key)
-                raw_unrated_entries.append({
-                    'tmdb_id': p.tmdb_id,
-                    'media_type': p.media_type,
-                    'watch_date': p.watch_date_display if hasattr(p, 'watch_date_display') else '',
-                })
-                if len(raw_unrated_entries) >= 16:
+                if p.media_type == 'tv':
+                    tv_completed_by_id.setdefault(p.tmdb_id, []).append(p)
+                    key = ('tv', p.tmdb_id)
+                    if key not in seen_candidates:
+                        seen_candidates.add(key)
+                        raw_unrated_entries.append({
+                            'tmdb_id': p.tmdb_id,
+                            'media_type': 'tv',
+                            'watch_date': p.watch_date_display if hasattr(p, 'watch_date_display') else '',
+                            'milestone_dt': p.effective_end_dt,
+                        })
+                else:
+                    key = ('movie', p.tmdb_id)
+                    if key in seen_candidates or key in existing_ratings_map or p.tmdb_id in in_progress_movie_ids:
+                        continue
+                    seen_candidates.add(key)
+                    raw_unrated_entries.append({
+                        'tmdb_id': p.tmdb_id,
+                        'media_type': 'movie',
+                        'watch_date': p.watch_date_display if hasattr(p, 'watch_date_display') else '',
+                        'milestone_dt': p.effective_end_dt,
+                    })
+                if len(raw_unrated_entries) >= 24:
                     break
 
         if raw_unrated_entries and not client.is_offline():
+            def _eval_tv_milestone(summary, rows, existing_rating):
+                # Series-level explicit completion (Mark Series Watched: season is None or 0)
+                series_rows = [r for r in rows if not r.season]
+                aired_seasons = [
+                    s for s in (summary.get('seasons') or [])
+                    if (s.get('season_number') or 0) >= 1
+                    and (s.get('episode_count') or 0) > 0
+                    and (not s.get('air_date') or client.is_release_date_released(s.get('air_date')))
+                ]
+                completed_by_season = {}
+                for r in rows:
+                    s_num = r.season or 0
+                    ep_num = r.episode or 0
+                    if s_num >= 1 and ep_num >= 1:
+                        bucket = completed_by_season.setdefault(s_num, {'eps': set(), 'max_dt': None})
+                        bucket['eps'].add(ep_num)
+                        dt = r.effective_end_dt
+                        if dt and (bucket['max_dt'] is None or dt > bucket['max_dt']):
+                            bucket['max_dt'] = dt
+
+                completed_seasons = []
+                for s in aired_seasons:
+                    s_num = s['season_number']
+                    ep_total = s['episode_count']
+                    bucket = completed_by_season.get(s_num)
+                    if bucket and len(bucket['eps']) >= ep_total:
+                        completed_seasons.append((s_num, bucket['max_dt']))
+
+                milestone_dt = None
+                milestone_tag = None
+                prompt_key_suffix = None
+
+                if series_rows:
+                    milestone_dt = max((r.effective_end_dt for r in series_rows if r.effective_end_dt), default=None)
+                    milestone_tag = 'Series Complete'
+                    prompt_key_suffix = 'complete'
+                elif aired_seasons and len(completed_seasons) >= len(aired_seasons):
+                    milestone_dt = max((dt for _, dt in completed_seasons if dt), default=None)
+                    milestone_tag = 'Series Complete'
+                    prompt_key_suffix = 'complete'
+                elif completed_seasons:
+                    latest_s, latest_dt = max(completed_seasons, key=lambda x: (x[1].timestamp() if x[1] else 0, x[0]))
+                    milestone_dt = latest_dt
+                    milestone_tag = f'Season {latest_s} Complete'
+                    prompt_key_suffix = f's{latest_s}'
+                else:
+                    # Fewer than 1 full season finished (e.g. mid-season): don't prompt yet
+                    return None
+
+                if existing_rating is not None:
+                    # Only re-ask if the new milestone was completed AFTER the user's last rating
+                    if not milestone_dt or milestone_dt <= existing_rating.updated_at:
+                        return None
+
+                return {
+                    'milestone_tag': milestone_tag,
+                    'prompt_key_suffix': prompt_key_suffix,
+                    'milestone_dt': milestone_dt,
+                    'current_score': existing_rating.score if existing_rating else 0,
+                    'is_re_rate': existing_rating is not None,
+                    'default_hint': f'Was {existing_rating.score}/5' if existing_rating else 'Rate',
+                }
+
             with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(raw_unrated_entries), 6)) as ex:
                 def _fetch_unrated_item(entry):
                     tid = entry['tmdb_id']
                     mtype = entry['media_type']
                     summary = client.get_content_summary(tid, mtype)
                     data = dict(summary) if summary else {}
-                    # Hide unreleased upcoming movies/shows from the rating prompt rail
                     rel_date = data.get('first_air_date') if mtype == 'tv' else data.get('release_date')
                     if data and not client.is_release_date_released(rel_date):
                         return None
                     title = data.get('title') or data.get('name') or f"{mtype.capitalize()} #{tid}"
+
+                    if mtype == 'tv':
+                        tv_rows = tv_completed_by_id.get(tid, [])
+                        existing_rating = existing_ratings_map.get(('tv', tid))
+                        ms = _eval_tv_milestone(data, tv_rows, existing_rating)
+                        if not ms:
+                            return None
+                        return {
+                            'tmdb_id': tid,
+                            'media_type': mtype,
+                            'prompt_key': f"tv:{tid}:{ms['prompt_key_suffix']}",
+                            'title': title,
+                            'poster_path': data.get('poster_path'),
+                            'detail_url': f"/series/{tid}/",
+                            'type_label': 'Series',
+                            'milestone_label': ms['milestone_tag'],
+                            'watch_date': entry.get('watch_date', ''),
+                            'milestone_dt': ms['milestone_dt'] or entry.get('milestone_dt'),
+                            'current_score': ms['current_score'],
+                            'is_re_rate': ms['is_re_rate'],
+                            'default_hint': ms['default_hint'],
+                        }
+
                     return {
                         'tmdb_id': tid,
                         'media_type': mtype,
+                        'prompt_key': f"movie:{tid}",
                         'title': title,
                         'poster_path': data.get('poster_path'),
-                        'detail_url': f"/series/{tid}/" if mtype == 'tv' else f"/movies/{tid}/",
-                        'type_label': 'Series' if mtype == 'tv' else 'Movie',
+                        'detail_url': f"/movies/{tid}/",
+                        'type_label': 'Movie',
+                        'milestone_label': f"Movie · {entry['watch_date']}" if entry.get('watch_date') else 'Movie',
                         'watch_date': entry.get('watch_date', ''),
+                        'milestone_dt': entry.get('milestone_dt'),
+                        'current_score': 0,
+                        'is_re_rate': False,
+                        'default_hint': 'Rate',
                     }
-                unrated_completed = [item for item in ex.map(_fetch_unrated_item, raw_unrated_entries) if item][:8]
+
+                results = [item for item in ex.map(_fetch_unrated_item, raw_unrated_entries) if item]
+                results.sort(key=lambda x: x['milestone_dt'].timestamp() if x.get('milestone_dt') else 0, reverse=True)
+                unrated_completed = results[:8]
         elif raw_unrated_entries and client.is_offline():
             for entry in raw_unrated_entries[:8]:
                 tid = entry['tmdb_id']
                 mtype = entry['media_type']
+                if mtype == 'tv':
+                    continue
                 unrated_completed.append({
                     'tmdb_id': tid,
                     'media_type': mtype,
+                    'prompt_key': f"movie:{tid}",
                     'title': f"{mtype.capitalize()} #{tid}",
                     'poster_path': None,
-                    'detail_url': f"/series/{tid}/" if mtype == 'tv' else f"/movies/{tid}/",
-                    'type_label': 'Series' if mtype == 'tv' else 'Movie',
+                    'detail_url': f"/movies/{tid}/",
+                    'type_label': 'Movie',
+                    'milestone_label': f"Movie · {entry['watch_date']}" if entry.get('watch_date') else 'Movie',
                     'watch_date': entry.get('watch_date', ''),
+                    'current_score': 0,
+                    'is_re_rate': False,
+                    'default_hint': 'Rate',
                 })
         context['unrated_completed'] = unrated_completed
 

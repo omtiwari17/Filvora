@@ -303,7 +303,7 @@
             <div id="rate-watched-track" class="rail-track flex gap-3 sm:gap-4 overflow-x-auto py-2 px-1 scrollbar-hide snap-x scroll-smooth">
                 {% for item in unrated_completed %}
                 <div class="rate-watched-card flex-none w-[290px] sm:w-[320px] snap-start rounded-2xl p-3 flex items-center gap-3.5 transition-all duration-200 relative overflow-hidden"
-                     data-rate-card-key="{{ item.media_type }}:{{ item.tmdb_id }}"
+                     data-rate-card-key="{{ item.prompt_key }}"
                      data-tmdb-id="{{ item.tmdb_id }}"
                      data-media-type="{{ item.media_type }}"
                      data-title="{{ item.title|escape }}">
@@ -329,24 +329,26 @@
                     <div class="rate-card-body relative z-10 min-w-0 flex-1 flex flex-col justify-between py-0.5">
                         <div class="rate-card-head min-w-0">
                             <a href="{{ item.detail_url }}" class="text-sm font-semibold text-zinc-100 hover:text-white truncate block tracking-tight">{{ item.title }}</a>
-                            <p class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 truncate mt-0.5">{{ item.type_label }}{% if item.watch_date %} &middot; {{ item.watch_date }}{% endif %}</p>
+                            <p class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 truncate mt-0.5">
+                                {% if item.is_re_rate %}<span class="text-amber-300">Update</span> &middot; {% endif %}{{ item.milestone_label|default:item.type_label }}
+                            </p>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]" data-rate-row="true">
-                            <div class="quick-rate-popover inline-flex items-center gap-0.5 -ml-1" data-inline-stars="true" data-score="0" onmouseleave="resetCardStars(this)">
+                            <div class="quick-rate-popover inline-flex items-center gap-0.5 -ml-1" data-inline-stars="true" data-score="{{ item.current_score|default:0 }}" onmouseleave="resetCardStars(this)">
                                 {% for star in "12345" %}
                                 <button type="button"
                                         onclick="submitInlineRating(this, '{{ item.media_type }}', '{{ item.tmdb_id }}', {{ star }}, '{{ item.title|escapejs }}')"
                                         onmouseenter="previewCardStars(this, {{ star }})"
                                         title="Rate {{ star }} star{% if star != '1' %}s{% endif %}"
                                         aria-label="Rate {{ item.title }} {{ star }} out of 5"
-                                        class="star-opt flex items-center justify-center text-zinc-500 cursor-pointer">
+                                        class="star-opt flex items-center justify-center cursor-pointer {% if item.current_score >= star|add:'0' %}is-lit text-amber-300{% else %}text-zinc-500{% endif %}">
                                     <svg width="18" height="18" class="fill-current pointer-events-none" viewBox="0 0 20 20">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                     </svg>
                                 </button>
                                 {% endfor %}
                             </div>
-                            <span data-rate-hint="true" data-default-label="Rate" class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 whitespace-nowrap tabular-nums">Rate</span>
+                            <span data-rate-hint="true" data-default-label="{{ item.default_hint|default:'Rate' }}" class="text-[10px] font-mono uppercase tracking-wider {% if item.is_re_rate %}text-amber-300{% else %}text-zinc-500{% endif %} whitespace-nowrap tabular-nums">{{ item.default_hint|default:'Rate' }}</span>
                         </div>
                     </div>
                 </div>
